@@ -11,6 +11,7 @@ import {
   MoveHorizontal,
   Disc,
   ChevronLeft,
+  Zap,
 } from "lucide-react";
 import { useCategories } from "@/hooks/queries/use-catalog";
 import { useCarStore } from "@/store/use-car-store";
@@ -28,6 +29,7 @@ const CATEGORY_ICON_MAP = {
   Cog,
   MoveHorizontal,
   Disc,
+  Zap,
 };
 
 export function CategoriesSection() {

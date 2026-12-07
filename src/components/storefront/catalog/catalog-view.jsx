@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PackageSearch } from "lucide-react";
 import { ProductCard } from "@/components/shared/product-card";
@@ -32,6 +32,7 @@ export function CatalogView() {
   const searchParams = useSearchParams();
   const hydrated = useHydrated();
   const selectedCar = useCarStore((s) => s.selectedCar);
+  const clearSelectedCar = useCarStore((s) => s.clearSelectedCar);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const filters = useMemo(() => {
@@ -87,6 +88,15 @@ export function CatalogView() {
   const { data: carsData } = useCars();
   const { data: categories = [] } = useCategories();
   const { data: brands = [] } = useBrands();
+
+  // پاک‌سازی خودکار خودروی ذخیره‌شده در صورت تغییر شناسه‌های مدل در نسخه جدید یا بک‌اند
+  useEffect(() => {
+    if (!hydrated || !selectedCar?.id || !carsData?.cars?.length) return;
+    const exists = carsData.cars.some((c) => c.id === selectedCar.id);
+    if (!exists) {
+      clearSelectedCar();
+    }
+  }, [hydrated, selectedCar?.id, carsData?.cars, clearSelectedCar]);
 
   const { data: productsData, isLoading, isFetching } = useProducts({
     q: filters.q || undefined,

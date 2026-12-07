@@ -4,10 +4,20 @@ import Link from "next/link";
 import { Clock, MapPin, PhoneCall, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { SITE_CONTENT } from "@/config/site-content";
+import { useCars } from "@/hooks/queries/use-catalog";
 import { useSiteSettings } from "@/hooks/queries/use-settings";
 
 export function Footer() {
   const { data: settings } = useSiteSettings();
+  const { data: carsData } = useCars();
+
+  const footerCarLinks =
+    carsData?.families?.length > 0
+      ? carsData.families.map((fam) => ({
+          title: fam.name,
+          href: `/products?car=${fam.id}`,
+        }))
+      : SITE_CONTENT.footer.carLinks;
 
   return (
     <footer className="bg-slate-950 text-slate-300 border-t border-slate-800 mt-16 print:hidden">
@@ -17,7 +27,7 @@ export function Footer() {
           <div className="lg:col-span-5 space-y-4">
             <Logo variant="dark" />
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-              تخصصی‌ترین مرجع آنلاین تأمین سیستم تعلیق، جلوبندی، جعبه فرمان و کمک‌فنر خودروهای داخلی (پژو، پراید، سمند، تیبا، کوییک، دنا و تارا). تمامی قطعات دارای گارانتی طلایی تعویض کتبی بوده و مستقیماً از بنکداری مرکزی بازار چراغ‌برق تهران ارسال می‌گردند.
+              تخصصی‌ترین مرجع آنلاین تأمین سیستم تعلیق، جلوبندی، جعبه فرمان و کمک‌فنر خودروهای داخلی (پراید، پژو، سمند، دنا، تیبا، ساینا، کوییک، پیکان و آریسان). تمامی قطعات دارای گارانتی طلایی تعویض کتبی بوده و مستقیماً از بنکداری مرکزی بازار چراغ‌برق تهران ارسال می‌گردند.
             </p>
 
             <div className="space-y-2 pt-2 text-xs text-slate-300">
@@ -68,7 +78,7 @@ export function Footer() {
           <div className="lg:col-span-2 space-y-3">
             <h3 className="text-sm font-black text-white">جلوبندی خودروها</h3>
             <ul className="space-y-2.5 text-xs text-slate-400">
-              {SITE_CONTENT.footer.carLinks.map((item) => (
+              {footerCarLinks.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}

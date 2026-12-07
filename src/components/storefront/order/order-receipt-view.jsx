@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -20,10 +21,21 @@ import { useOrderDetail } from "@/hooks/queries/use-orders";
 import { useSiteSettings } from "@/hooks/queries/use-settings";
 import { formatPersianDate, ORDER_STATUS_META } from "@/lib/order-status";
 import { cn, formatNumber, formatPrice } from "@/lib/utils";
+import { useCartStore } from "@/store/use-cart-store";
 
 export function OrderReceiptView({ orderId }) {
   const { data: order, isLoading, isError } = useOrderDetail(orderId);
   const { data: settings } = useSiteSettings();
+
+  // پاک‌سازی خودکار سبد خرید پس از بازگشت موفق از درگاه بانکی واقعی
+  useEffect(() => {
+    if (order?.paymentStatus === "paid") {
+      const cartState = useCartStore.getState();
+      if (cartState.items.length > 0) {
+        cartState.clearCart();
+      }
+    }
+  }, [order?.paymentStatus]);
 
   if (isLoading) {
     return (

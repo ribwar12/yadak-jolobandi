@@ -23,11 +23,9 @@ export const CATALOG_PRICE_STEP = 100000;
 
 export const POSITION_OPTIONS = [
   { value: "", label: "همه موقعیت‌ها" },
-  { value: "محور جلو", label: "محور جلو (چپ و راست)" },
-  { value: "جلو راست", label: "جلو راست (سمت شاگرد)" },
-  { value: "جلو چپ", label: "جلو چپ (سمت راننده)" },
+  { value: "محور جلو", label: "محور جلو" },
+  { value: "عقب", label: "محور و اکسل عقب" },
   { value: "مجموعه فرمان", label: "مجموعه و جعبه فرمان" },
-  { value: "اکسل عقب", label: "اکسل و محور عقب" },
 ];
 
 export function FilterSidebar({
