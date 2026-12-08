@@ -19,25 +19,15 @@ export function Logo({ className, variant = "light", compact = false }) {
         <Wrench className={cn(compact ? "h-4 w-4 sm:h-5 sm:w-5" : "h-5 w-5")} />
       </div>
       <div className="flex flex-col text-right">
-        <div className="flex items-center gap-1.5">
-          <span
-            className={cn(
-              "font-black tracking-tight",
-              compact ? "text-base sm:text-lg" : "text-lg",
-              isDark ? "text-white" : "text-slate-900"
-            )}
-          >
-            یدک‌جلوبندی
-          </span>
-          <span
-            className={cn(
-              "text-[11px] font-bold text-accent bg-orange-500/10 px-1.5 py-0.5 rounded",
-              compact ? "hidden xl:inline-block" : "hidden sm:inline-block"
-            )}
-          >
-            YadakSuspension
-          </span>
-        </div>
+        <span
+          className={cn(
+            "font-black tracking-tight",
+            compact ? "text-base sm:text-lg" : "text-lg",
+            isDark ? "text-white" : "text-slate-900"
+          )}
+        >
+          یدک‌جلوبندی
+        </span>
         <span
           className={cn(
             "text-[11px] font-medium",

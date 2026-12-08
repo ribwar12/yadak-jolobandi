@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, PhoneCall, ShoppingBag, User } from "lucide-react";
+import { Menu, ShoppingBag, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/shared/logo";
 import { AccountMenu } from "@/components/layout/header/account-menu";
@@ -30,25 +30,6 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white shadow-sm border-b border-slate-200 print:hidden">
-      {/* نوار اطلاع‌رسانی بالای هدر (فقط دسکتاپ) */}
-      <div className="hidden lg:block bg-slate-900 text-slate-300 text-xs">
-        <div className="container mx-auto flex items-center justify-between py-1.5 px-4 gap-4">
-          <span className="inline-flex items-center gap-2 truncate">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent shrink-0" />
-            {settings?.topAnnouncementText ||
-              "تأمین مستقیم قطعات جلوبندی از بازار چراغ‌برق تهران با ۱۲ ماه گارانتی کتبی تعویض"}
-          </span>
-
-          <a
-            href={`tel:${settings?.supportPhoneRaw || "02133990011"}`}
-            className="inline-flex items-center gap-1.5 font-bold text-white hover:text-orange-300 transition-colors shrink-0"
-          >
-            <PhoneCall className="h-3.5 w-3.5 text-accent" />
-            <span>مشاوره فنی: {settings?.supportPhone || "۰۲۱-۳۳۹۹۰۰۱۱"}</span>
-          </a>
-        </div>
-      </div>
-
       {/* ردیف اصلی هدر */}
       <div className="container mx-auto px-4 py-2.5 lg:py-3">
         <div className="flex items-center justify-between gap-3 lg:gap-6">
