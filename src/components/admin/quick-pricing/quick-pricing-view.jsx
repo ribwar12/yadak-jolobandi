@@ -468,7 +468,7 @@ export function QuickPricingView() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-10">
+                <TableHead className="w-12 pr-4 pl-2">
                   <Checkbox
                     checked={allFilteredSelected}
                     onCheckedChange={(val) => toggleSelectAll(Boolean(val))}
@@ -508,7 +508,7 @@ export function QuickPricingView() {
                       rowError && "bg-red-50/80 hover:bg-red-50"
                     )}
                   >
-                    <TableCell>
+                    <TableCell className="w-12 pr-4 pl-2">
                       <Checkbox
                         checked={selectedIds.includes(product.id)}
                         onCheckedChange={(val) =>
