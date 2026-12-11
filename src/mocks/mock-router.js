@@ -5,6 +5,7 @@ import { catalogHandlers } from "./handlers/catalog.handler";
 import { ordersHandlers } from "./handlers/orders.handler";
 import { productsHandlers } from "./handlers/products.handler";
 import { settingsHandlers } from "./handlers/settings.handler";
+import { adminHandlers } from "./handlers/admin.handler";
 
 export const mockRouter = {
   async handle({ method = "GET", path = "/", params = {}, body = {}, token = null }) {
@@ -41,7 +42,7 @@ export const mockRouter = {
       return settingsHandlers.getSettings();
     }
     if ((upperMethod === "PATCH" || upperMethod === "PUT") && cleanPath === "/settings") {
-      return settingsHandlers.updateSettings(body);
+      return settingsHandlers.updateSettings(token, body);
     }
 
     // 4. Auth & Profile endpoints
@@ -97,6 +98,71 @@ export const mockRouter = {
     }
     if (upperMethod === "POST" && cleanPath === "/payments/mock/callback") {
       return ordersHandlers.processMockPaymentCallback(token, body);
+    }
+
+    // 6. Admin endpoints
+    if (upperMethod === "GET" && cleanPath === "/admin/dashboard") {
+      return adminHandlers.getDashboard(token);
+    }
+    if (upperMethod === "GET" && cleanPath === "/admin/products") {
+      return adminHandlers.getProducts(token, params);
+    }
+    if (upperMethod === "POST" && cleanPath === "/admin/products") {
+      return adminHandlers.createProduct(token, body);
+    }
+    if (upperMethod === "PATCH" && cleanPath === "/admin/products/bulk-pricing") {
+      return adminHandlers.bulkUpdatePricing(token, body);
+    }
+    if (upperMethod === "PATCH" && cleanPath.startsWith("/admin/products/")) {
+      const productId = decodeURIComponent(cleanPath.slice("/admin/products/".length));
+      return adminHandlers.updateProduct(token, productId, body);
+    }
+    if (upperMethod === "DELETE" && cleanPath.startsWith("/admin/products/")) {
+      const productId = decodeURIComponent(cleanPath.slice("/admin/products/".length));
+      return adminHandlers.deleteProduct(token, productId);
+    }
+    if (upperMethod === "GET" && cleanPath === "/admin/orders") {
+      return adminHandlers.getOrders(token, params);
+    }
+    if (upperMethod === "PATCH" && cleanPath.startsWith("/admin/orders/")) {
+      const orderId = decodeURIComponent(cleanPath.slice("/admin/orders/".length));
+      return adminHandlers.updateOrder(token, orderId, body);
+    }
+    if (upperMethod === "POST" && cleanPath === "/admin/catalog/cars") {
+      return adminHandlers.createCar(token, body);
+    }
+    if (upperMethod === "PATCH" && cleanPath.startsWith("/admin/catalog/cars/")) {
+      const carId = decodeURIComponent(cleanPath.slice("/admin/catalog/cars/".length));
+      return adminHandlers.updateCar(token, carId, body);
+    }
+    if (upperMethod === "DELETE" && cleanPath.startsWith("/admin/catalog/cars/")) {
+      const carId = decodeURIComponent(cleanPath.slice("/admin/catalog/cars/".length));
+      return adminHandlers.deleteCar(token, carId);
+    }
+    if (upperMethod === "POST" && cleanPath === "/admin/catalog/categories") {
+      return adminHandlers.createCategory(token, body);
+    }
+    if (upperMethod === "PATCH" && cleanPath.startsWith("/admin/catalog/categories/")) {
+      const categoryId = decodeURIComponent(cleanPath.slice("/admin/catalog/categories/".length));
+      return adminHandlers.updateCategory(token, categoryId, body);
+    }
+    if (upperMethod === "DELETE" && cleanPath.startsWith("/admin/catalog/categories/")) {
+      const categoryId = decodeURIComponent(cleanPath.slice("/admin/catalog/categories/".length));
+      return adminHandlers.deleteCategory(token, categoryId);
+    }
+    if (upperMethod === "POST" && cleanPath === "/admin/catalog/brands") {
+      return adminHandlers.createBrand(token, body);
+    }
+    if (upperMethod === "PATCH" && cleanPath.startsWith("/admin/catalog/brands/")) {
+      const brandId = decodeURIComponent(cleanPath.slice("/admin/catalog/brands/".length));
+      return adminHandlers.updateBrand(token, brandId, body);
+    }
+    if (upperMethod === "DELETE" && cleanPath.startsWith("/admin/catalog/brands/")) {
+      const brandId = decodeURIComponent(cleanPath.slice("/admin/catalog/brands/".length));
+      return adminHandlers.deleteBrand(token, brandId);
+    }
+    if (upperMethod === "GET" && cleanPath === "/admin/customers") {
+      return adminHandlers.getCustomers(token, params);
     }
 
     throw new ApiError({

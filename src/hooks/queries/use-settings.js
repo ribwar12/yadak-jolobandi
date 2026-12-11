@@ -19,6 +19,7 @@ export function useUpdateSiteSettings() {
     mutationFn: (payload) => settingsService.updateSettings(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.settings });
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard });
       toast.success("تنظیمات فروشگاه بروزرسانی شد");
     },
     onError: (err) => {

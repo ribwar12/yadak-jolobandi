@@ -1,0 +1,68 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import { Menu, RefreshCw } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { queryKeys } from "@/lib/query-keys";
+import { ADMIN_NAV_ITEMS } from "./admin-sidebar";
+import { VolatilitySwitch } from "./volatility-switch";
+
+export function AdminTopbar({ onOpenMobileMenu }) {
+  const pathname = usePathname();
+  const queryClient = useQueryClient();
+
+  const currentNav =
+    ADMIN_NAV_ITEMS.find((item) =>
+      item.exact ? pathname === item.href : pathname?.startsWith(item.href)
+    ) || ADMIN_NAV_ITEMS[0];
+
+  const handleRefresh = () => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+    queryClient.invalidateQueries({ queryKey: queryKeys.settings });
+    toast.success("اطلاعات پنل بروزرسانی شد");
+  };
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <div className="flex h-16 sm:h-[70px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-7">
+        <div className="flex items-center gap-3 min-w-0">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={onOpenMobileMenu}
+            className="lg:hidden shrink-0"
+            aria-label="باز کردن منوی مدیریت"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+          <div className="min-w-0">
+            <h1 className="truncate text-lg sm:text-xl font-black text-slate-900">
+              {currentNav.label}
+            </h1>
+            <p className="hidden sm:block text-xs font-medium text-slate-500 mt-0.5">
+              کنترل مرکزی قطعات جلوبندی، تعرفه‌ها و سفارش‌های مشتریان
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <VolatilitySwitch />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleRefresh}
+            className="h-9 gap-1.5 text-sm font-bold text-slate-700"
+            title="بروزرسانی داده‌ها"
+          >
+            <RefreshCw className="h-4 w-4" />
+            <span className="hidden sm:inline">بروزرسانی</span>
+          </Button>
+        </div>
+      </div>
+    </header>
+  );
+}

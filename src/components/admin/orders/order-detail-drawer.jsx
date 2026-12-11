@@ -1,0 +1,273 @@
+"use client";
+
+import { useEffect } from "react";
+import Link from "next/link";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import { AlertCircle, ExternalLink, Loader2, MapPin, Phone, Printer } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { useUpdateAdminOrder } from "@/hooks/queries/use-admin";
+import { formatPersianDate, ORDER_STATUS_META } from "@/lib/order-status";
+import { cn, formatNumber, formatPrice } from "@/lib/utils";
+import { adminOrderUpdateSchema } from "@/schemas/admin.schema";
+
+export function OrderDetailDrawer({ order, open, onOpenChange }) {
+  const updateOrder = useUpdateAdminOrder();
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(adminOrderUpdateSchema),
+    defaultValues: {
+      status: order?.status || "processing",
+      postalTrackingCode: order?.postalTrackingCode || "",
+      adminNote: order?.adminNote || "",
+      restoreStock: false,
+    },
+  });
+
+  useEffect(() => {
+    if (order && open) {
+      reset({
+        status: order.status || "processing",
+        postalTrackingCode: order.postalTrackingCode || "",
+        adminNote: order.adminNote || "",
+        restoreStock: false,
+      });
+    }
+  }, [order, open, reset]);
+
+  if (!order) return null;
+
+  const selectedStatus = watch("status");
+  const canRestoreStock =
+    selectedStatus === "cancelled" &&
+    order.paymentStatus === "paid" &&
+    !order.stockRestored;
+
+  const statusMeta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.processing;
+
+  const onSubmit = async (values) => {
+    await updateOrder.mutateAsync({
+      id: order.id,
+      payload: values,
+    });
+    onOpenChange(false);
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="left" className="w-full sm:max-w-xl overflow-y-auto">
+        <SheetHeader className="border-b border-slate-200 pb-4">
+          <div className="flex items-center justify-between gap-2 pl-8">
+            <SheetTitle className="font-mono text-lg font-black text-slate-900">
+              سفارش {order.id}
+            </SheetTitle>
+            <Badge className={cn("border text-xs", statusMeta.badgeClass)}>
+              {statusMeta.label}
+            </Badge>
+          </div>
+          <SheetDescription className="text-xs sm:text-sm text-slate-500">
+            ثبت‌شده در {formatPersianDate(order.createdAt)} • کد پرداخت:{" "}
+            <span className="font-mono">{order.paymentRefId || "—"}</span>
+          </SheetDescription>
+        </SheetHeader>
+
+        <div className="mt-5 space-y-5">
+          {order.customer?.notes && (
+            <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+              <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-black">یادداشت مهم مشتری:</p>
+                <p className="mt-1 leading-relaxed font-semibold">{order.customer.notes}</p>
+              </div>
+            </div>
+          )}
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2.5 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="font-black text-slate-900">{order.customer?.fullName}</span>
+              <span
+                dir="ltr"
+                className="inline-flex items-center gap-1.5 font-mono font-bold text-slate-700"
+              >
+                <Phone className="h-4 w-4 text-slate-400" />
+                {order.customer?.phone}
+              </span>
+            </div>
+            <div className="flex items-start gap-2 text-slate-600 leading-relaxed">
+              <MapPin className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+              <span>
+                {order.customer?.province}، {order.customer?.city} —{" "}
+                {order.customer?.address} (کد پستی: {order.customer?.postalCode || "—"})
+              </span>
+            </div>
+            <div className="pt-1 text-slate-700 font-semibold">
+              روش ارسال: <span className="text-slate-900">{order.shippingMethodTitle}</span>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 overflow-hidden">
+            <div className="bg-slate-100 px-4 py-3 text-sm font-black text-slate-800">
+              اقلام سفارش ({formatNumber(order.items?.length || 0)})
+            </div>
+            <div className="divide-y divide-slate-100">
+              {(order.items || []).map((item, idx) => (
+                <div
+                  key={`${item.productId}_${idx}`}
+                  className="flex items-center justify-between gap-3 p-3.5 text-sm"
+                >
+                  <div className="min-w-0">
+                    <p className="font-bold text-slate-900">{item.title}</p>
+                    <p className="mt-1 text-xs font-mono text-slate-500">
+                      {item.sku} • {item.brandName} • {formatNumber(item.quantity)} عدد ×{" "}
+                      {formatPrice(item.finalUnitPrice)}
+                    </p>
+                  </div>
+                  <span className="font-extrabold text-slate-900 tabular-nums shrink-0">
+                    {formatPrice(item.lineTotal)}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="border-t border-slate-200 bg-slate-50 p-4 space-y-2 text-sm tabular-nums">
+              <div className="flex justify-between text-slate-600">
+                <span>هزینه ارسال</span>
+                <span>
+                  {order.shippingCost === 0 ? "رایگان" : formatPrice(order.shippingCost)}
+                </span>
+              </div>
+              {order.discountTotal > 0 && (
+                <div className="flex justify-between text-emerald-700 font-semibold">
+                  <span>تخفیف</span>
+                  <span>{formatPrice(order.discountTotal)}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-base font-black text-slate-900 pt-2 border-t border-slate-200">
+                <span>مبلغ کل سفارش</span>
+                <span>{formatPrice(order.payableAmount)}</span>
+              </div>
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="rounded-xl border border-slate-200 bg-white p-4 space-y-4"
+          >
+            <h3 className="text-base font-black text-slate-900">بروزرسانی وضعیت و مرسوله</h3>
+
+            <div className="space-y-1.5">
+              <Label>وضعیت سفارش</Label>
+              <Controller
+                control={control}
+                name="status"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(ORDER_STATUS_META).map(([key, meta]) => (
+                        <SelectItem key={key} value={key}>
+                          {meta.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.status && (
+                <p className="text-xs text-red-600 font-semibold">{errors.status.message}</p>
+              )}
+            </div>
+
+            {canRestoreStock && (
+              <label className="flex items-center gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-sm font-bold text-amber-900 cursor-pointer">
+                <Controller
+                  control={control}
+                  name="restoreStock"
+                  render={({ field }) => (
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={(v) => field.onChange(Boolean(v))}
+                    />
+                  )}
+                />
+                <span>بازگرداندن موجودی اقلام این سفارش به انبار</span>
+              </label>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="order-tracking">کد رهگیری پستی / بارنامه</Label>
+              <Input
+                id="order-tracking"
+                dir="ltr"
+                {...register("postalTrackingCode")}
+                placeholder="مثلاً: 29845100984120045120"
+                className="font-mono text-left"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="order-admin-note">یادداشت داخلی انباردار / مدیر</Label>
+              <Input
+                id="order-admin-note"
+                {...register("adminNote")}
+                placeholder="تحویل پیک آقای اسدی شد / بسته‌بندی انجام شد..."
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                asChild
+                className="h-10 gap-1.5 text-sm font-bold"
+              >
+                <Link href={`/order-success/${encodeURIComponent(order.id)}`} target="_blank">
+                  <Printer className="h-4 w-4" />
+                  <span>چاپ فاکتور رسمی</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </Link>
+              </Button>
+
+              <Button
+                type="submit"
+                disabled={updateOrder.isPending}
+                className="h-10 bg-accent hover:bg-orange-700 text-white font-bold text-sm"
+              >
+                {updateOrder.isPending && (
+                  <Loader2 className="h-4 w-4 animate-spin ml-2" />
+                )}
+                ذخیره تغییرات سفارش
+              </Button>
+            </div>
+          </form>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

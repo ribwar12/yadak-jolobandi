@@ -253,15 +253,60 @@ export function LoginView() {
           </div>
         </form>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-start gap-2.5 text-[11px] text-slate-600 leading-relaxed">
-          <Info className="h-4 w-4 text-accent shrink-0 mt-0.5" />
-          <div>
-            حساب آزمایشی: نام کاربری{" "}
-            <strong className="font-mono text-slate-800">ali</strong>، موبایل{" "}
-            <strong className="font-mono text-slate-800">09123456789</strong> و رمز{" "}
-            <strong className="font-mono text-slate-800">123456</strong>
+        {process.env.NEXT_PUBLIC_USE_MOCK !== "false" && (
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2 text-[11px] text-slate-600">
+            <div className="flex items-center gap-1.5 font-bold text-slate-800">
+              <Info className="h-4 w-4 text-accent shrink-0" />
+              <span>حساب‌های آزمایشی (حالت ماک)</span>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-white border border-slate-200 px-2.5 py-2">
+              <div className="leading-relaxed">
+                <span className="font-bold text-slate-800">مشتری: </span>
+                <span className="font-mono">ali / 09123456789 / 123456</span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 px-2 text-[11px] font-bold shrink-0"
+                onClick={() => {
+                  setUsername("ali");
+                  setPhone("09123456789");
+                  setPassword("123456");
+                  setErrors({});
+                  setFormError("");
+                }}
+              >
+                پر کردن
+              </Button>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-orange-50/70 border border-orange-200 px-2.5 py-2">
+              <div className="leading-relaxed">
+                <span className="font-bold text-orange-900">مدیر (پنل ادمین): </span>
+                <span className="font-mono text-slate-800">
+                  admin / 09120000000 / 123456
+                </span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 px-2 text-[11px] font-bold border-orange-300 text-orange-900 hover:bg-orange-100 shrink-0"
+                onClick={() => {
+                  setUsername("admin");
+                  setPhone("09120000000");
+                  setPassword("123456");
+                  setErrors({});
+                  setFormError("");
+                }}
+              >
+                پر کردن
+              </Button>
+            </div>
           </div>
-        </div>
+        )}
       </CardContent>
     </Card>
   );

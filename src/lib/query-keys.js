@@ -20,4 +20,11 @@ export const queryKeys = {
     profile: ["user", "profile"],
     addresses: ["user", "addresses"],
   },
+  admin: {
+    all: ["admin"],
+    dashboard: ["admin", "dashboard"],
+    products: (filters) => ["admin", "products", filters || {}],
+    orders: (filters) => ["admin", "orders", filters || {}],
+    customers: (filters) => ["admin", "customers", filters || {}],
+  },
 };
