@@ -8,6 +8,49 @@ function sanitizeUser(user) {
   return safeUser;
 }
 
+function getNormalizedAddresses(user) {
+  if (Array.isArray(user.addresses) && user.addresses.length > 0) {
+    return user.addresses;
+  }
+  if (user.address) {
+    return [
+      {
+        id: `addr_legacy_${user.id}`,
+        title: "آدرس پیش‌فرض",
+        recipientName: user.fullName || user.username || "",
+        phone: user.phone || "",
+        province: user.province || "تهران",
+        city: user.city || "تهران",
+        postalCode: user.postalCode || "",
+        address: user.address,
+        isDefault: true,
+      },
+    ];
+  }
+  return [];
+}
+
+function syncDefaultAddressToUser(user) {
+  const list = Array.isArray(user.addresses) ? user.addresses : [];
+  const def = list.find((a) => a.isDefault) || list[0] || null;
+  if (!def) {
+    return {
+      ...user,
+      province: "",
+      city: "",
+      address: "",
+      postalCode: "",
+    };
+  }
+  return {
+    ...user,
+    province: def.province || user.province || "",
+    city: def.city || user.city || "",
+    address: def.address || user.address || "",
+    postalCode: def.postalCode || user.postalCode || "",
+  };
+}
+
 export function getUserFromToken(token) {
   if (!token || typeof token !== "string") return null;
   const userId = token.replace(/^Bearer\s+/i, "").replace(/^mock_jwt_/, "");
@@ -93,12 +136,14 @@ export const authHandlers = {
       username,
       fullName: username,
       phone,
+      phoneVerified: false,
       password,
       role: "customer",
       province: "",
       city: "",
       address: "",
       postalCode: "",
+      addresses: [],
       createdAt: new Date().toISOString(),
     };
 
@@ -227,8 +272,35 @@ export const authHandlers = {
       });
     }
 
+    let nextUsername = users[idx].username;
+    if (body.username !== undefined) {
+      const candidate = body.username.toString().trim();
+      if (candidate.length < 3) {
+        throw new ApiError({
+          status: 400,
+          code: "INVALID_USERNAME",
+          message: "نام کاربری باید حداقل ۳ کاراکتر باشد",
+        });
+      }
+      const duplicate = users.some(
+        (u) =>
+          u.id !== currentUser.id &&
+          u.username &&
+          u.username.toLowerCase() === candidate.toLowerCase()
+      );
+      if (duplicate) {
+        throw new ApiError({
+          status: 409,
+          code: "USERNAME_EXISTS",
+          message: "این نام کاربری قبلاً توسط کاربر دیگری انتخاب شده است",
+        });
+      }
+      nextUsername = candidate;
+    }
+
     const updated = {
       ...users[idx],
+      username: nextUsername,
       fullName: body.fullName !== undefined ? body.fullName.trim() : users[idx].fullName,
       province: body.province !== undefined ? body.province.trim() : users[idx].province,
       city: body.city !== undefined ? body.city.trim() : users[idx].city,
@@ -242,5 +314,210 @@ export const authHandlers = {
     users[idx] = updated;
     setCollection("users", users);
     return sanitizeUser(updated);
+  },
+
+  getAddresses(token) {
+    const currentUser = requireAuth(token);
+    const users = getCollection("users") || [];
+    const user = users.find((u) => u.id === currentUser.id);
+    if (!user) return [];
+    return getNormalizedAddresses(user);
+  },
+
+  addAddress(token, body = {}) {
+    const currentUser = requireAuth(token);
+    const users = getCollection("users") || [];
+    const idx = users.findIndex((u) => u.id === currentUser.id);
+
+    if (idx === -1) {
+      throw new ApiError({ status: 404, code: "USER_NOT_FOUND", message: "کاربر یافت نشد" });
+    }
+
+    const title = (body.title || "").toString().trim();
+    const recipientName = (body.recipientName || "").toString().trim();
+    const phone = toEnglishDigits(body.phone || "").trim();
+    const province = (body.province || "").toString().trim();
+    const city = (body.city || "").toString().trim();
+    const postalCode = toEnglishDigits(body.postalCode || "").trim();
+    const address = (body.address || "").toString().trim();
+
+    if (!title || !recipientName || !/^09\d{9}$/.test(phone) || !province || !city || !/^\d{10}$/.test(postalCode) || address.length < 5) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_ADDRESS",
+        message: "لطفاً تمام فیلدهای آدرس (شامل موبایل معتبر و کد پستی ۱۰ رقمی) را کامل کنید",
+      });
+    }
+
+    const existing = getNormalizedAddresses(users[idx]);
+    const shouldBeDefault = existing.length === 0 || Boolean(body.isDefault);
+
+    const newAddr = {
+      id: `addr_${Date.now()}`,
+      title,
+      recipientName,
+      phone,
+      province,
+      city,
+      postalCode,
+      address,
+      isDefault: shouldBeDefault,
+    };
+
+    const nextAddresses = shouldBeDefault
+      ? [newAddr, ...existing.map((a) => ({ ...a, isDefault: false }))]
+      : [...existing, newAddr];
+
+    const updatedUser = syncDefaultAddressToUser({
+      ...users[idx],
+      addresses: nextAddresses,
+    });
+
+    users[idx] = updatedUser;
+    setCollection("users", users);
+
+    return {
+      address: newAddr,
+      addresses: nextAddresses,
+      user: sanitizeUser(updatedUser),
+    };
+  },
+
+  updateAddress(token, addressId, body = {}) {
+    const currentUser = requireAuth(token);
+    const users = getCollection("users") || [];
+    const idx = users.findIndex((u) => u.id === currentUser.id);
+
+    if (idx === -1) {
+      throw new ApiError({ status: 404, code: "USER_NOT_FOUND", message: "کاربر یافت نشد" });
+    }
+
+    const existing = getNormalizedAddresses(users[idx]);
+    const target = existing.find((a) => a.id === addressId);
+
+    if (!target) {
+      throw new ApiError({ status: 404, code: "ADDRESS_NOT_FOUND", message: "آدرس مورد نظر یافت نشد" });
+    }
+
+    const phone = body.phone !== undefined ? toEnglishDigits(body.phone).trim() : target.phone;
+    const postalCode = body.postalCode !== undefined ? toEnglishDigits(body.postalCode).trim() : target.postalCode;
+
+    if (!/^09\d{9}$/.test(phone) || !/^\d{10}$/.test(postalCode)) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_ADDRESS",
+        message: "شماره موبایل یا کد پستی ۱۰ رقمی معتبر نیست",
+      });
+    }
+
+    const nextItem = {
+      ...target,
+      title: body.title !== undefined ? body.title.toString().trim() : target.title,
+      recipientName: body.recipientName !== undefined ? body.recipientName.toString().trim() : target.recipientName,
+      phone,
+      province: body.province !== undefined ? body.province.toString().trim() : target.province,
+      city: body.city !== undefined ? body.city.toString().trim() : target.city,
+      postalCode,
+      address: body.address !== undefined ? body.address.toString().trim() : target.address,
+      isDefault: body.isDefault !== undefined ? Boolean(body.isDefault) : target.isDefault,
+    };
+
+    let nextAddresses = existing.map((a) => {
+      if (a.id === addressId) return nextItem;
+      return nextItem.isDefault ? { ...a, isDefault: false } : a;
+    });
+
+    if (!nextAddresses.some((a) => a.isDefault) && nextAddresses.length > 0) {
+      nextAddresses[0] = { ...nextAddresses[0], isDefault: true };
+    }
+
+    const updatedUser = syncDefaultAddressToUser({
+      ...users[idx],
+      addresses: nextAddresses,
+    });
+
+    users[idx] = updatedUser;
+    setCollection("users", users);
+
+    return {
+      address: nextItem,
+      addresses: nextAddresses,
+      user: sanitizeUser(updatedUser),
+    };
+  },
+
+  deleteAddress(token, addressId) {
+    const currentUser = requireAuth(token);
+    const users = getCollection("users") || [];
+    const idx = users.findIndex((u) => u.id === currentUser.id);
+
+    if (idx === -1) {
+      throw new ApiError({ status: 404, code: "USER_NOT_FOUND", message: "کاربر یافت نشد" });
+    }
+
+    const existing = getNormalizedAddresses(users[idx]);
+    let nextAddresses = existing.filter((a) => a.id !== addressId);
+
+    if (nextAddresses.length > 0 && !nextAddresses.some((a) => a.isDefault)) {
+      nextAddresses[0] = { ...nextAddresses[0], isDefault: true };
+    }
+
+    const updatedUser = syncDefaultAddressToUser({
+      ...users[idx],
+      addresses: nextAddresses,
+    });
+
+    users[idx] = updatedUser;
+    setCollection("users", users);
+
+    return {
+      addresses: nextAddresses,
+      user: sanitizeUser(updatedUser),
+    };
+  },
+
+  changePassword(token, body = {}) {
+    const currentUser = requireAuth(token);
+    const users = getCollection("users") || [];
+    const idx = users.findIndex((u) => u.id === currentUser.id);
+
+    if (idx === -1) {
+      throw new ApiError({ status: 404, code: "USER_NOT_FOUND", message: "کاربر یافت نشد" });
+    }
+
+    const currentPassword = (body.currentPassword || "").toString();
+    const newPassword = (body.newPassword || "").toString();
+    const confirmNewPassword = (body.confirmNewPassword || "").toString();
+
+    if (!currentPassword || users[idx].password !== currentPassword) {
+      throw new ApiError({
+        status: 400,
+        code: "WRONG_PASSWORD",
+        message: "رمز عبور فعلی واردشده صحیح نیست",
+      });
+    }
+
+    if (newPassword.length < 8) {
+      throw new ApiError({
+        status: 400,
+        code: "WEAK_PASSWORD",
+        message: "رمز عبور جدید باید حداقل ۸ کاراکتر باشد",
+      });
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      throw new ApiError({
+        status: 400,
+        code: "PASSWORD_MISMATCH",
+        message: "تکرار رمز عبور جدید با رمز جدید مطابقت ندارد",
+      });
+    }
+
+    users[idx] = { ...users[idx], password: newPassword };
+    setCollection("users", users);
+
+    return {
+      message: "رمز عبور حساب کاربری با موفقیت تغییر یافت",
+    };
   },
 };

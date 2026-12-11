@@ -18,5 +18,6 @@ export const queryKeys = {
   settings: ["settings"],
   user: {
     profile: ["user", "profile"],
+    addresses: ["user", "addresses"],
   },
 };

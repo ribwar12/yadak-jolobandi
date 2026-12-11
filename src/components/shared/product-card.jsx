@@ -2,20 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { PackageCheck, PhoneCall, ShoppingCart } from "lucide-react";
+import { Heart, PackageCheck, PhoneCall, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CompatibilityBadge } from "@/components/shared/compatibility-badge";
 import { PriceTag } from "@/components/shared/price-tag";
 import { useSiteSettings } from "@/hooks/queries/use-settings";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/store/use-cart-store";
+import { useWishlistStore } from "@/store/use-wishlist-store";
 
 export function ProductCard({ product, className, horizontalOnMobile = false }) {
+  const hydrated = useHydrated();
   const addItem = useCartStore((s) => s.addItem);
+  const wishlistItems = useWishlistStore((s) => s.items);
+  const toggleWishlist = useWishlistStore((s) => s.toggleItem);
   const { data: settings } = useSiteSettings();
 
   if (!product) return null;
 
+  const isWishlisted =
+    hydrated && wishlistItems.some((item) => item.productId === product.id);
   const isPriceUpdateMode = Boolean(settings?.priceUpdateMode);
   const isOutOfStock = Number(product.stock) <= 0;
   const imageSrc = product.images?.[0] || "/images/products/suspension-pack.svg";
@@ -60,6 +67,28 @@ export function ProductCard({ product, className, horizontalOnMobile = false }) 
               : "object-cover"
           )}
         />
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleWishlist(product);
+          }}
+          aria-label={
+            isWishlisted ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"
+          }
+          className={cn(
+            "absolute top-2 left-2 z-10 flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full border bg-white/90 backdrop-blur-sm shadow-sm transition-colors",
+            isWishlisted
+              ? "border-red-200 text-red-600 hover:bg-red-50"
+              : "border-slate-200 text-slate-400 hover:text-red-500 hover:border-red-200"
+          )}
+        >
+          <Heart
+            className={cn("h-3.5 w-3.5 sm:h-4 sm:w-4", isWishlisted && "fill-red-500")}
+          />
+        </button>
 
         <div
           className={cn(

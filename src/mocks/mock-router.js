@@ -63,6 +63,23 @@ export const mockRouter = {
     if (upperMethod === "PATCH" && cleanPath === "/me") {
       return authHandlers.updateMe(token, body);
     }
+    if (upperMethod === "GET" && cleanPath === "/me/addresses") {
+      return authHandlers.getAddresses(token);
+    }
+    if (upperMethod === "POST" && cleanPath === "/me/addresses") {
+      return authHandlers.addAddress(token, body);
+    }
+    if (upperMethod === "PATCH" && cleanPath.startsWith("/me/addresses/")) {
+      const addrId = decodeURIComponent(cleanPath.slice("/me/addresses/".length));
+      return authHandlers.updateAddress(token, addrId, body);
+    }
+    if (upperMethod === "DELETE" && cleanPath.startsWith("/me/addresses/")) {
+      const addrId = decodeURIComponent(cleanPath.slice("/me/addresses/".length));
+      return authHandlers.deleteAddress(token, addrId);
+    }
+    if (upperMethod === "POST" && cleanPath === "/me/change-password") {
+      return authHandlers.changePassword(token, body);
+    }
 
     // 5. Orders & Payments endpoints
     if (upperMethod === "POST" && cleanPath === "/orders") {

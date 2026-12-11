@@ -1,6 +1,6 @@
 import { IRAN_PROVINCES } from "./iran-locations";
 
-export const DB_VERSION = "2.0.0";
+export const DB_VERSION = "2.1.0";
 
 export const SEED_MANUFACTURERS = [
   { id: "ikco", name: "ایران‌خودرو (IKCO)", slug: "ikco" },
@@ -1192,11 +1192,25 @@ export const SEED_USERS = [
     password: "123456",
     fullName: "مدیر فنی یدک‌جلوبندی",
     phone: "09120000000",
+    phoneVerified: true,
     role: "admin",
     province: "تهران",
     city: "تهران",
     address: "خیابان امیرکبیر (چراغ‌برق)، کوچه ناظم‌الاطباء جنوبی، پاساژ سبحان، پلاک ۱۸",
     postalCode: "1111111111",
+    addresses: [
+      {
+        id: "addr_admin_1",
+        title: "انبار مرکزی",
+        recipientName: "مدیر فنی یدک‌جلوبندی",
+        phone: "09120000000",
+        province: "تهران",
+        city: "تهران",
+        postalCode: "1111111111",
+        address: "خیابان امیرکبیر (چراغ‌برق)، کوچه ناظم‌الاطباء جنوبی، پاساژ سبحان، پلاک ۱۸",
+        isDefault: true,
+      },
+    ],
     createdAt: "2026-01-01T08:00:00Z",
   },
   {
@@ -1205,11 +1219,25 @@ export const SEED_USERS = [
     password: "123456",
     fullName: "علی رضایی",
     phone: "09123456789",
+    phoneVerified: true,
     role: "customer",
     province: "تهران",
     city: "تهران",
     address: "خیابان شریعتی، بالاتر از پل رومی، خیابان شریفی‌منش، پلاک ۲۴، واحد ۳",
     postalCode: "1933861475",
+    addresses: [
+      {
+        id: "addr_cust_1",
+        title: "خانه",
+        recipientName: "علی رضایی",
+        phone: "09123456789",
+        province: "تهران",
+        city: "تهران",
+        postalCode: "1933861475",
+        address: "خیابان شریعتی، بالاتر از پل رومی، خیابان شریفی‌منش، پلاک ۲۴، واحد ۳",
+        isDefault: true,
+      },
+    ],
     createdAt: "2026-01-15T09:30:00Z",
   },
 ];

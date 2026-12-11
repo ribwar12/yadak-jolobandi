@@ -109,3 +109,79 @@ export function useUpdateProfile() {
     },
   });
 }
+
+export function useAddresses() {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+
+  return useQuery({
+    queryKey: queryKeys.user.addresses,
+    queryFn: () => authService.getAddresses(),
+    enabled: isAuthenticated,
+  });
+}
+
+export function useAddAddress() {
+  const updateUser = useAuthStore((s) => s.updateUser);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload) => authService.addAddress(payload),
+    onSuccess: (data) => {
+      if (data?.user) updateUser(data.user);
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.addresses });
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.profile });
+      toast.success("آدرس جدید با موفقیت ذخیره شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در ثبت آدرس جدید");
+    },
+  });
+}
+
+export function useUpdateAddress() {
+  const updateUser = useAuthStore((s) => s.updateUser);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, payload }) => authService.updateAddress(id, payload),
+    onSuccess: (data) => {
+      if (data?.user) updateUser(data.user);
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.addresses });
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.profile });
+      toast.success("آدرس با موفقیت ویرایش شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در ویرایش آدرس");
+    },
+  });
+}
+
+export function useDeleteAddress() {
+  const updateUser = useAuthStore((s) => s.updateUser);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id) => authService.deleteAddress(id),
+    onSuccess: (data) => {
+      if (data?.user) updateUser(data.user);
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.addresses });
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.profile });
+      toast.info("آدرس از دفترچه شما حذف شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در حذف آدرس");
+    },
+  });
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (payload) => authService.changePassword(payload),
+    onSuccess: (data) => {
+      toast.success(data?.message || "رمز عبور شما با موفقیت تغییر یافت");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در تغییر رمز عبور");
+    },
+  });
+}

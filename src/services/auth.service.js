@@ -7,4 +7,11 @@ export const authService = {
   verifyOtp: (payload) => apiClient.post("/auth/otp/verify", payload),
   getProfile: () => apiClient.get("/me"),
   updateProfile: (payload) => apiClient.patch("/me", payload),
+  getAddresses: () => apiClient.get("/me/addresses"),
+  addAddress: (payload) => apiClient.post("/me/addresses", payload),
+  updateAddress: (id, payload) =>
+    apiClient.patch(`/me/addresses/${encodeURIComponent(id)}`, payload),
+  deleteAddress: (id) =>
+    apiClient.delete(`/me/addresses/${encodeURIComponent(id)}`),
+  changePassword: (payload) => apiClient.post("/me/change-password", payload),
 };

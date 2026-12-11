@@ -5,9 +5,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
+  Heart,
+  LayoutGrid,
   LogOut,
+  MapPin,
   Package,
-  Truck,
+  ShieldCheck,
   User,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -70,7 +73,7 @@ export function AccountMenu() {
       >
         <User className="h-4 w-4 text-accent shrink-0" />
         <span className="hidden sm:inline max-w-[110px] truncate">
-          {user?.fullName || user?.phone || "حساب من"}
+          {user?.fullName || user?.username || user?.phone || "حساب من"}
         </span>
         <ChevronDown
           className={cn(
@@ -88,7 +91,7 @@ export function AccountMenu() {
           <div className="px-3 py-2.5 border-b border-slate-100 mb-1">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-extrabold text-slate-900 truncate">
-                {user?.fullName || "کاربر گرامی"}
+                {user?.fullName || user?.username || "کاربر گرامی"}
               </p>
               {user?.role === "admin" && (
                 <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-accent shrink-0">
@@ -110,8 +113,8 @@ export function AccountMenu() {
             onClick={() => setOpen(false)}
             className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
           >
-            <User className="h-4 w-4 text-slate-500" />
-            <span>پروفایل و آدرس‌های من</span>
+            <LayoutGrid className="h-4 w-4 text-slate-500" />
+            <span>پنل کاربری و نمای کلی</span>
           </Link>
 
           <Link
@@ -125,13 +128,33 @@ export function AccountMenu() {
           </Link>
 
           <Link
-            href="/track-order"
+            href="/profile?tab=addresses"
             role="menuitem"
             onClick={() => setOpen(false)}
             className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
           >
-            <Truck className="h-4 w-4 text-slate-500" />
-            <span>پیگیری مرسوله</span>
+            <MapPin className="h-4 w-4 text-slate-500" />
+            <span>آدرس‌های من</span>
+          </Link>
+
+          <Link
+            href="/profile?tab=wishlist"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+          >
+            <Heart className="h-4 w-4 text-slate-500" />
+            <span>علاقه‌مندی‌ها</span>
+          </Link>
+
+          <Link
+            href="/profile?tab=security"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+          >
+            <ShieldCheck className="h-4 w-4 text-slate-500" />
+            <span>امنیت حساب</span>
           </Link>
 
           <div className="my-1 border-t border-slate-100" />

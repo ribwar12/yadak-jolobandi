@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   BadgeCheck,
   ChevronLeft,
+  Heart,
   MapPin,
   PackageCheck,
   PackageSearch,
@@ -27,7 +28,8 @@ import { useProductDetail } from "@/hooks/queries/use-products";
 import { useSiteSettings } from "@/hooks/queries/use-settings";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useCartStore } from "@/store/use-cart-store";
-import { formatNumber } from "@/lib/utils";
+import { useWishlistStore } from "@/store/use-wishlist-store";
+import { cn, formatNumber } from "@/lib/utils";
 
 function ProductDetailSkeleton() {
   return (
@@ -61,6 +63,8 @@ export function ProductDetailView({ slug }) {
   const { data: settings } = useSiteSettings();
   const addItem = useCartStore((s) => s.addItem);
   const cartItems = useCartStore((s) => s.items);
+  const wishlistItems = useWishlistStore((s) => s.items);
+  const toggleWishlist = useWishlistStore((s) => s.toggleItem);
 
   if (isLoading) {
     return <ProductDetailSkeleton />;
@@ -90,6 +94,8 @@ export function ProductDetailView({ slug }) {
   const inCartItem = hydrated
     ? cartItems.find((item) => item.productId === product.id)
     : null;
+  const isWishlisted =
+    hydrated && wishlistItems.some((item) => item.productId === product.id);
 
   const handleAddToCart = () => {
     if (isOutOfStock || isPriceUpdateMode) return;
@@ -170,6 +176,24 @@ export function ProductDetailView({ slug }) {
                   موجود ({formatNumber(stockCount)} عدد آماده ارسال)
                 </span>
               )}
+
+              <button
+                type="button"
+                onClick={() => toggleWishlist(product)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-bold transition-colors",
+                  isWishlisted
+                    ? "border-red-200 bg-red-50 text-red-600"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-red-200 hover:text-red-600"
+                )}
+              >
+                <Heart
+                  className={cn("h-3.5 w-3.5", isWishlisted && "fill-red-500")}
+                />
+                <span>
+                  {isWishlisted ? "ذخیره در علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
+                </span>
+              </button>
             </div>
 
             <h1 className="text-lg sm:text-2xl font-black text-slate-900 leading-snug">
