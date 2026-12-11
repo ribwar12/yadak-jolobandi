@@ -1,17 +1,24 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Menu, RefreshCw } from "lucide-react";
+import { AlertTriangle, Menu, RefreshCw } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useSiteSettings } from "@/hooks/queries/use-settings";
+import { hasAdminPermission } from "@/lib/admin-permissions";
 import { queryKeys } from "@/lib/query-keys";
+import { useAuthStore } from "@/store/use-auth-store";
 import { ADMIN_NAV_ITEMS } from "./admin-sidebar";
 import { VolatilitySwitch } from "./volatility-switch";
 
 export function AdminTopbar({ onOpenMobileMenu }) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+  const { data: settings } = useSiteSettings();
+  const canManageSettings = hasAdminPermission(user, "settings:manage");
 
   const currentNav =
     ADMIN_NAV_ITEMS.find((item) =>
@@ -49,7 +56,16 @@ export function AdminTopbar({ onOpenMobileMenu }) {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <VolatilitySwitch />
+          {canManageSettings ? (
+            <VolatilitySwitch />
+          ) : (
+            settings?.priceUpdateMode && (
+              <Badge variant="warning" className="gap-1.5 py-1.5 px-3 text-xs">
+                <AlertTriangle className="h-4 w-4" />
+                <span>حالت نوسان بازار فعال است</span>
+              </Badge>
+            )
+          )}
           <Button
             type="button"
             variant="outline"

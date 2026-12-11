@@ -35,4 +35,11 @@ export const adminService = {
     apiClient.delete(`/admin/catalog/brands/${encodeURIComponent(id)}`),
 
   getCustomers: (filters = {}) => apiClient.get("/admin/customers", { params: filters }),
+
+  getAdmins: (filters = {}) => apiClient.get("/admin/admins", { params: filters }),
+  createAdmin: (payload) => apiClient.post("/admin/admins", payload),
+  updateAdmin: (id, payload) =>
+    apiClient.patch(`/admin/admins/${encodeURIComponent(id)}`, payload),
+  deleteAdmin: (id) =>
+    apiClient.delete(`/admin/admins/${encodeURIComponent(id)}`),
 };

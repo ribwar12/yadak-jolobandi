@@ -1,5 +1,5 @@
 import { getCollection, setCollection } from "../storage";
-import { requireAuth } from "./auth.handler";
+import { requireAdminPermission } from "./auth.handler";
 
 export const settingsHandlers = {
   getSettings() {
@@ -7,7 +7,7 @@ export const settingsHandlers = {
   },
 
   updateSettings(token, body = {}) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "settings:manage");
     const current = getCollection("settings") || {};
     const updated = {
       ...current,

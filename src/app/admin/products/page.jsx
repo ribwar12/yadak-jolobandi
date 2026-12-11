@@ -1,3 +1,4 @@
+import { AdminPermissionGuard } from "@/components/admin/layout/permission-guard";
 import { ProductsManagerView } from "@/components/admin/products/products-manager-view";
 
 export const metadata = {
@@ -5,5 +6,9 @@ export const metadata = {
 };
 
 export default function AdminProductsPage() {
-  return <ProductsManagerView />;
+  return (
+    <AdminPermissionGuard permission="products:manage">
+      <ProductsManagerView />
+    </AdminPermissionGuard>
+  );
 }

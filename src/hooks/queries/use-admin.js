@@ -2,14 +2,18 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { hasAdminPermission, hasAnyAdminPermission } from "@/lib/admin-permissions";
 import { queryKeys } from "@/lib/query-keys";
 import { adminService } from "@/services/admin.service";
 import { useAuthStore } from "@/store/use-auth-store";
 
-function useIsAdmin() {
+function useAdminAuthState() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const role = useAuthStore((s) => s.user?.role);
-  return isAuthenticated && role === "admin";
+  const user = useAuthStore((s) => s.user);
+  return {
+    isAdmin: isAuthenticated && user?.role === "admin",
+    user,
+  };
 }
 
 function invalidateCatalogAndProducts(queryClient) {
@@ -21,38 +25,48 @@ function invalidateCatalogAndProducts(queryClient) {
 }
 
 export function useAdminDashboard() {
-  const isAdmin = useIsAdmin();
+  const { isAdmin, user } = useAdminAuthState();
   return useQuery({
     queryKey: queryKeys.admin.dashboard,
     queryFn: () => adminService.getDashboard(),
-    enabled: isAdmin,
+    enabled: isAdmin && hasAdminPermission(user, "dashboard:view"),
   });
 }
 
 export function useAdminProducts(filters = {}) {
-  const isAdmin = useIsAdmin();
+  const { isAdmin, user } = useAdminAuthState();
   return useQuery({
     queryKey: queryKeys.admin.products(filters),
     queryFn: () => adminService.getProducts(filters),
-    enabled: isAdmin,
+    enabled:
+      isAdmin && hasAnyAdminPermission(user, ["products:manage", "pricing:manage"]),
   });
 }
 
 export function useAdminOrders(filters = {}) {
-  const isAdmin = useIsAdmin();
+  const { isAdmin, user } = useAdminAuthState();
   return useQuery({
     queryKey: queryKeys.admin.orders(filters),
     queryFn: () => adminService.getOrders(filters),
-    enabled: isAdmin,
+    enabled: isAdmin && hasAdminPermission(user, "orders:manage"),
   });
 }
 
 export function useAdminCustomers(filters = {}) {
-  const isAdmin = useIsAdmin();
+  const { isAdmin, user } = useAdminAuthState();
   return useQuery({
     queryKey: queryKeys.admin.customers(filters),
     queryFn: () => adminService.getCustomers(filters),
-    enabled: isAdmin,
+    enabled: isAdmin && hasAdminPermission(user, "customers:view"),
+  });
+}
+
+export function useAdminAdmins(filters = {}) {
+  const { isAdmin, user } = useAdminAuthState();
+  return useQuery({
+    queryKey: queryKeys.admin.admins(filters),
+    queryFn: () => adminService.getAdmins(filters),
+    enabled: isAdmin && hasAdminPermission(user, "admins:manage"),
   });
 }
 
@@ -255,6 +269,59 @@ export function useDeleteBrand() {
     },
     onError: (err) => {
       toast.error(err?.message || "خطا در حذف برند");
+    },
+  });
+}
+
+export function useCreateAdmin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) => adminService.createAdmin(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      toast.success("مدیر جدید با موفقیت ایجاد شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در ایجاد حساب مدیر");
+    },
+  });
+}
+
+export function useUpdateAdmin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }) => adminService.updateAdmin(id, payload),
+    onSuccess: (updatedAdmin) => {
+      const authState = useAuthStore.getState();
+      if (authState.user?.id && updatedAdmin?.id === authState.user.id) {
+        authState.updateUser({
+          fullName: updatedAdmin.fullName,
+          username: updatedAdmin.username,
+          phone: updatedAdmin.phone,
+          adminRole: updatedAdmin.adminRole,
+          permissions: updatedAdmin.permissions,
+          isActive: updatedAdmin.isActive,
+        });
+      }
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      toast.success("اطلاعات و سطح دسترسی مدیر بروزرسانی شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در بروزرسانی حساب مدیر");
+    },
+  });
+}
+
+export function useDeleteAdmin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => adminService.deleteAdmin(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      toast.success("حساب مدیر حذف شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در حذف حساب مدیر");
     },
   });
 }

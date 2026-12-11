@@ -154,3 +154,7 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 | `POST / PATCH / DELETE` | `/admin/catalog/categories` (`/:id`) | مدیریت دسته‌بندی قطعات | شیء دسته‌بندی یا `{ deletedId }` |
 | `POST / PATCH / DELETE` | `/admin/catalog/brands` (`/:id`) | مدیریت برندهای تولیدکننده | شیء برند یا `{ deletedId }` |
 | `GET` | `/admin/customers` | فهرست کاربران و مشتریان همراه با تعداد سفارش، مجموع خرید و تاریخچه سفارش‌ها | `{ items, total }` |
+| `GET` | `/admin/admins` | فهرست حساب‌های مدیریتی همراه با `adminRole`، `permissions` و آمار خلاصه (نیازمند `admins:manage`) | `{ items, total, summary }` |
+| `POST` | `/admin/admins` | ایجاد مدیر جدید با نقش و آرایه سطوح دسترسی (نیازمند `admins:manage`) | شیء مدیر بدون رمز عبور |
+| `PATCH` | `/admin/admins/:id` | ویرایش مشخصات، رمز عبور، نقش، دسترسی‌ها و وضعیت `isActive` مدیر (محافظت در برابر قفل کردن خود یا آخرین مدیر ارشد) | شیء مدیر بروزرسانی‌شده |
+| `DELETE` | `/admin/admins/:id` | حذف حساب مدیر (ممنوعیت حذف خود یا آخرین مدیر ارشد با `409 LAST_SUPER_ADMIN`) | `{ deletedId }` |

@@ -91,7 +91,7 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 
 | جدول / موجودیت | فیلدهای کلیدی و محدودیت‌ها |
 |---|---|
-| `users` | `id`, `username` (unique nullable), `fullName`, `phone` (unique), `phoneVerified`, `passwordHash`, `role` (`customer` \| `admin`), `createdAt` |
+| `users` | `id`, `username` (unique nullable), `fullName`, `phone` (unique), `phoneVerified`, `passwordHash`, `role` (`customer` \| `admin`), `adminRole` (`super_admin` \| `operations_manager` \| `pricing_manager` \| `warehouse_operator` \| `custom`), `permissions` (jsonb string[]), `isActive` (bool default true), `createdAt` |
 | `user_addresses` | `id`, `userId` (FK), `title`, `recipientName`, `phone`, `province`, `city`, `postalCode` (10 digits), `address`, `isDefault` |
 | `manufacturers` | `id`, `name`, `slug` (unique) |
 | `car_families` | `id`, `manufacturerId` (FK), `name`, `slug` (unique), `subtitle` |
@@ -331,7 +331,38 @@ Query Params: `q` (نام، نام کاربری، موبایل)، `role` (`all` 
 
 #### `GET /settings` و `PATCH /settings`
 - `GET /settings`: عمومی (برای نمایش نوار نوسان بازار، روش‌های ارسال و اطلاعات تماس در سایت).
-- `PATCH /settings`: **فقط ادمین (`403` برای مشتری)** برای تغییر تنظیمات فروشگاه، هزینه ارسال و فعال/غیرفعال کردن `priceUpdateMode`.
+- `PATCH /settings`: **فقط ادمین با دسترسی `settings:manage` (`403` برای مشتری یا ادمین بدون این دسترسی)** برای تغییر تنظیمات فروشگاه، هزینه ارسال و فعال/غیرفعال کردن `priceUpdateMode`.
+
+---
+
+### ۴.۶. مدیریت مدیران و سطوح دسترسی (RBAC — نیازمند `admins:manage`)
+
+تمام Endpointهای پنل مدیریت علاوه بر بررسی `role === "admin"` و فعال بودن حساب (`isActive !== false`، در غیر این صورت `403 ACCOUNT_DISABLED`) باید دسترسی دقیق مربوطه را در `permissions` چک کنند (`super_admin` همیشه تمام دسترسی‌ها را دارد):
+
+- **فهرست کلیدهای `permissions`:**
+  - `dashboard:view`: مشاهده پیشخوان (`/admin/dashboard`)
+  - `pricing:manage`: میز ویرایش سریع قیمت و موجودی (`PATCH /admin/products/bulk-pricing`)
+  - `products:manage`: افزودن/ویرایش/حذف محصولات (`POST/PATCH/DELETE /admin/products*`) *(برای `GET /admin/products` داشتن `products:manage` یا `pricing:manage` کافی است)*
+  - `orders:manage`: مشاهده و مدیریت سفارش‌ها (`/admin/orders*`)
+  - `catalog:manage`: مدیریت خودروها، دسته‌بندی‌ها و برندها (`/admin/catalog/*`)
+  - `customers:view`: مشاهده مشتریان (`/admin/customers`)
+  - `settings:manage`: تغییر تنظیمات و کلید نوسان بازار (`PATCH /settings`)
+  - `admins:manage`: مدیریت مدیران و تعیین سطوح دسترسی (`/admin/admins*`)
+
+- **نقش‌های پیش‌فرض (`adminRole`):** `super_admin` | `operations_manager` | `pricing_manager` | `warehouse_operator` | `custom`.
+
+#### `GET /admin/admins`
+Query Params: `q` (نام، نام کاربری، موبایل)، `adminRole` (`all` یا کلید نقش).
+خروجی: `{ items, total, summary: { total, active, superAdmins } }`.
+
+#### `POST /admin/admins`
+بدنه: `{ fullName, username, phone, password, adminRole, permissions, isActive }`.
+
+#### `PATCH /admin/admins/:id` و `DELETE /admin/admins/:id`
+قوانین امنیتی اجباری سمت سرور:
+1. مدیر نمی‌تواند حساب فعال خودش را غیرفعال (`400 CANNOT_DISABLE_SELF`) یا حذف (`400 CANNOT_DELETE_SELF`) کند و نمی‌تواند دسترسی `admins:manage` را از خودش بگیرد (`400 CANNOT_REVOKE_OWN_ADMIN_ACCESS`).
+2. اگر تغییر نقش، غیرفعال‌سازی یا حذف باعث شود هیچ `super_admin` فعالی در سیستم باقی نماند، عملیات با خطای `409 LAST_SUPER_ADMIN` رد شود.
+3. هنگام ورود (`POST /auth/login` و `POST /auth/otp/verify`) و در Middleware احراز هویت، اگر `isActive === false` بود خطای `403 ACCOUNT_DISABLED` برگردانده شود.
 
 ---
 

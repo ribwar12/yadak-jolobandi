@@ -9,6 +9,7 @@ import {
   LogOut,
   Package,
   Settings,
+  ShieldCheck,
   ShoppingBag,
   Users,
   Zap,
@@ -16,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { Logo } from "@/components/shared/logo";
 import { useAdminDashboard } from "@/hooks/queries/use-admin";
+import { getAdminRoleMeta, hasAdminPermission } from "@/lib/admin-permissions";
 import { cn, formatNumber } from "@/lib/utils";
 import { useAuthStore } from "@/store/use-auth-store";
 
@@ -24,12 +26,14 @@ export const ADMIN_NAV_ITEMS = [
     href: "/admin",
     label: "پیشخوان و مانیتورینگ",
     icon: LayoutDashboard,
+    permission: "dashboard:view",
     exact: true,
   },
   {
     href: "/admin/quick-pricing",
     label: "ویرایش سریع قیمت و انبار",
     icon: Zap,
+    permission: "pricing:manage",
     badgeText: "فوری",
     badgeClass: "bg-orange-500/20 text-orange-300 border-orange-500/30",
   },
@@ -37,27 +41,38 @@ export const ADMIN_NAV_ITEMS = [
     href: "/admin/products",
     label: "محصولات و پک‌ها",
     icon: Package,
+    permission: "products:manage",
   },
   {
     href: "/admin/orders",
     label: "سفارش‌ها و ارسال",
     icon: ShoppingBag,
+    permission: "orders:manage",
     showOrderCount: true,
   },
   {
     href: "/admin/catalog",
     label: "خودروها، دسته‌ها و برندها",
     icon: CarFront,
+    permission: "catalog:manage",
   },
   {
     href: "/admin/customers",
     label: "مشتریان",
     icon: Users,
+    permission: "customers:view",
+  },
+  {
+    href: "/admin/admins",
+    label: "مدیران و سطوح دسترسی",
+    icon: ShieldCheck,
+    permission: "admins:manage",
   },
   {
     href: "/admin/settings",
     label: "تنظیمات فروشگاه",
     icon: Settings,
+    permission: "settings:manage",
   },
 ];
 
@@ -69,6 +84,10 @@ export function AdminSidebar({ onNavigate = undefined }) {
   const { data: dashboard } = useAdminDashboard();
 
   const pendingOrdersCount = dashboard?.kpis?.pendingProcessingCount || 0;
+  const roleMeta = getAdminRoleMeta(user?.adminRole || "super_admin");
+  const visibleNavItems = ADMIN_NAV_ITEMS.filter((item) =>
+    hasAdminPermission(user, item.permission)
+  );
 
   const handleLogout = () => {
     logout();
@@ -101,10 +120,15 @@ export function AdminSidebar({ onNavigate = undefined }) {
             آنلاین
           </span>
         </div>
+        <div className="mt-2 pt-2 border-t border-slate-700/70">
+          <span className="inline-block text-xs font-semibold text-orange-300">
+            {roleMeta.label}
+          </span>
+        </div>
       </div>
 
       <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-4">
-        {ADMIN_NAV_ITEMS.map((item) => {
+        {visibleNavItems.map((item) => {
           const Icon = item.icon;
           const isActive = item.exact
             ? pathname === item.href

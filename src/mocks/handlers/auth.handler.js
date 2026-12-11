@@ -1,3 +1,4 @@
+import { hasAdminPermission, hasAnyAdminPermission } from "@/lib/admin-permissions";
 import { ApiError } from "@/lib/api-error";
 import { toEnglishDigits } from "@/lib/utils";
 import { getCollection, setCollection } from "../storage";
@@ -67,11 +68,42 @@ export function requireAuth(token, requiredRole = null) {
       message: "نشست کاربری شما منقضی شده است؛ لطفاً دوباره وارد شوید",
     });
   }
+  if (user.isActive === false) {
+    throw new ApiError({
+      status: 403,
+      code: "ACCOUNT_DISABLED",
+      message: "حساب کاربری شما غیرفعال شده است",
+    });
+  }
   if (requiredRole && user.role !== requiredRole && user.role !== "admin") {
     throw new ApiError({
       status: 403,
       code: "FORBIDDEN",
       message: "شما دسترسی لازم برای انجام این عملیات را ندارید",
+    });
+  }
+  return user;
+}
+
+export function requireAdminPermission(token, permission) {
+  const user = requireAuth(token, "admin");
+  if (!hasAdminPermission(user, permission)) {
+    throw new ApiError({
+      status: 403,
+      code: "FORBIDDEN",
+      message: "سطح دسترسی حساب شما برای این بخش کافی نیست",
+    });
+  }
+  return user;
+}
+
+export function requireAnyAdminPermission(token, permissions = []) {
+  const user = requireAuth(token, "admin");
+  if (!hasAnyAdminPermission(user, permissions)) {
+    throw new ApiError({
+      status: 403,
+      code: "FORBIDDEN",
+      message: "سطح دسترسی حساب شما برای این بخش کافی نیست",
     });
   }
   return user;
@@ -185,6 +217,14 @@ export const authHandlers = {
       });
     }
 
+    if (matched.isActive === false) {
+      throw new ApiError({
+        status: 403,
+        code: "ACCOUNT_DISABLED",
+        message: "این حساب مدیریتی غیرفعال شده است؛ با مدیر ارشد تماس بگیرید",
+      });
+    }
+
     return {
       token: `mock_jwt_${matched.id}`,
       user: sanitizeUser(matched),
@@ -238,6 +278,7 @@ export const authHandlers = {
         fullName: phone === "09120000000" ? "مدیر فنی یدک‌جلوبندی" : "",
         phone,
         role: phone === "09120000000" ? "admin" : "customer",
+        ...(phone === "09120000000" ? { adminRole: "super_admin" } : {}),
         province: "",
         city: "",
         address: "",
@@ -248,10 +289,18 @@ export const authHandlers = {
       setCollection("users", users);
     }
 
+    if (user.isActive === false) {
+      throw new ApiError({
+        status: 403,
+        code: "ACCOUNT_DISABLED",
+        message: "این حساب کاربری غیرفعال شده است",
+      });
+    }
+
     const token = `mock_jwt_${user.id}`;
     return {
       token,
-      user,
+      user: sanitizeUser(user),
     };
   },
 

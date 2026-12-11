@@ -284,7 +284,7 @@ export function LoginView() {
 
             <div className="flex items-center justify-between gap-2 rounded-lg bg-orange-50/70 border border-orange-200 px-2.5 py-2">
               <div className="leading-relaxed">
-                <span className="font-bold text-orange-900">مدیر (پنل ادمین): </span>
+                <span className="font-bold text-orange-900">مدیر ارشد (دسترسی کامل): </span>
                 <span className="font-mono text-slate-800">
                   admin / 09120000000 / 123456
                 </span>
@@ -297,6 +297,30 @@ export function LoginView() {
                 onClick={() => {
                   setUsername("admin");
                   setPhone("09120000000");
+                  setPassword("123456");
+                  setErrors({});
+                  setFormError("");
+                }}
+              >
+                پر کردن
+              </Button>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-sky-50/70 border border-sky-200 px-2.5 py-2">
+              <div className="leading-relaxed">
+                <span className="font-bold text-sky-900">مسئول انبار (دسترسی محدود): </span>
+                <span className="font-mono text-slate-800">
+                  anbar / 09120000001 / 123456
+                </span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 px-2 text-[11px] font-bold border-sky-300 text-sky-900 hover:bg-sky-100 shrink-0"
+                onClick={() => {
+                  setUsername("anbar");
+                  setPhone("09120000001");
                   setPassword("123456");
                   setErrors({});
                   setFormError("");

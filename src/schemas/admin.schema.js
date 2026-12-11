@@ -129,3 +129,38 @@ export const adminSettingsSchema = z.object({
   priceUpdateMode: z.boolean().default(false),
   priceUpdateMessage: z.string().trim().min(5, "متن پیام نوسان بازار الزامی است"),
 });
+
+const adminStaffBaseFields = {
+  fullName: z.string().trim().min(2, "نام و نام خانوادگی مدیر حداقل ۲ کاراکتر است"),
+  username: z.string().trim().min(3, "نام کاربری حداقل ۳ کاراکتر است"),
+  phone: z.preprocess(
+    cleanDigits,
+    z.string().regex(/^09\d{9}$/, "شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود")
+  ),
+  adminRole: z.enum([
+    "super_admin",
+    "operations_manager",
+    "pricing_manager",
+    "warehouse_operator",
+    "custom",
+  ]),
+  permissions: z.array(z.string()).min(1, "حداقل یک سطح دسترسی باید انتخاب شود"),
+  isActive: z.boolean().default(true),
+};
+
+export const adminStaffCreateSchema = z.object({
+  ...adminStaffBaseFields,
+  password: z.string().min(6, "رمز عبور باید حداقل ۶ کاراکتر باشد"),
+});
+
+export const adminStaffUpdateSchema = z.object({
+  ...adminStaffBaseFields,
+  password: z
+    .string()
+    .optional()
+    .default("")
+    .refine(
+      (val) => val.length === 0 || val.length >= 6,
+      "در صورت تغییر، رمز عبور باید حداقل ۶ کاراکتر باشد"
+    ),
+});

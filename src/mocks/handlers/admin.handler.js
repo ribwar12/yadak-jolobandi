@@ -1,8 +1,13 @@
+import {
+  ADMIN_ROLE_PRESETS,
+  ALL_ADMIN_PERMISSION_KEYS,
+  getUserPermissions,
+} from "@/lib/admin-permissions";
 import { ApiError } from "@/lib/api-error";
 import { ORDER_STATUS_META } from "@/lib/order-status";
 import { toEnglishDigits } from "@/lib/utils";
 import { getCollection, setCollection } from "../storage";
-import { requireAuth } from "./auth.handler";
+import { requireAdminPermission, requireAnyAdminPermission } from "./auth.handler";
 
 function enrichProduct(product, { categories, brands, cars }) {
   const category = categories.find((c) => c.id === product.categoryId) || null;
@@ -60,7 +65,7 @@ function parsePositiveInt(value, fallback = null) {
 
 export const adminHandlers = {
   getDashboard(token) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "dashboard:view");
 
     const rawProducts = getCollection("products") || [];
     const categories = getCollection("categories") || [];
@@ -156,7 +161,7 @@ export const adminHandlers = {
   },
 
   getProducts(token, params = {}) {
-    requireAuth(token, "admin");
+    requireAnyAdminPermission(token, ["products:manage", "pricing:manage"]);
 
     const rawProducts = getCollection("products") || [];
     const categories = getCollection("categories") || [];
@@ -267,7 +272,7 @@ export const adminHandlers = {
   },
 
   createProduct(token, body = {}) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "products:manage");
 
     const products = getCollection("products") || [];
     const categories = getCollection("categories") || [];
@@ -401,7 +406,7 @@ export const adminHandlers = {
   },
 
   updateProduct(token, productId, body = {}) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "products:manage");
 
     const products = getCollection("products") || [];
     const categories = getCollection("categories") || [];
@@ -582,7 +587,7 @@ export const adminHandlers = {
   },
 
   deleteProduct(token, productId) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "products:manage");
 
     const products = getCollection("products") || [];
     const exists = products.some((p) => p.id === productId);
@@ -600,7 +605,7 @@ export const adminHandlers = {
   },
 
   bulkUpdatePricing(token, body = {}) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "pricing:manage");
 
     const items = Array.isArray(body.items) ? body.items : [];
     if (items.length === 0) {
@@ -695,7 +700,7 @@ export const adminHandlers = {
   },
 
   getOrders(token, params = {}) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "orders:manage");
 
     const allOrders = (getCollection("orders") || []).sort(
       (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
@@ -751,7 +756,7 @@ export const adminHandlers = {
   },
 
   updateOrder(token, orderId, body = {}) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "orders:manage");
 
     const orders = getCollection("orders") || [];
     const idx = orders.findIndex((o) => o.id === orderId);
@@ -816,7 +821,7 @@ export const adminHandlers = {
   },
 
   createCar(token, body = {}) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "catalog:manage");
 
     const families = getCollection("carFamilies") || [];
     const cars = getCollection("cars") || [];
@@ -880,7 +885,7 @@ export const adminHandlers = {
   },
 
   updateCar(token, carId, body = {}) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "catalog:manage");
 
     const families = getCollection("carFamilies") || [];
     const cars = getCollection("cars") || [];
@@ -958,7 +963,7 @@ export const adminHandlers = {
   },
 
   deleteCar(token, carId) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "catalog:manage");
 
     const products = getCollection("products") || [];
     const inUseCount = products.filter(
@@ -1000,7 +1005,7 @@ export const adminHandlers = {
   },
 
   createCategory(token, body = {}) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "catalog:manage");
 
     const categories = getCollection("categories") || [];
     const name = (body.name || "").toString().trim();
@@ -1037,7 +1042,7 @@ export const adminHandlers = {
   },
 
   updateCategory(token, categoryId, body = {}) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "catalog:manage");
 
     const categories = getCollection("categories") || [];
     const idx = categories.findIndex((c) => c.id === categoryId);
@@ -1083,7 +1088,7 @@ export const adminHandlers = {
   },
 
   deleteCategory(token, categoryId) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "catalog:manage");
 
     const products = getCollection("products") || [];
     const inUseCount = products.filter((p) => p.categoryId === categoryId).length;
@@ -1112,7 +1117,7 @@ export const adminHandlers = {
   },
 
   createBrand(token, body = {}) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "catalog:manage");
 
     const brands = getCollection("brands") || [];
     const name = (body.name || "").toString().trim();
@@ -1149,7 +1154,7 @@ export const adminHandlers = {
   },
 
   updateBrand(token, brandId, body = {}) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "catalog:manage");
 
     const brands = getCollection("brands") || [];
     const idx = brands.findIndex((b) => b.id === brandId);
@@ -1195,7 +1200,7 @@ export const adminHandlers = {
   },
 
   deleteBrand(token, brandId) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "catalog:manage");
 
     const products = getCollection("products") || [];
     const inUseCount = products.filter((p) => p.brandId === brandId).length;
@@ -1224,7 +1229,7 @@ export const adminHandlers = {
   },
 
   getCustomers(token, params = {}) {
-    requireAuth(token, "admin");
+    requireAdminPermission(token, "customers:view");
 
     const users = getCollection("users") || [];
     const orders = getCollection("orders") || [];
@@ -1269,5 +1274,380 @@ export const adminHandlers = {
       items: list,
       total: list.length,
     };
+  },
+
+  getAdmins(token, params = {}) {
+    requireAdminPermission(token, "admins:manage");
+
+    const users = getCollection("users") || [];
+    const allAdmins = users
+      .filter((u) => u.role === "admin")
+      .map((u) => {
+        const { password: _password, ...safeUser } = u;
+        const adminRole = u.adminRole || "super_admin";
+        return {
+          ...safeUser,
+          adminRole,
+          permissions: getUserPermissions({ ...safeUser, adminRole }),
+          isActive: u.isActive !== false,
+        };
+      });
+
+    const summary = {
+      total: allAdmins.length,
+      active: allAdmins.filter((a) => a.isActive).length,
+      superAdmins: allAdmins.filter((a) => a.adminRole === "super_admin" && a.isActive)
+        .length,
+    };
+
+    let list = [...allAdmins];
+
+    const roleFilter = (params.adminRole || "all").toString();
+    if (roleFilter && roleFilter !== "all") {
+      list = list.filter((a) => a.adminRole === roleFilter);
+    }
+
+    const q = toEnglishDigits(params.q || "").trim().toLowerCase();
+    if (q) {
+      list = list.filter(
+        (a) =>
+          (a.fullName || "").toLowerCase().includes(q) ||
+          (a.username || "").toLowerCase().includes(q) ||
+          toEnglishDigits(a.phone || "").includes(q)
+      );
+    }
+
+    list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    return {
+      items: list,
+      total: list.length,
+      summary,
+    };
+  },
+
+  createAdmin(token, body = {}) {
+    requireAdminPermission(token, "admins:manage");
+
+    const fullName = (body.fullName || "").toString().trim();
+    const username = (body.username || "").toString().trim();
+    const phone = toEnglishDigits(body.phone || "").trim();
+    const password = (body.password || "").toString();
+    const adminRole = (body.adminRole || "custom").toString();
+    const isActive = body.isActive !== false;
+
+    if (fullName.length < 2) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_NAME",
+        message: "نام و نام خانوادگی مدیر باید حداقل ۲ کاراکتر باشد",
+      });
+    }
+
+    if (username.length < 3) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_USERNAME",
+        message: "نام کاربری باید حداقل ۳ کاراکتر باشد",
+      });
+    }
+
+    if (!/^09\d{9}$/.test(phone)) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_PHONE",
+        message: "شماره موبایل واردشده معتبر نیست",
+      });
+    }
+
+    if (password.length < 6) {
+      throw new ApiError({
+        status: 400,
+        code: "WEAK_PASSWORD",
+        message: "رمز عبور باید حداقل ۶ کاراکتر باشد",
+      });
+    }
+
+    if (!Object.prototype.hasOwnProperty.call(ADMIN_ROLE_PRESETS, adminRole)) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_ADMIN_ROLE",
+        message: "نقش مدیریتی انتخاب‌شده معتبر نیست",
+      });
+    }
+
+    const permissions =
+      adminRole === "super_admin"
+        ? [...ALL_ADMIN_PERMISSION_KEYS]
+        : Array.from(
+            new Set(
+              (Array.isArray(body.permissions) ? body.permissions : []).filter((p) =>
+                ALL_ADMIN_PERMISSION_KEYS.includes(p)
+              )
+            )
+          );
+
+    if (permissions.length === 0) {
+      throw new ApiError({
+        status: 400,
+        code: "MISSING_PERMISSIONS",
+        message: "حداقل یک سطح دسترسی برای مدیر انتخاب کنید",
+      });
+    }
+
+    const users = getCollection("users") || [];
+    const duplicate = users.find(
+      (u) =>
+        u.phone === phone ||
+        (u.username && u.username.toLowerCase() === username.toLowerCase())
+    );
+
+    if (duplicate) {
+      throw new ApiError({
+        status: 409,
+        code: "USER_EXISTS",
+        message: "کاربری با این نام کاربری یا شماره موبایل قبلاً ثبت شده است",
+      });
+    }
+
+    const newAdmin = {
+      id: `user_admin_${Date.now()}`,
+      username,
+      password,
+      fullName,
+      phone,
+      phoneVerified: true,
+      role: "admin",
+      adminRole,
+      permissions,
+      isActive,
+      province: "تهران",
+      city: "تهران",
+      address: "",
+      postalCode: "",
+      addresses: [],
+      createdAt: new Date().toISOString(),
+    };
+
+    users.unshift(newAdmin);
+    setCollection("users", users);
+
+    const { password: _password, ...safeAdmin } = newAdmin;
+    return safeAdmin;
+  },
+
+  updateAdmin(token, adminId, body = {}) {
+    const currentUser = requireAdminPermission(token, "admins:manage");
+
+    const users = getCollection("users") || [];
+    const idx = users.findIndex((u) => u.id === adminId && u.role === "admin");
+    if (idx === -1) {
+      throw new ApiError({
+        status: 404,
+        code: "ADMIN_NOT_FOUND",
+        message: "حساب مدیر مورد نظر یافت نشد",
+      });
+    }
+
+    const target = users[idx];
+    const nextFullName =
+      body.fullName !== undefined ? body.fullName.toString().trim() : target.fullName;
+    const nextUsername =
+      body.username !== undefined ? body.username.toString().trim() : target.username;
+    const nextPhone =
+      body.phone !== undefined
+        ? toEnglishDigits(body.phone).trim()
+        : target.phone;
+    const nextAdminRole =
+      body.adminRole !== undefined
+        ? body.adminRole.toString()
+        : target.adminRole || "super_admin";
+    const nextIsActive =
+      body.isActive !== undefined ? Boolean(body.isActive) : target.isActive !== false;
+
+    if (nextFullName.length < 2) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_NAME",
+        message: "نام و نام خانوادگی مدیر باید حداقل ۲ کاراکتر باشد",
+      });
+    }
+
+    if (!nextUsername || nextUsername.length < 3) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_USERNAME",
+        message: "نام کاربری باید حداقل ۳ کاراکتر باشد",
+      });
+    }
+
+    if (!/^09\d{9}$/.test(nextPhone)) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_PHONE",
+        message: "شماره موبایل واردشده معتبر نیست",
+      });
+    }
+
+    if (!Object.prototype.hasOwnProperty.call(ADMIN_ROLE_PRESETS, nextAdminRole)) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_ADMIN_ROLE",
+        message: "نقش مدیریتی انتخاب‌شده معتبر نیست",
+      });
+    }
+
+    const duplicate = users.find(
+      (u) =>
+        u.id !== adminId &&
+        (u.phone === nextPhone ||
+          (u.username && u.username.toLowerCase() === nextUsername.toLowerCase()))
+    );
+
+    if (duplicate) {
+      throw new ApiError({
+        status: 409,
+        code: "USER_EXISTS",
+        message: "نام کاربری یا شماره موبایل قبلاً توسط کاربر دیگری استفاده شده است",
+      });
+    }
+
+    let nextPassword = target.password;
+    if (body.password !== undefined && body.password.toString().length > 0) {
+      const candidatePwd = body.password.toString();
+      if (candidatePwd.length < 6) {
+        throw new ApiError({
+          status: 400,
+          code: "WEAK_PASSWORD",
+          message: "رمز عبور جدید باید حداقل ۶ کاراکتر باشد",
+        });
+      }
+      nextPassword = candidatePwd;
+    }
+
+    const nextPermissions =
+      nextAdminRole === "super_admin"
+        ? [...ALL_ADMIN_PERMISSION_KEYS]
+        : body.permissions !== undefined
+        ? Array.from(
+            new Set(
+              (Array.isArray(body.permissions) ? body.permissions : []).filter((p) =>
+                ALL_ADMIN_PERMISSION_KEYS.includes(p)
+              )
+            )
+          )
+        : getUserPermissions({ ...target, adminRole: nextAdminRole });
+
+    if (nextPermissions.length === 0) {
+      throw new ApiError({
+        status: 400,
+        code: "MISSING_PERMISSIONS",
+        message: "حداقل یک سطح دسترسی برای مدیر انتخاب کنید",
+      });
+    }
+
+    // Safety checks against self-lockout and losing the last active super admin
+    if (adminId === currentUser.id) {
+      if (!nextIsActive) {
+        throw new ApiError({
+          status: 400,
+          code: "CANNOT_DISABLE_SELF",
+          message: "نمی‌توانید حساب کاربری فعال خودتان را غیرفعال کنید",
+        });
+      }
+      if (!nextPermissions.includes("admins:manage")) {
+        throw new ApiError({
+          status: 400,
+          code: "CANNOT_REVOKE_OWN_ADMIN_ACCESS",
+          message: "نمی‌توانید دسترسی مدیریت مدیران را از حساب خودتان حذف کنید",
+        });
+      }
+    }
+
+    const wasSuperActive =
+      (target.adminRole || "super_admin") === "super_admin" && target.isActive !== false;
+    const willBeSuperActive = nextAdminRole === "super_admin" && nextIsActive;
+
+    if (wasSuperActive && !willBeSuperActive) {
+      const otherActiveSuperAdmins = users.filter(
+        (u) =>
+          u.id !== adminId &&
+          u.role === "admin" &&
+          (u.adminRole || "super_admin") === "super_admin" &&
+          u.isActive !== false
+      );
+      if (otherActiveSuperAdmins.length === 0) {
+        throw new ApiError({
+          status: 409,
+          code: "LAST_SUPER_ADMIN",
+          message: "حداقل یک مدیر ارشد فعال باید در سیستم باقی بماند",
+        });
+      }
+    }
+
+    const updated = {
+      ...target,
+      fullName: nextFullName,
+      username: nextUsername,
+      phone: nextPhone,
+      password: nextPassword,
+      adminRole: nextAdminRole,
+      permissions: nextPermissions,
+      isActive: nextIsActive,
+      updatedAt: new Date().toISOString(),
+    };
+
+    users[idx] = updated;
+    setCollection("users", users);
+
+    const { password: _password, ...safeAdmin } = updated;
+    return safeAdmin;
+  },
+
+  deleteAdmin(token, adminId) {
+    const currentUser = requireAdminPermission(token, "admins:manage");
+
+    if (adminId === currentUser.id) {
+      throw new ApiError({
+        status: 400,
+        code: "CANNOT_DELETE_SELF",
+        message: "امکان حذف حساب کاربری که هم‌اکنون با آن وارد شده‌اید وجود ندارد",
+      });
+    }
+
+    const users = getCollection("users") || [];
+    const target = users.find((u) => u.id === adminId && u.role === "admin");
+    if (!target) {
+      throw new ApiError({
+        status: 404,
+        code: "ADMIN_NOT_FOUND",
+        message: "حساب مدیر مورد نظر یافت نشد",
+      });
+    }
+
+    const isSuperActive =
+      (target.adminRole || "super_admin") === "super_admin" && target.isActive !== false;
+    if (isSuperActive) {
+      const otherActiveSuperAdmins = users.filter(
+        (u) =>
+          u.id !== adminId &&
+          u.role === "admin" &&
+          (u.adminRole || "super_admin") === "super_admin" &&
+          u.isActive !== false
+      );
+      if (otherActiveSuperAdmins.length === 0) {
+        throw new ApiError({
+          status: 409,
+          code: "LAST_SUPER_ADMIN",
+          message: "آخرین مدیر ارشد فعال سیستم قابل حذف نیست",
+        });
+      }
+    }
+
+    setCollection(
+      "users",
+      users.filter((u) => u.id !== adminId)
+    );
+    return { deletedId: adminId };
   },
 };

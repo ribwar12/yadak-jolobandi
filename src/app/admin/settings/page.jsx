@@ -1,3 +1,4 @@
+import { AdminPermissionGuard } from "@/components/admin/layout/permission-guard";
 import { SettingsFormView } from "@/components/admin/settings/settings-form-view";
 
 export const metadata = {
@@ -5,5 +6,9 @@ export const metadata = {
 };
 
 export default function AdminSettingsPage() {
-  return <SettingsFormView />;
+  return (
+    <AdminPermissionGuard permission="settings:manage">
+      <SettingsFormView />
+    </AdminPermissionGuard>
+  );
 }

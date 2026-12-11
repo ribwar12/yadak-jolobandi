@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { getFirstAllowedAdminRoute } from "@/lib/admin-permissions";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/use-auth-store";
 
@@ -111,7 +112,7 @@ export function AccountMenu() {
 
           {user?.role === "admin" && (
             <Link
-              href="/admin"
+              href={getFirstAllowedAdminRoute(user)}
               role="menuitem"
               onClick={() => setOpen(false)}
               className="mb-1 flex items-center justify-between gap-2 rounded-lg bg-orange-50 px-3 py-2 text-xs font-extrabold text-accent hover:bg-orange-100 transition-colors"

@@ -26,5 +26,6 @@ export const queryKeys = {
     products: (filters) => ["admin", "products", filters || {}],
     orders: (filters) => ["admin", "orders", filters || {}],
     customers: (filters) => ["admin", "customers", filters || {}],
+    admins: (filters) => ["admin", "admins", filters || {}],
   },
 };

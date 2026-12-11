@@ -164,6 +164,20 @@ export const mockRouter = {
     if (upperMethod === "GET" && cleanPath === "/admin/customers") {
       return adminHandlers.getCustomers(token, params);
     }
+    if (upperMethod === "GET" && cleanPath === "/admin/admins") {
+      return adminHandlers.getAdmins(token, params);
+    }
+    if (upperMethod === "POST" && cleanPath === "/admin/admins") {
+      return adminHandlers.createAdmin(token, body);
+    }
+    if (upperMethod === "PATCH" && cleanPath.startsWith("/admin/admins/")) {
+      const adminId = decodeURIComponent(cleanPath.slice("/admin/admins/".length));
+      return adminHandlers.updateAdmin(token, adminId, body);
+    }
+    if (upperMethod === "DELETE" && cleanPath.startsWith("/admin/admins/")) {
+      const adminId = decodeURIComponent(cleanPath.slice("/admin/admins/".length));
+      return adminHandlers.deleteAdmin(token, adminId);
+    }
 
     throw new ApiError({
       status: 404,
