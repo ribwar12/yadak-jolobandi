@@ -3,7 +3,16 @@
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Loader2,
+  ShieldCheck,
+  SlidersHorizontal,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -16,30 +25,28 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useCreateAdmin, useUpdateAdmin } from "@/hooks/queries/use-admin";
 import {
+  ADMIN_PERMISSION_GROUPS,
   ADMIN_PERMISSIONS,
   ADMIN_ROLE_PRESETS,
   ALL_ADMIN_PERMISSION_KEYS,
 } from "@/lib/admin-permissions";
-import { cn } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
 import { adminStaffCreateSchema, adminStaffUpdateSchema } from "@/schemas/admin.schema";
 import { useAuthStore } from "@/store/use-auth-store";
 
+const SELECTABLE_ROLE_PRESETS = [
+  ADMIN_ROLE_PRESETS.super_admin,
+  ADMIN_ROLE_PRESETS.operations_manager,
+  ADMIN_ROLE_PRESETS.pricing_manager,
+  ADMIN_ROLE_PRESETS.warehouse_operator,
+];
+
 function detectPresetForPermissions(perms) {
   const sorted = [...perms].sort().join(",");
-  const presetEntries = Object.values(ADMIN_ROLE_PRESETS).filter(
-    (p) => p.key !== "custom"
-  );
-  const match = presetEntries.find(
+  const match = SELECTABLE_ROLE_PRESETS.find(
     (preset) => [...preset.permissions].sort().join(",") === sorted
   );
   return match ? match.key : "custom";
@@ -81,6 +88,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
   const updateAdmin = useUpdateAdmin();
 
   const [showPassword, setShowPassword] = useState(false);
+  const [showAdvancedPerms, setShowAdvancedPerms] = useState(false);
 
   const isEditing = Boolean(admin);
   const isSelf = Boolean(admin && currentUser?.id === admin.id);
@@ -101,6 +109,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
   useEffect(() => {
     if (open) {
       setShowPassword(false);
+      setShowAdvancedPerms(admin?.adminRole === "custom");
       reset(getDefaultValues(admin));
     }
   }, [open, admin, reset]);
@@ -164,7 +173,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
             <span>{isEditing ? "ویرایش مدیر و سطح دسترسی" : "افزودن مدیر جدید"}</span>
           </DialogTitle>
           <DialogDescription className="text-xs sm:text-sm">
-            مشخصات ورود و دسترسی‌های مجاز این مدیر در بخش‌های مختلف پنل را تعیین کنید.
+            مشخصات ورود را وارد کرده و یکی از نقش‌های آماده مدیریتی را انتخاب کنید.
           </DialogDescription>
         </DialogHeader>
 
@@ -251,76 +260,142 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-4">
-            <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <Label className="text-sm font-black text-slate-900">
-                الگوی نقش مدیریتی
+                انتخاب نقش مدیر
               </Label>
-              <Select value={adminRole} onValueChange={handleRolePresetChange}>
-                <SelectTrigger className="bg-white">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.values(ADMIN_ROLE_PRESETS).map((preset) => (
-                    <SelectItem key={preset.key} value={preset.key}>
-                      {preset.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-slate-500">
-                {ADMIN_ROLE_PRESETS[adminRole]?.description}
-              </p>
+              {adminRole === "custom" && (
+                <Badge variant="secondary" className="text-xs font-bold">
+                  دسترسی سفارشی ({formatNumber(permissions.length)} از{" "}
+                  {formatNumber(ADMIN_PERMISSIONS.length)})
+                </Badge>
+              )}
             </div>
 
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm font-black text-slate-900">
-                  ماتریس سطوح دسترسی ({permissions.length} از {ADMIN_PERMISSIONS.length})
-                </Label>
-                {adminRole === "super_admin" && (
-                  <span className="text-xs font-bold text-orange-700">
-                    مدیر ارشد به‌صورت خودکار به همه بخش‌ها دسترسی دارد
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {SELECTABLE_ROLE_PRESETS.map((preset) => {
+                const selected = adminRole === preset.key;
+                return (
+                  <button
+                    key={preset.key}
+                    type="button"
+                    onClick={() => handleRolePresetChange(preset.key)}
+                    className={cn(
+                      "flex flex-col justify-between text-right rounded-xl border p-3.5 transition-all bg-white",
+                      selected
+                        ? "border-accent ring-2 ring-orange-100 shadow-sm"
+                        : "border-slate-200 hover:border-slate-300"
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-2 w-full">
+                      <span className="text-sm font-black text-slate-900">
+                        {preset.label}
+                      </span>
+                      <span
+                        className={cn(
+                          "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
+                          selected
+                            ? "border-accent bg-accent text-white"
+                            : "border-slate-300 bg-slate-50"
+                        )}
+                      >
+                        {selected && <Check className="h-3.5 w-3.5" />}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs text-slate-500 leading-relaxed">
+                      {preset.description}
+                    </p>
+                    <div className="mt-2.5 pt-2 border-t border-slate-100 w-full flex items-center justify-between text-xs font-bold text-slate-600 tabular-nums">
+                      <span>سطوح مجاز:</span>
+                      <span>
+                        {formatNumber(preset.permissions.length)} بخش
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="border-t border-slate-200 pt-3">
+              <button
+                type="button"
+                onClick={() => setShowAdvancedPerms((prev) => !prev)}
+                className="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-800 hover:bg-slate-50 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <SlidersHorizontal className="h-4 w-4 text-accent" />
+                  <span>
+                    شخصی‌سازی دسترسی‌ها (پیشرفته — {formatNumber(permissions.length)} از{" "}
+                    {formatNumber(ADMIN_PERMISSIONS.length)})
                   </span>
-                )}
-              </div>
+                </span>
+                <ChevronDown
+                  className={cn(
+                    "h-4 w-4 text-slate-500 transition-transform duration-200",
+                    showAdvancedPerms && "rotate-180"
+                  )}
+                />
+              </button>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {ADMIN_PERMISSIONS.map((perm) => {
-                  const checked =
-                    adminRole === "super_admin" || permissions.includes(perm.key);
-                  const locked =
-                    adminRole === "super_admin" ||
-                    (isSelf && perm.key === "admins:manage");
+              {showAdvancedPerms && (
+                <div className="mt-3 space-y-3">
+                  {adminRole === "super_admin" && (
+                    <p className="text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200 rounded-lg px-3 py-2">
+                      مدیر ارشد به‌صورت پیش‌فرض به تمام بخش‌ها دسترسی کامل دارد. برای
+                      محدود کردن دسترسی‌ها، نقش را به گزینه دیگری تغییر دهید یا تیک یکی
+                      از بخش‌ها را بردارید.
+                    </p>
+                  )}
 
-                  return (
-                    <label
-                      key={perm.key}
-                      className={cn(
-                        "flex items-start gap-2.5 rounded-lg border p-3 transition-colors",
-                        checked
-                          ? "border-orange-200 bg-white"
-                          : "border-slate-200 bg-white/70",
-                        locked ? "cursor-not-allowed opacity-85" : "cursor-pointer hover:border-slate-300"
-                      )}
+                  {ADMIN_PERMISSION_GROUPS.map((group) => (
+                    <div
+                      key={group.key}
+                      className="rounded-xl border border-slate-200 bg-white p-3 space-y-2.5"
                     >
-                      <Checkbox
-                        checked={checked}
-                        disabled={locked}
-                        onCheckedChange={() => handleTogglePermission(perm.key)}
-                        className="mt-0.5"
-                      />
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-900">{perm.label}</p>
-                        <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                          {perm.description}
-                        </p>
+                      <p className="text-xs font-black text-slate-700 border-b border-slate-100 pb-1.5">
+                        {group.label}
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {group.items.map((perm) => {
+                          const checked =
+                            adminRole === "super_admin" ||
+                            permissions.includes(perm.key);
+                          const locked =
+                            adminRole === "super_admin" ||
+                            (isSelf && perm.key === "admins:manage");
+
+                          return (
+                            <label
+                              key={perm.key}
+                              className={cn(
+                                "flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-colors",
+                                checked
+                                  ? "border-orange-200 bg-orange-50/40"
+                                  : "border-slate-200 bg-white",
+                                locked
+                                  ? "cursor-not-allowed opacity-80"
+                                  : "cursor-pointer hover:border-slate-300"
+                              )}
+                            >
+                              <Checkbox
+                                checked={checked}
+                                disabled={locked}
+                                onCheckedChange={() => handleTogglePermission(perm.key)}
+                              />
+                              <span className="text-xs sm:text-sm font-semibold text-slate-800">
+                                {perm.label}
+                              </span>
+                            </label>
+                          );
+                        })}
                       </div>
-                    </label>
-                  );
-                })}
-              </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               {errors.permissions && (
-                <p className="text-xs font-semibold text-red-600">
+                <p className="mt-2 text-xs font-semibold text-red-600">
                   {errors.permissions.message}
                 </p>
               )}

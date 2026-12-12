@@ -32,7 +32,6 @@ export const adminProductSchema = z
       "قیمت اصلی باید بزرگ‌تر از صفر باشد"
     ),
     discountPrice: optionalInt,
-    wholesalePrice: optionalInt,
     stock: requiredInt("موجودی انبار باید عدد معتبر باشد").refine(
       (v) => v >= 0,
       "موجودی انبار نمی‌تواند منفی باشد"
@@ -65,15 +64,6 @@ export const adminProductSchema = z
     {
       message: "قیمت تخفیف‌خورده باید بزرگ‌تر از صفر و کمتر از قیمت اصلی باشد",
       path: ["discountPrice"],
-    }
-  )
-  .refine(
-    (data) =>
-      data.wholesalePrice === null ||
-      (data.wholesalePrice > 0 && data.wholesalePrice < data.price),
-    {
-      message: "قیمت همکار باید بزرگ‌تر از صفر و کمتر از قیمت اصلی باشد",
-      path: ["wholesalePrice"],
     }
   );
 
@@ -161,35 +151,6 @@ export const adminSettingsSchema = z.object({
     })
     .optional(),
 });
-
-export const adminDiscountSchema = z
-  .object({
-    code: z.preprocess(
-      cleanDigits,
-      z
-        .string()
-        .trim()
-        .toUpperCase()
-        .regex(/^[A-Z0-9_-]{3,24}$/, "کد تخفیف باید ۳ تا ۲۴ کاراکتر انگلیسی/عدد باشد")
-    ),
-    title: z.string().trim().min(2, "عنوان کد تخفیف الزامی است"),
-    type: z.enum(["percent", "fixed"]),
-    value: requiredInt("مقدار تخفیف باید عدد صحیح باشد").refine(
-      (v) => v > 0,
-      "مقدار تخفیف باید بزرگ‌تر از صفر باشد"
-    ),
-    maxDiscountAmount: optionalInt,
-    minOrderAmount: requiredInt("حداقل مبلغ خرید نامعتبر است")
-      .refine((v) => v >= 0, "حداقل خرید نمی‌تواند منفی باشد")
-      .default(0),
-    usageLimit: optionalInt,
-    expiresAt: z.string().trim().optional().default(""),
-    isActive: z.boolean().default(true),
-  })
-  .refine((d) => (d.type === "percent" ? d.value <= 90 : true), {
-    message: "درصد تخفیف حداکثر ۹۰ درصد می‌تواند باشد",
-    path: ["value"],
-  });
 
 export const adminBannerSchema = z.object({
   tag: z.string().trim().optional().default(""),

@@ -31,11 +31,10 @@ const ENTITY_OPTIONS = [
   { key: "all", label: "همه بخش‌ها" },
   { key: "product", label: "محصولات و قیمت‌گذاری" },
   { key: "order", label: "سفارش‌ها" },
-  { key: "discount", label: "تخفیف‌ها و کمپین" },
   { key: "review", label: "نظرات مشتریان" },
   { key: "banner", label: "بنرها" },
   { key: "post", label: "مقالات" },
-  { key: "customer", label: "مشتریان B2B" },
+  { key: "media", label: "کتابخانه رسانه" },
   { key: "admin", label: "مدیران و دسترسی" },
   { key: "settings", label: "تنظیمات و نوسان بازار" },
 ];
@@ -44,7 +43,7 @@ const ACTION_META = {
   create: { label: "ایجاد", variant: "success" },
   update: { label: "ویرایش", variant: "secondary" },
   bulk_update: { label: "ویرایش گروهی", variant: "warning" },
-  campaign: { label: "کمپین تخفیف", variant: "accent" },
+  upload: { label: "آپلود", variant: "secondary" },
   delete: { label: "حذف", variant: "destructive" },
 };
 

@@ -6,8 +6,8 @@ export const ADMIN_PERMISSIONS = [
   },
   {
     key: "pricing:manage",
-    label: "ویرایش سریع قیمت و انبار",
-    description: "دسترسی به میز قیمت‌گذاری سریع، نرخ همکار، تغییر گروهی نرخ و موجودی",
+    label: "مدیریت انبار",
+    description: "مدیریت موجودی انبار، شارژ کالا، ویرایش قیمت‌ها و تغییر گروهی نرخ",
   },
   {
     key: "products:manage",
@@ -25,11 +25,6 @@ export const ADMIN_PERMISSIONS = [
     description: "بررسی سفارش‌ها، تغییر وضعیت ارسال، ثبت کد رهگیری و بازگشت موجودی",
   },
   {
-    key: "discounts:manage",
-    label: "تخفیف‌ها و کدهای تخفیف",
-    description: "ساخت کدهای تخفیف سبد خرید و اعمال کمپین تخفیف گروهی روی دسته یا برند",
-  },
-  {
     key: "reviews:manage",
     label: "مدیریت نظرات مشتریان",
     description: "بررسی، تایید، رد و پاسخ رسمی فروشگاه به دیدگاه‌های خریداران",
@@ -42,7 +37,7 @@ export const ADMIN_PERMISSIONS = [
   {
     key: "customers:view",
     label: "مدیریت و پرونده مشتریان",
-    description: "دسترسی به فهرست خریداران، آدرس‌ها، سوابق سفارش و تایید حساب همکار B2B",
+    description: "دسترسی به فهرست خریداران، آدرس‌ها و سوابق سفارش",
   },
   {
     key: "banners:manage",
@@ -78,6 +73,34 @@ export const ADMIN_PERMISSIONS = [
 
 export const ALL_ADMIN_PERMISSION_KEYS = ADMIN_PERMISSIONS.map((p) => p.key);
 
+export const ADMIN_PERMISSION_GROUPS = [
+  {
+    key: "daily",
+    label: "کارهای روزانه",
+    keys: ["dashboard:view", "orders:manage", "pricing:manage"],
+  },
+  {
+    key: "catalog",
+    label: "کالا و فروش",
+    keys: ["products:manage", "media:manage", "catalog:manage"],
+  },
+  {
+    key: "content",
+    label: "مشتری و محتوا",
+    keys: ["customers:view", "reviews:manage", "banners:manage", "blog:manage"],
+  },
+  {
+    key: "system",
+    label: "گزارش و سیستم",
+    keys: ["reports:view", "admins:manage", "audit:view", "settings:manage"],
+  },
+].map((group) => ({
+  ...group,
+  items: group.keys
+    .map((key) => ADMIN_PERMISSIONS.find((p) => p.key === key))
+    .filter(Boolean),
+}));
+
 export const ADMIN_ROLE_PRESETS = {
   super_admin: {
     key: "super_admin",
@@ -90,7 +113,7 @@ export const ADMIN_ROLE_PRESETS = {
     key: "operations_manager",
     label: "مدیر عملیات و فروش",
     description:
-      "مدیریت سفارش‌ها، محصولات، قیمت‌ها، تخفیف‌ها، نظرات، بنرها، مقالات و گزارش‌ها",
+      "مدیریت سفارش‌ها، محصولات، قیمت‌ها، نظرات، بنرها، مقالات و گزارش‌ها",
     badgeClass: "bg-indigo-50 text-indigo-800 border-indigo-200",
     permissions: [
       "dashboard:view",
@@ -98,7 +121,6 @@ export const ADMIN_ROLE_PRESETS = {
       "products:manage",
       "media:manage",
       "orders:manage",
-      "discounts:manage",
       "reviews:manage",
       "catalog:manage",
       "customers:view",
@@ -110,23 +132,22 @@ export const ADMIN_ROLE_PRESETS = {
   pricing_manager: {
     key: "pricing_manager",
     label: "مسئول قیمت‌گذاری و کاتالوگ",
-    description: "ویرایش سریع قیمت‌ها، تخفیف‌ها، محصولات و کاتالوگ خودروها",
+    description: "مدیریت انبار و قیمت‌ها، محصولات و کاتالوگ خودروها",
     badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
     permissions: [
       "dashboard:view",
       "pricing:manage",
       "products:manage",
       "media:manage",
-      "discounts:manage",
       "catalog:manage",
     ],
   },
   warehouse_operator: {
     key: "warehouse_operator",
     label: "مسئول انبار و ارسال",
-    description: "مشاهده پیشخوان، پردازش سفارش‌ها، ثبت کد رهگیری و تماس با مشتری",
+    description: "مشاهده پیشخوان، مدیریت موجودی انبار، پردازش سفارش‌ها و تماس با مشتری",
     badgeClass: "bg-sky-50 text-sky-800 border-sky-200",
-    permissions: ["dashboard:view", "orders:manage", "customers:view"],
+    permissions: ["dashboard:view", "orders:manage", "pricing:manage", "customers:view"],
   },
   custom: {
     key: "custom",
@@ -167,11 +188,10 @@ export function hasAnyAdminPermission(user, permissions = []) {
 
 const ROUTE_PERMISSION_PRIORITY = [
   { href: "/admin", permission: "dashboard:view" },
-  { href: "/admin/quick-pricing", permission: "pricing:manage" },
+  { href: "/admin/inventory", permission: "pricing:manage" },
   { href: "/admin/products", permission: "products:manage" },
   { href: "/admin/media", permission: "media:manage" },
   { href: "/admin/orders", permission: "orders:manage" },
-  { href: "/admin/discounts", permission: "discounts:manage" },
   { href: "/admin/reviews", permission: "reviews:manage" },
   { href: "/admin/catalog", permission: "catalog:manage" },
   { href: "/admin/customers", permission: "customers:view" },

@@ -70,15 +70,6 @@ export function useAdminAdmins(filters = {}) {
   });
 }
 
-export function useAdminDiscounts(filters = {}) {
-  const { isAdmin, user } = useAdminAuthState();
-  return useQuery({
-    queryKey: queryKeys.admin.discounts(filters),
-    queryFn: () => adminService.getDiscounts(filters),
-    enabled: isAdmin && hasAdminPermission(user, "discounts:manage"),
-  });
-}
-
 export function useAdminReviews(filters = {}) {
   const { isAdmin, user } = useAdminAuthState();
   return useQuery({
@@ -376,81 +367,6 @@ export function useDeleteAdmin() {
     },
     onError: (err) => {
       toast.error(err?.message || "خطا در حذف حساب مدیر");
-    },
-  });
-}
-
-export function useUpdateCustomerWholesale() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, payload }) => adminService.updateCustomerWholesale(id, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
-      toast.success("وضعیت همکاری (B2B) مشتری بروزرسانی شد");
-    },
-    onError: (err) => {
-      toast.error(err?.message || "خطا در تغییر وضعیت همکاری");
-    },
-  });
-}
-
-export function useCreateDiscount() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (payload) => adminService.createDiscount(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
-      toast.success("کد تخفیف جدید ایجاد شد");
-    },
-    onError: (err) => {
-      toast.error(err?.message || "خطا در ایجاد کد تخفیف");
-    },
-  });
-}
-
-export function useUpdateDiscount() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, payload }) => adminService.updateDiscount(id, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
-      toast.success("کد تخفیف بروزرسانی شد");
-    },
-    onError: (err) => {
-      toast.error(err?.message || "خطا در ویرایش کد تخفیف");
-    },
-  });
-}
-
-export function useDeleteDiscount() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id) => adminService.deleteDiscount(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
-      toast.success("کد تخفیف حذف شد");
-    },
-    onError: (err) => {
-      toast.error(err?.message || "خطا در حذف کد تخفیف");
-    },
-  });
-}
-
-export function useApplyCampaignDiscount() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (payload) => adminService.applyCampaignDiscount(payload),
-    onSuccess: (data) => {
-      invalidateCatalogAndProducts(queryClient);
-      toast.success(
-        data?.mode === "clear"
-          ? `تخفیف گروهی ${data.affectedCount} کالا حذف شد`
-          : `کمپین تخفیف روی ${data?.affectedCount || 0} کالا اعمال شد`
-      );
-    },
-    onError: (err) => {
-      toast.error(err?.message || "خطا در اجرای کمپین تخفیف");
     },
   });
 }

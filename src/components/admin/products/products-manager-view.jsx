@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Edit3, Loader2, PackagePlus, Search, Star, Trash2 } from "lucide-react";
+import { Copy, Edit3, Loader2, PackagePlus, Search, Star, Trash2 } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,7 @@ export function ProductsManagerView() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [duplicateProduct, setDuplicateProduct] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   const { data, isLoading } = useAdminProducts({
@@ -77,11 +78,19 @@ export function ProductsManagerView() {
 
   const handleOpenCreate = () => {
     setEditingProduct(null);
+    setDuplicateProduct(null);
     setFormOpen(true);
   };
 
   const handleOpenEdit = (product) => {
+    setDuplicateProduct(null);
     setEditingProduct(product);
+    setFormOpen(true);
+  };
+
+  const handleOpenDuplicate = (product) => {
+    setEditingProduct(null);
+    setDuplicateProduct(product);
     setFormOpen(true);
   };
 
@@ -319,6 +328,16 @@ export function ProductsManagerView() {
                         variant="outline"
                         size="icon"
                         className="h-8 w-8"
+                        onClick={() => handleOpenDuplicate(product)}
+                        title="کپی و ایجاد محصول مشابه"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        className="h-8 w-8"
                         onClick={() => handleOpenEdit(product)}
                         title="ویرایش"
                       >
@@ -375,8 +394,15 @@ export function ProductsManagerView() {
 
       <ProductFormDialog
         open={formOpen}
-        onOpenChange={setFormOpen}
+        onOpenChange={(nextOpen) => {
+          setFormOpen(nextOpen);
+          if (!nextOpen) {
+            setEditingProduct(null);
+            setDuplicateProduct(null);
+          }
+        }}
         product={editingProduct}
+        duplicateFrom={duplicateProduct}
       />
 
       <Dialog

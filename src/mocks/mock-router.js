@@ -32,9 +32,9 @@ export const mockRouter = {
       return extensionsHandlers.getPublicBanners();
     }
 
-    // 2. Products & Reviews & Discounts & Blog (Storefront)
+    // 2. Products & Reviews & Blog (Storefront)
     if (upperMethod === "GET" && cleanPath === "/products") {
-      return productsHandlers.getProducts(params, token);
+      return productsHandlers.getProducts(params);
     }
     if (upperMethod === "GET" && cleanPath.startsWith("/products/") && cleanPath.endsWith("/reviews")) {
       const slug = decodeURIComponent(
@@ -50,10 +50,7 @@ export const mockRouter = {
     }
     if (upperMethod === "GET" && cleanPath.startsWith("/products/")) {
       const slug = decodeURIComponent(cleanPath.slice("/products/".length));
-      return productsHandlers.getProductBySlug(slug, token);
-    }
-    if (upperMethod === "POST" && cleanPath === "/discounts/validate") {
-      return extensionsHandlers.validateDiscount(body);
+      return productsHandlers.getProductBySlug(slug);
     }
     if (upperMethod === "GET" && cleanPath === "/blog") {
       return extensionsHandlers.getPublicPosts(params);
@@ -203,29 +200,6 @@ export const mockRouter = {
     if (upperMethod === "DELETE" && cleanPath.startsWith("/admin/admins/")) {
       const adminId = decodeURIComponent(cleanPath.slice("/admin/admins/".length));
       return adminHandlers.deleteAdmin(token, adminId);
-    }
-    if (upperMethod === "PATCH" && cleanPath.startsWith("/admin/customers/") && cleanPath.endsWith("/wholesale")) {
-      const customerId = decodeURIComponent(
-        cleanPath.slice("/admin/customers/".length, -"/wholesale".length)
-      );
-      return extensionsHandlers.updateCustomerWholesale(token, customerId, body);
-    }
-    if (upperMethod === "GET" && cleanPath === "/admin/discounts") {
-      return extensionsHandlers.getDiscounts(token, params);
-    }
-    if (upperMethod === "POST" && cleanPath === "/admin/discounts/campaign") {
-      return extensionsHandlers.applyCampaignDiscount(token, body);
-    }
-    if (upperMethod === "POST" && cleanPath === "/admin/discounts") {
-      return extensionsHandlers.createDiscount(token, body);
-    }
-    if (upperMethod === "PATCH" && cleanPath.startsWith("/admin/discounts/")) {
-      const discountId = decodeURIComponent(cleanPath.slice("/admin/discounts/".length));
-      return extensionsHandlers.updateDiscount(token, discountId, body);
-    }
-    if (upperMethod === "DELETE" && cleanPath.startsWith("/admin/discounts/")) {
-      const discountId = decodeURIComponent(cleanPath.slice("/admin/discounts/".length));
-      return extensionsHandlers.deleteDiscount(token, discountId);
     }
     if (upperMethod === "GET" && cleanPath === "/admin/reviews") {
       return extensionsHandlers.getAdminReviews(token, params);

@@ -34,7 +34,6 @@ export const queryKeys = {
     orders: (filters) => ["admin", "orders", filters || {}],
     customers: (filters) => ["admin", "customers", filters || {}],
     admins: (filters) => ["admin", "admins", filters || {}],
-    discounts: (filters) => ["admin", "discounts", filters || {}],
     reviews: (filters) => ["admin", "reviews", filters || {}],
     banners: ["admin", "banners"],
     blog: (filters) => ["admin", "blog", filters || {}],

@@ -3,7 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
+  AlertCircle,
+  AlertTriangle,
   Check,
+  CheckCircle2,
+  ChevronDown,
   Download,
   Loader2,
   Minus,
@@ -36,7 +40,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useAdminProducts, useBulkUpdatePricing } from "@/hooks/queries/use-admin";
+import {
+  useAdminDashboard,
+  useAdminProducts,
+  useBulkUpdatePricing,
+} from "@/hooks/queries/use-admin";
 import { useBrands, useCars } from "@/hooks/queries/use-catalog";
 import { cn, formatNumber, formatPrice, toEnglishDigits } from "@/lib/utils";
 
@@ -50,7 +58,7 @@ function parseNumericInput(raw) {
   return Number(cleaned);
 }
 
-export function QuickPricingView() {
+export function InventoryManagerView() {
   const searchParams = useSearchParams();
   const initialStockStatus = searchParams.get("stockStatus") || "all";
 
@@ -58,10 +66,13 @@ export function QuickPricingView() {
   const [carFilter, setCarFilter] = useState("all");
   const [brandFilter, setBrandFilter] = useState("all");
   const [stockStatus, setStockStatus] = useState(initialStockStatus);
+  const [viewMode, setViewMode] = useState("simple");
+  const [showBulkPricing, setShowBulkPricing] = useState(false);
   const [customPercent, setCustomPercent] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
   const [edits, setEdits] = useState({});
 
+  const { data: dashboard } = useAdminDashboard();
   const { data: productsData, isLoading } = useAdminProducts({
     page: 1,
     pageSize: 200,
@@ -69,7 +80,7 @@ export function QuickPricingView() {
     car: carFilter !== "all" ? carFilter : undefined,
     brand: brandFilter !== "all" ? brandFilter : undefined,
     stockStatus: stockStatus !== "all" ? stockStatus : undefined,
-    sort: "bestselling",
+    sort: "stock_asc",
   });
 
   const { data: carsData } = useCars();
@@ -78,6 +89,12 @@ export function QuickPricingView() {
 
   const products = useMemo(() => productsData?.items || [], [productsData]);
   const carFamilies = carsData?.families || [];
+
+  const totalCatalogCount = dashboard?.kpis?.totalProductsCount ?? 0;
+  const criticalCount = dashboard?.kpis?.lowStockCount ?? 0;
+  const outCount = dashboard?.kpis?.outOfStockCount ?? 0;
+  const lowOnlyCount = Math.max(0, criticalCount - outCount);
+  const inStockCount = Math.max(0, totalCatalogCount - criticalCount);
 
   const dirtyEntries = useMemo(() => Object.entries(edits), [edits]);
   const dirtyCount = dirtyEntries.length;
@@ -100,10 +117,6 @@ export function QuickPricingView() {
         patch?.discountPrice !== undefined
           ? patch.discountPrice
           : product.discountPrice ?? "",
-      wholesalePrice:
-        patch?.wholesalePrice !== undefined
-          ? patch.wholesalePrice
-          : product.wholesalePrice ?? "",
       stock: patch?.stock !== undefined ? patch.stock : product.stock,
       isActive:
         patch?.isActive !== undefined ? patch.isActive : product.isActive !== false,
@@ -118,7 +131,6 @@ export function QuickPricingView() {
       const normalizedOriginal = {
         price: product.price,
         discountPrice: product.discountPrice ?? "",
-        wholesalePrice: product.wholesalePrice ?? "",
         stock: product.stock,
         isActive: product.isActive !== false,
       };
@@ -131,7 +143,6 @@ export function QuickPricingView() {
       const isIdentical =
         merged.price === normalizedOriginal.price &&
         merged.discountPrice === normalizedOriginal.discountPrice &&
-        merged.wholesalePrice === normalizedOriginal.wholesalePrice &&
         merged.stock === normalizedOriginal.stock &&
         merged.isActive === normalizedOriginal.isActive;
 
@@ -145,6 +156,11 @@ export function QuickPricingView() {
     });
   };
 
+  const adjustStock = (product, delta) => {
+    const currentStock = Number(getRowValues(product).stock || 0);
+    updateRowField(product, "stock", Math.max(0, currentStock + delta));
+  };
+
   const validationErrors = useMemo(() => {
     const errs = {};
     for (const [id, patch] of dirtyEntries) {
@@ -156,10 +172,6 @@ export function QuickPricingView() {
         patch.discountPrice !== undefined
           ? patch.discountPrice
           : product.discountPrice ?? "";
-      const wholesalePrice =
-        patch.wholesalePrice !== undefined
-          ? patch.wholesalePrice
-          : product.wholesalePrice ?? "";
       const stock = patch.stock !== undefined ? patch.stock : product.stock;
 
       if (price === "" || Number(price) <= 0) {
@@ -172,14 +184,6 @@ export function QuickPricingView() {
         (Number(discountPrice) <= 0 || Number(discountPrice) >= Number(price))
       ) {
         errs[id] = "قیمت تخفیف باید کمتر از قیمت اصلی باشد";
-        continue;
-      }
-      if (
-        wholesalePrice !== "" &&
-        wholesalePrice !== null &&
-        (Number(wholesalePrice) <= 0 || Number(wholesalePrice) >= Number(price))
-      ) {
-        errs[id] = "قیمت همکار باید کمتر از قیمت اصلی باشد";
         continue;
       }
       if (stock === "" || Number(stock) < 0) {
@@ -239,10 +243,6 @@ export function QuickPricingView() {
           currentPatch.discountPrice !== undefined
             ? currentPatch.discountPrice
             : product.discountPrice ?? "";
-        const baseWholesale =
-          currentPatch.wholesalePrice !== undefined
-            ? currentPatch.wholesalePrice
-            : product.wholesalePrice ?? "";
 
         const nextPrice = roundToTenThousand(basePrice * factor);
         let nextDiscount = baseDiscount;
@@ -250,17 +250,11 @@ export function QuickPricingView() {
           const scaledDiscount = roundToTenThousand(Number(baseDiscount) * factor);
           nextDiscount = scaledDiscount < nextPrice ? scaledDiscount : "";
         }
-        let nextWholesale = baseWholesale;
-        if (baseWholesale !== "" && baseWholesale !== null && Number(baseWholesale) > 0) {
-          const scaledWholesale = roundToTenThousand(Number(baseWholesale) * factor);
-          nextWholesale = scaledWholesale < nextPrice ? scaledWholesale : "";
-        }
 
         next[product.id] = {
           ...currentPatch,
           price: nextPrice,
           discountPrice: nextDiscount,
-          wholesalePrice: nextWholesale,
         };
       }
       return next;
@@ -287,17 +281,11 @@ export function QuickPricingView() {
             : product.discountPrice ?? "";
         const discountPrice =
           rawDiscount === "" || rawDiscount === null ? null : Number(rawDiscount);
-        const rawWholesale =
-          patch.wholesalePrice !== undefined
-            ? patch.wholesalePrice
-            : product.wholesalePrice ?? "";
-        const wholesalePrice =
-          rawWholesale === "" || rawWholesale === null ? null : Number(rawWholesale);
         const stock = Number(patch.stock !== undefined ? patch.stock : product.stock);
         const isActive =
           patch.isActive !== undefined ? patch.isActive : product.isActive !== false;
 
-        return { id, price, discountPrice, wholesalePrice, stock, isActive };
+        return { id, price, discountPrice, stock, isActive };
       })
       .filter(Boolean);
 
@@ -313,10 +301,9 @@ export function QuickPricingView() {
       "SKU",
       "عنوان قطعه",
       "برند",
+      "موجودی انبار",
       "قیمت اصلی (تومان)",
       "قیمت تخفیف (تومان)",
-      "قیمت همکار (تومان)",
-      "موجودی",
       "وضعیت",
     ];
     const rows = products.map((p) => {
@@ -325,10 +312,9 @@ export function QuickPricingView() {
         p.sku,
         `"${(p.title || "").replace(/"/g, '""')}"`,
         `"${(p.brand?.name || "").replace(/"/g, '""')}"`,
+        vals.stock,
         vals.price,
         vals.discountPrice === "" ? "" : vals.discountPrice,
-        vals.wholesalePrice === "" ? "" : vals.wholesalePrice,
-        vals.stock,
         vals.isActive ? "فعال" : "غیرفعال",
       ].join(",");
     });
@@ -338,14 +324,82 @@ export function QuickPricingView() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `yadak-pricing-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `yadak-inventory-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
 
+  const summaryCards = [
+    {
+      key: "in_stock",
+      label: "موجودی کافی (بیش از ۵)",
+      count: inStockCount,
+      icon: CheckCircle2,
+      activeClass: "border-emerald-500 ring-2 ring-emerald-100",
+      iconClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    },
+    {
+      key: "low",
+      label: "رو به اتمام (۱ تا ۵ عدد)",
+      count: lowOnlyCount,
+      icon: AlertTriangle,
+      activeClass: "border-amber-500 ring-2 ring-amber-100",
+      iconClass: "bg-amber-50 text-amber-700 border-amber-200",
+    },
+    {
+      key: "out",
+      label: "ناموجود (نیازمند شارژ)",
+      count: outCount,
+      icon: AlertCircle,
+      activeClass: "border-red-500 ring-2 ring-red-100",
+      iconClass: "bg-red-50 text-red-700 border-red-200",
+    },
+  ];
+
   return (
     <div className={cn("space-y-4", dirtyCount > 0 && "pb-24")}>
-      <Card className="bg-white p-4 space-y-4">
+      {/* کارت‌های فیلتر یک‌کلیکی وضعیت انبار */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {summaryCards.map((card) => {
+          const Icon = card.icon;
+          const isActive = stockStatus === card.key;
+          return (
+            <button
+              key={card.key}
+              type="button"
+              onClick={() => setStockStatus(isActive ? "all" : card.key)}
+              className="text-right block w-full"
+            >
+              <Card
+                className={cn(
+                  "bg-white p-4 flex items-center justify-between gap-3 transition-all hover:border-slate-300",
+                  isActive && card.activeClass
+                )}
+              >
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-slate-500">
+                    {card.label}
+                  </p>
+                  <p className="mt-1.5 text-2xl font-black text-slate-900 tabular-nums">
+                    {formatNumber(card.count)} قلم
+                  </p>
+                </div>
+                <div
+                  className={cn(
+                    "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border",
+                    card.iconClass
+                  )}
+                >
+                  <Icon className="h-5 w-5" />
+                </div>
+              </Card>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* فیلترها و ابزارهای انبار */}
+      <Card className="bg-white p-4 space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 flex-1">
             <div className="relative">
@@ -408,21 +462,64 @@ export function QuickPricingView() {
             className="h-10 gap-1.5 text-sm font-bold shrink-0"
           >
             <Download className="h-4 w-4" />
-            <span>خروجی اکسل (CSV)</span>
+            <span>خروجی انبار CSV</span>
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700">
-              <TrendingUp className="h-4 w-4 text-accent" />
-              <span>
-                تغییر گروهی قیمت{" "}
-                {selectedIds.length > 0
-                  ? `(${formatNumber(selectedIds.length)} ردیف انتخاب‌شده)`
-                  : "(کل لیست فیلترشده)"}
-                :
-              </span>
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
+              {[
+                { key: "simple", label: "نمای سریع" },
+                { key: "full", label: "نمای کامل (با ستون تخفیف)" },
+              ].map((mode) => (
+                <button
+                  key={mode.key}
+                  type="button"
+                  onClick={() => setViewMode(mode.key)}
+                  className={cn(
+                    "rounded-md px-3 py-1 text-xs font-bold transition-colors",
+                    viewMode === mode.key
+                      ? "bg-slate-900 text-white shadow-sm"
+                      : "text-slate-600 hover:text-slate-900"
+                  )}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowBulkPricing((prev) => !prev)}
+              className="h-9 gap-1.5 text-xs font-bold"
+            >
+              <TrendingUp className="h-3.5 w-3.5 text-accent" />
+              <span>بروزرسانی گروهی قیمت</span>
+              <ChevronDown
+                className={cn(
+                  "h-3.5 w-3.5 text-slate-400 transition-transform",
+                  showBulkPricing && "rotate-180"
+                )}
+              />
+            </Button>
+          </div>
+
+          <span className="text-xs sm:text-sm font-semibold text-slate-500 tabular-nums">
+            نمایش {formatNumber(products.length)} کالا (مرتب‌شده از کمترین موجودی)
+          </span>
+        </div>
+
+        {showBulkPricing && (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <span className="text-xs sm:text-sm font-bold text-slate-700 ml-1">
+              تغییر درصدی قیمت{" "}
+              {selectedIds.length > 0
+                ? `(${formatNumber(selectedIds.length)} ردیف انتخاب‌شده)`
+                : "(کل لیست فیلترشده)"}
+              :
             </span>
 
             <Button
@@ -430,7 +527,7 @@ export function QuickPricingView() {
               size="sm"
               variant="outline"
               onClick={() => applyPercentageChange(5)}
-              className="h-9 text-xs sm:text-sm font-bold"
+              className="h-9 bg-white text-xs sm:text-sm font-bold"
             >
               +۵٪ تورم
             </Button>
@@ -439,7 +536,7 @@ export function QuickPricingView() {
               size="sm"
               variant="outline"
               onClick={() => applyPercentageChange(10)}
-              className="h-9 text-xs sm:text-sm font-bold"
+              className="h-9 bg-white text-xs sm:text-sm font-bold"
             >
               +۱۰٪ کارخانه
             </Button>
@@ -448,7 +545,7 @@ export function QuickPricingView() {
               size="sm"
               variant="outline"
               onClick={() => applyPercentageChange(-5)}
-              className="h-9 text-xs sm:text-sm font-bold"
+              className="h-9 bg-white text-xs sm:text-sm font-bold"
             >
               -۵٪ تخفیف
             </Button>
@@ -459,7 +556,7 @@ export function QuickPricingView() {
                 value={customPercent}
                 onChange={(e) => setCustomPercent(e.target.value)}
                 placeholder="% دلخواه"
-                className="h-9 w-24 text-center text-sm font-mono"
+                className="h-9 w-24 bg-white text-center text-sm font-mono"
               />
               <Button
                 type="button"
@@ -472,13 +569,10 @@ export function QuickPricingView() {
               </Button>
             </div>
           </div>
-
-          <span className="text-xs sm:text-sm font-semibold text-slate-500 tabular-nums">
-            نمایش {formatNumber(products.length)} کالا
-          </span>
-        </div>
+        )}
       </Card>
 
+      {/* جدول موجودی و قیمت */}
       <Card className="bg-white overflow-hidden">
         {isLoading ? (
           <div className="p-6 space-y-3">
@@ -512,10 +606,11 @@ export function QuickPricingView() {
                   />
                 </TableHead>
                 <TableHead>اطلاعات قطعه و کد SKU</TableHead>
-                <TableHead className="w-40">قیمت اصلی (تومان)</TableHead>
-                <TableHead className="w-40">قیمت تخفیف (تومان)</TableHead>
-                <TableHead className="w-40">قیمت همکار (تومان)</TableHead>
-                <TableHead className="w-44">موجودی انبار</TableHead>
+                <TableHead className="w-64">موجودی انبار و شارژ سریع</TableHead>
+                <TableHead className="w-44">قیمت اصلی (تومان)</TableHead>
+                {viewMode === "full" && (
+                  <TableHead className="w-44">قیمت تخفیف (تومان)</TableHead>
+                )}
                 <TableHead className="w-24 text-center">وضعیت</TableHead>
               </TableRow>
             </TableHeader>
@@ -596,96 +691,13 @@ export function QuickPricingView() {
                     </TableCell>
 
                     <TableCell>
-                      <Input
-                        dir="ltr"
-                        value={vals.price === "" ? "" : String(vals.price)}
-                        onChange={(e) =>
-                          updateRowField(
-                            product,
-                            "price",
-                            parseNumericInput(e.target.value)
-                          )
-                        }
-                        className={cn(
-                          "h-10 text-left font-mono text-sm font-bold tabular-nums",
-                          edits[product.id]?.price !== undefined &&
-                            "border-amber-400 bg-white"
-                        )}
-                      />
-                      {edits[product.id]?.price !== undefined && (
-                        <p className="mt-1 text-xs text-slate-500 line-through tabular-nums">
-                          قبلی: {formatPrice(product.price)}
-                        </p>
-                      )}
-                    </TableCell>
-
-                    <TableCell>
-                      <Input
-                        dir="ltr"
-                        value={
-                          vals.discountPrice === "" || vals.discountPrice === null
-                            ? ""
-                            : String(vals.discountPrice)
-                        }
-                        placeholder="بدون تخفیف"
-                        onChange={(e) =>
-                          updateRowField(
-                            product,
-                            "discountPrice",
-                            parseNumericInput(e.target.value)
-                          )
-                        }
-                        className={cn(
-                          "h-10 text-left font-mono text-sm font-bold tabular-nums",
-                          edits[product.id]?.discountPrice !== undefined &&
-                            "border-amber-400 bg-white"
-                        )}
-                      />
-                      {liveDiscountPercent > 0 && (
-                        <p className="mt-1 text-xs font-bold text-emerald-700 tabular-nums">
-                          {formatNumber(liveDiscountPercent)}٪ تخفیف
-                        </p>
-                      )}
-                    </TableCell>
-
-                    <TableCell>
-                      <Input
-                        dir="ltr"
-                        value={
-                          vals.wholesalePrice === "" || vals.wholesalePrice === null
-                            ? ""
-                            : String(vals.wholesalePrice)
-                        }
-                        placeholder="نرخ همکار"
-                        onChange={(e) =>
-                          updateRowField(
-                            product,
-                            "wholesalePrice",
-                            parseNumericInput(e.target.value)
-                          )
-                        }
-                        className={cn(
-                          "h-10 text-left font-mono text-sm font-bold tabular-nums",
-                          edits[product.id]?.wholesalePrice !== undefined &&
-                            "border-amber-400 bg-white"
-                        )}
-                      />
-                    </TableCell>
-
-                    <TableCell>
                       <div className="flex items-center gap-1">
                         <Button
                           type="button"
                           variant="outline"
                           size="icon"
-                          className="h-10 w-9 shrink-0"
-                          onClick={() =>
-                            updateRowField(
-                              product,
-                              "stock",
-                              Math.max(0, Number(vals.stock || 0) - 1)
-                            )
-                          }
+                          className="h-9 w-8 shrink-0"
+                          onClick={() => adjustStock(product, -1)}
                           aria-label="کاهش موجودی"
                         >
                           <Minus className="h-3.5 w-3.5" />
@@ -700,19 +712,41 @@ export function QuickPricingView() {
                               parseNumericInput(e.target.value)
                             )
                           }
-                          className="h-10 w-16 text-center font-mono text-sm font-bold tabular-nums"
+                          className={cn(
+                            "h-9 w-16 text-center font-mono text-sm font-bold tabular-nums",
+                            edits[product.id]?.stock !== undefined &&
+                              "border-amber-400 bg-white"
+                          )}
                         />
                         <Button
                           type="button"
                           variant="outline"
                           size="icon"
-                          className="h-10 w-9 shrink-0"
-                          onClick={() =>
-                            updateRowField(product, "stock", Number(vals.stock || 0) + 1)
-                          }
+                          className="h-9 w-8 shrink-0"
+                          onClick={() => adjustStock(product, 1)}
                           aria-label="افزایش موجودی"
                         >
                           <Plus className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => adjustStock(product, 5)}
+                          className="h-9 px-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50 shrink-0 tabular-nums"
+                          title="افزودن ۵ عدد به موجودی"
+                        >
+                          +۵
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => adjustStock(product, 10)}
+                          className="h-9 px-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50 shrink-0 tabular-nums"
+                          title="افزودن ۱۰ عدد به موجودی"
+                        >
+                          +۱۰
                         </Button>
                       </div>
                       <p
@@ -732,6 +766,66 @@ export function QuickPricingView() {
                           : "موجود در انبار"}
                       </p>
                     </TableCell>
+
+                    <TableCell>
+                      <Input
+                        dir="ltr"
+                        value={vals.price === "" ? "" : String(vals.price)}
+                        onChange={(e) =>
+                          updateRowField(
+                            product,
+                            "price",
+                            parseNumericInput(e.target.value)
+                          )
+                        }
+                        className={cn(
+                          "h-9 text-left font-mono text-sm font-bold tabular-nums",
+                          edits[product.id]?.price !== undefined &&
+                            "border-amber-400 bg-white"
+                        )}
+                      />
+                      {edits[product.id]?.price !== undefined && (
+                        <p className="mt-1 text-xs text-slate-500 line-through tabular-nums">
+                          قبلی: {formatPrice(product.price)}
+                        </p>
+                      )}
+                      {viewMode === "simple" && vals.discountPrice && (
+                        <p className="mt-1 text-xs text-slate-500 tabular-nums">
+                          تخفیف: {formatPrice(vals.discountPrice)}
+                        </p>
+                      )}
+                    </TableCell>
+
+                    {viewMode === "full" && (
+                      <TableCell>
+                        <Input
+                          dir="ltr"
+                          value={
+                            vals.discountPrice === "" || vals.discountPrice === null
+                              ? ""
+                              : String(vals.discountPrice)
+                          }
+                          placeholder="بدون تخفیف"
+                          onChange={(e) =>
+                            updateRowField(
+                              product,
+                              "discountPrice",
+                              parseNumericInput(e.target.value)
+                            )
+                          }
+                          className={cn(
+                            "h-9 text-left font-mono text-sm font-bold tabular-nums",
+                            edits[product.id]?.discountPrice !== undefined &&
+                              "border-amber-400 bg-white"
+                          )}
+                        />
+                        {liveDiscountPercent > 0 && (
+                          <p className="mt-1 text-xs font-bold text-emerald-700 tabular-nums">
+                            {formatNumber(liveDiscountPercent)}٪ تخفیف
+                          </p>
+                        )}
+                      </TableCell>
+                    )}
 
                     <TableCell className="text-center">
                       <Switch
@@ -759,7 +853,7 @@ export function QuickPricingView() {
               </Badge>
               <div className="text-sm">
                 <p className="font-extrabold">
-                  {formatNumber(dirtyCount)} کالا در جدول ویرایش شده و آماده اعمال است
+                  {formatNumber(dirtyCount)} کالا در جدول ویرایش شده و آماده ثبت است
                 </p>
                 {hasErrors && (
                   <p className="text-xs text-red-300 font-semibold mt-0.5">
@@ -791,7 +885,7 @@ export function QuickPricingView() {
                 ) : (
                   <Check className="h-4 w-4" />
                 )}
-                <span>ذخیره و اعمال سراسری قیمت‌ها</span>
+                <span>ذخیره تغییرات انبار</span>
               </Button>
             </div>
           </div>

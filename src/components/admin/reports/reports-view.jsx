@@ -60,11 +60,8 @@ export function ReportsView() {
       "موبایل",
       "استان",
       "شهر",
-      "نوع خرید",
       "جمع کل کالا",
       "تخفیف محصول",
-      "کد تخفیف",
-      "مبلغ کد تخفیف",
       "هزینه ارسال",
       "مبلغ نهایی پرداخت‌شده (تومان)",
       "کد پیگیری پرداخت",
@@ -78,11 +75,8 @@ export function ReportsView() {
         o.customer?.phone || "",
         `"${(o.customer?.province || "").replace(/"/g, '""')}"`,
         `"${(o.customer?.city || "").replace(/"/g, '""')}"`,
-        o.isWholesaleOrder ? "همکار B2B" : "عادی",
         o.subtotal || 0,
         o.discountTotal || 0,
-        o.couponCode || "",
-        o.couponDiscount || 0,
         o.shippingCost || 0,
         o.payableAmount || 0,
         o.paymentRefId || "",
@@ -174,7 +168,7 @@ export function ReportsView() {
                 {formatPrice(kpis.avgOrderValue || 0)}
               </p>
               <p className="mt-2 text-xs font-semibold text-slate-500">
-                {formatNumber(kpis.wholesaleOrdersCount || 0)} سفارش همکار (B2B)
+                میانگین سبد در سفارش‌های موفق
               </p>
             </div>
             <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-sky-600 shrink-0">
@@ -191,7 +185,7 @@ export function ReportsView() {
                 {formatPrice(kpis.totalDiscounts || 0)}
               </p>
               <p className="mt-2 text-xs font-semibold text-slate-500">
-                شامل {formatPrice(kpis.couponDiscounts || 0)} از کدهای تخفیف
+                مجموع تخفیف روی قیمت قطعات
               </p>
             </div>
             <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-200 bg-orange-50 text-accent shrink-0">

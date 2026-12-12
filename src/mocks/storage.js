@@ -7,7 +7,6 @@ import {
   SEED_CARS,
   SEED_CAR_FAMILIES,
   SEED_CATEGORIES,
-  SEED_DISCOUNTS,
   SEED_MANUFACTURERS,
   SEED_MEDIA,
   SEED_ORDERS,
@@ -30,7 +29,6 @@ const STORAGE_KEYS = {
   manufacturers: "yadak_manufacturers",
   categories: "yadak_categories",
   brands: "yadak_brands",
-  discounts: "yadak_discounts",
   reviews: "yadak_reviews",
   banners: "yadak_banners",
   posts: "yadak_posts",
@@ -49,7 +47,6 @@ const IN_MEMORY_FALLBACK = {
   categories: SEED_CATEGORIES,
   brands: SEED_BRANDS,
   provinces: SEED_PROVINCES,
-  discounts: SEED_DISCOUNTS,
   reviews: SEED_REVIEWS,
   banners: SEED_BANNERS,
   posts: SEED_POSTS,
@@ -80,7 +77,6 @@ export function ensureSeeded() {
       window.localStorage.setItem(STORAGE_KEYS.manufacturers, JSON.stringify(SEED_MANUFACTURERS));
       window.localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(SEED_CATEGORIES));
       window.localStorage.setItem(STORAGE_KEYS.brands, JSON.stringify(SEED_BRANDS));
-      window.localStorage.setItem(STORAGE_KEYS.discounts, JSON.stringify(SEED_DISCOUNTS));
       window.localStorage.setItem(STORAGE_KEYS.reviews, JSON.stringify(SEED_REVIEWS));
       window.localStorage.setItem(STORAGE_KEYS.banners, JSON.stringify(SEED_BANNERS));
       window.localStorage.setItem(STORAGE_KEYS.posts, JSON.stringify(SEED_POSTS));

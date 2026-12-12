@@ -116,11 +116,6 @@ export function ProductCard({ product, className, horizontalOnMobile = false }) 
                 موجود در انبار
               </span>
             )}
-            {product.isWholesaleApplied && (
-              <span className="rounded bg-amber-100 border border-amber-200 px-1.5 py-0.5 text-[10px] font-black text-amber-900">
-                نرخ همکار
-              </span>
-            )}
           </div>
 
           <Link

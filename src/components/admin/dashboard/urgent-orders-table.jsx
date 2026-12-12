@@ -24,6 +24,12 @@ const FILTERS = [
   { key: "county", label: "ارسال شهرستان" },
 ];
 
+const SHORT_SHIPPING_LABELS = {
+  courier: "پیک تهران",
+  tipax: "تیپاکس",
+  post: "پست پیشتاز",
+};
+
 export function UrgentOrdersTable({ orders = [] }) {
   const [filter, setFilter] = useState("all");
 
@@ -34,8 +40,8 @@ export function UrgentOrdersTable({ orders = [] }) {
   });
 
   return (
-    <Card className="bg-white">
-      <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4">
+    <Card className="bg-white h-full flex flex-col">
+      <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
         <div>
           <CardTitle className="text-base sm:text-lg font-black text-slate-900">
             سفارش‌های نیازمند بررسی و ارسال
@@ -64,7 +70,7 @@ export function UrgentOrdersTable({ orders = [] }) {
         </div>
       </CardHeader>
 
-      <CardContent className="p-0">
+      <CardContent className="p-0 flex-1 flex flex-col justify-between">
         {filtered.length === 0 ? (
           <div className="p-6">
             <EmptyState
@@ -125,14 +131,17 @@ export function UrgentOrdersTable({ orders = [] }) {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-nowrap">
                       <span
                         className={cn(
-                          "text-sm font-bold",
-                          isUrgentCourier ? "text-orange-600" : "text-slate-700"
+                          "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-bold",
+                          isUrgentCourier
+                            ? "border-orange-200 bg-orange-50 text-orange-700"
+                            : "border-slate-200 bg-slate-50 text-slate-700"
                         )}
                       >
-                        {order.shippingMethodTitle}
+                        {SHORT_SHIPPING_LABELS[order.shippingMethod] ||
+                          order.shippingMethodTitle}
                       </span>
                     </TableCell>
                     <TableCell className="text-sm font-extrabold text-slate-900 tabular-nums whitespace-nowrap">

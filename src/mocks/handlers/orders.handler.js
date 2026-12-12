@@ -2,7 +2,6 @@ import { ApiError } from "@/lib/api-error";
 import { toEnglishDigits } from "@/lib/utils";
 import { getCollection, setCollection } from "../storage";
 import { requireAuth } from "./auth.handler";
-import { validateCouponCode } from "./extensions.handler";
 
 export const ordersHandlers = {
   createOrder(token, body = {}) {
@@ -59,17 +58,10 @@ export const ordersHandlers = {
 
       const brand = brands.find((b) => b.id === product.brandId);
       const unitPrice = product.price;
-      const retailUnitPrice =
+      const finalUnitPrice =
         product.discountPrice && product.discountPrice < product.price
           ? product.discountPrice
           : product.price;
-      const finalUnitPrice =
-        user.isWholesale &&
-        product.wholesalePrice &&
-        product.wholesalePrice > 0 &&
-        product.wholesalePrice < retailUnitPrice
-          ? product.wholesalePrice
-          : retailUnitPrice;
 
       subtotal += unitPrice * qty;
       payableItemsTotal += finalUnitPrice * qty;
@@ -90,19 +82,6 @@ export const ordersHandlers = {
 
     const discountTotal = subtotal - payableItemsTotal;
 
-    let couponCode = null;
-    let couponDiscount = 0;
-    let matchedCouponId = null;
-
-    if (body.couponCode && body.couponCode.toString().trim()) {
-      const couponResult = validateCouponCode(body.couponCode, payableItemsTotal);
-      couponCode = couponResult.discount.code;
-      couponDiscount = couponResult.discountAmount;
-      matchedCouponId = couponResult.discount.id;
-    }
-
-    const itemsAfterCoupon = Math.max(0, payableItemsTotal - couponDiscount);
-
     const shippingMethods = settings.shippingMethods || [];
     const selectedMethod =
       shippingMethods.find((m) => m.id === body.shippingMethod) ||
@@ -114,8 +93,8 @@ export const ordersHandlers = {
 
     const freeThreshold = Number(settings.freeShippingThreshold) || 3500000;
     const shippingCost =
-      itemsAfterCoupon >= freeThreshold ? 0 : Number(selectedMethod.baseCost) || 85000;
-    const payableAmount = itemsAfterCoupon + shippingCost;
+      payableItemsTotal >= freeThreshold ? 0 : Number(selectedMethod.baseCost) || 85000;
+    const payableAmount = payableItemsTotal + shippingCost;
 
     const customerInfo = {
       fullName: (body.fullName || user.fullName || "").trim(),
@@ -156,9 +135,6 @@ export const ordersHandlers = {
       shippingMethodTitle: selectedMethod.title,
       subtotal,
       discountTotal,
-      couponCode,
-      couponDiscount,
-      isWholesaleOrder: Boolean(user.isWholesale),
       shippingCost,
       payableAmount,
       status: "pending_payment",
@@ -171,18 +147,6 @@ export const ordersHandlers = {
     const orders = getCollection("orders") || [];
     orders.unshift(newOrder);
     setCollection("orders", orders);
-
-    if (matchedCouponId) {
-      const discounts = getCollection("discounts") || [];
-      setCollection(
-        "discounts",
-        discounts.map((d) =>
-          d.id === matchedCouponId
-            ? { ...d, usedCount: (Number(d.usedCount) || 0) + 1 }
-            : d
-        )
-      );
-    }
 
     return {
       order: newOrder,

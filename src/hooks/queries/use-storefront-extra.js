@@ -12,15 +12,6 @@ export function useBanners() {
   });
 }
 
-export function useValidateCoupon() {
-  return useMutation({
-    mutationFn: (payload) => storefrontExtraService.validateDiscount(payload),
-    onError: (err) => {
-      toast.error(err?.message || "کد تخفیف معتبر نیست");
-    },
-  });
-}
-
 export function useProductReviews(slug) {
   return useQuery({
     queryKey: queryKeys.products.reviews(slug),

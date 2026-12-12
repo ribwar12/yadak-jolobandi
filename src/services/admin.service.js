@@ -35,8 +35,6 @@ export const adminService = {
     apiClient.delete(`/admin/catalog/brands/${encodeURIComponent(id)}`),
 
   getCustomers: (filters = {}) => apiClient.get("/admin/customers", { params: filters }),
-  updateCustomerWholesale: (id, payload) =>
-    apiClient.patch(`/admin/customers/${encodeURIComponent(id)}/wholesale`, payload),
 
   getAdmins: (filters = {}) => apiClient.get("/admin/admins", { params: filters }),
   createAdmin: (payload) => apiClient.post("/admin/admins", payload),
@@ -44,15 +42,6 @@ export const adminService = {
     apiClient.patch(`/admin/admins/${encodeURIComponent(id)}`, payload),
   deleteAdmin: (id) =>
     apiClient.delete(`/admin/admins/${encodeURIComponent(id)}`),
-
-  getDiscounts: (filters = {}) => apiClient.get("/admin/discounts", { params: filters }),
-  createDiscount: (payload) => apiClient.post("/admin/discounts", payload),
-  updateDiscount: (id, payload) =>
-    apiClient.patch(`/admin/discounts/${encodeURIComponent(id)}`, payload),
-  deleteDiscount: (id) =>
-    apiClient.delete(`/admin/discounts/${encodeURIComponent(id)}`),
-  applyCampaignDiscount: (payload) =>
-    apiClient.post("/admin/discounts/campaign", payload),
 
   getReviews: (filters = {}) => apiClient.get("/admin/reviews", { params: filters }),
   updateReview: (id, payload) =>

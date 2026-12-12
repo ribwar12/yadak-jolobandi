@@ -1,38 +1,27 @@
 import { ApiError } from "@/lib/api-error";
 import { getCollection } from "../storage";
-import { getUserFromToken } from "./auth.handler";
 
-function enrichProduct(product, { categories, brands, cars, user = null }) {
+function enrichProduct(product, { categories, brands, cars }) {
   const category = categories.find((c) => c.id === product.categoryId) || null;
   const brand = brands.find((b) => b.id === product.brandId) || null;
   const compatibleCars = (product.compatibleCarIds || [])
     .map((id) => cars.find((c) => c.id === id))
     .filter(Boolean);
 
-  const retailEffective =
+  const effectivePrice =
     product.discountPrice && product.discountPrice < product.price
       ? product.discountPrice
       : product.price;
 
-  const isWholesaleApplied = Boolean(
-    user?.isWholesale &&
-      product.wholesalePrice &&
-      product.wholesalePrice > 0 &&
-      product.wholesalePrice < retailEffective
-  );
-
-  const effectivePrice = isWholesaleApplied ? product.wholesalePrice : retailEffective;
-
   const discountPercent =
-    effectivePrice < product.price
-      ? Math.round(((product.price - effectivePrice) / product.price) * 100)
+    product.discountPrice && product.discountPrice < product.price
+      ? Math.round(((product.price - product.discountPrice) / product.price) * 100)
       : 0;
 
   return {
     ...product,
     effectivePrice,
     discountPercent,
-    isWholesaleApplied,
     category: category ? { id: category.id, name: category.name, slug: category.slug } : null,
     brand: brand
       ? {
@@ -48,8 +37,7 @@ function enrichProduct(product, { categories, brands, cars, user = null }) {
 }
 
 export const productsHandlers = {
-  getProducts(params = {}, token = null) {
-    const user = getUserFromToken(token);
+  getProducts(params = {}) {
     const rawProducts = getCollection("products") || [];
     const categories = getCollection("categories") || [];
     const brands = getCollection("brands") || [];
@@ -60,7 +48,7 @@ export const productsHandlers = {
 
     let list = rawProducts
       .filter((p) => (includeInactive ? true : p.isActive !== false))
-      .map((p) => enrichProduct(p, { categories, brands, cars, user }));
+      .map((p) => enrichProduct(p, { categories, brands, cars }));
 
     // Search query
     const q = (params.q || params.search || "").toString().trim().toLowerCase();
@@ -167,8 +155,7 @@ export const productsHandlers = {
     };
   },
 
-  getProductBySlug(slugOrId, token = null) {
-    const user = getUserFromToken(token);
+  getProductBySlug(slugOrId) {
     const rawProducts = getCollection("products") || [];
     const categories = getCollection("categories") || [];
     const brands = getCollection("brands") || [];
@@ -186,7 +173,7 @@ export const productsHandlers = {
       });
     }
 
-    const product = enrichProduct(found, { categories, brands, cars, user });
+    const product = enrichProduct(found, { categories, brands, cars });
 
     // Build compatibility matrix rows (compatible cars + 1 incompatible reference row for clarity)
     const compatibleRows = product.compatibleCars.map((car) => ({
@@ -223,7 +210,7 @@ export const productsHandlers = {
             p.compatibleCarIds.some((id) => product.compatibleCarIds.includes(id)))
       )
       .slice(0, 4)
-      .map((p) => enrichProduct(p, { categories, brands, cars, user }));
+      .map((p) => enrichProduct(p, { categories, brands, cars }));
 
     return {
       product,

@@ -1,6 +1,6 @@
 import { IRAN_PROVINCES } from "./iran-locations";
 
-export const DB_VERSION = "2.4.0";
+export const DB_VERSION = "2.6.0";
 
 export const SEED_MANUFACTURERS = [
   { id: "ikco", name: "ایران‌خودرو (IKCO)", slug: "ikco" },
@@ -164,7 +164,7 @@ export const SEED_BRANDS = [
   { id: "brand_gamfer", name: "گامفر (Gamfer)", slug: "gamfer", country: "ایران - صنعتی", isOriginalCompany: false },
 ];
 
-const RAW_SEED_PRODUCTS = [
+export const SEED_PRODUCTS = [
   // ============================================================================
   // ۱. خانواده پراید (۱۱ محصول)
   // ============================================================================
@@ -1185,13 +1185,6 @@ const RAW_SEED_PRODUCTS = [
   },
 ];
 
-export const SEED_PRODUCTS = RAW_SEED_PRODUCTS.map((product) => ({
-  ...product,
-  wholesalePrice:
-    product.wholesalePrice ??
-    Math.max(10000, Math.round((product.price * 0.86) / 10000) * 10000),
-}));
-
 export const SEED_USERS = [
   {
     id: "user_admin_1",
@@ -1208,7 +1201,6 @@ export const SEED_USERS = [
       "products:manage",
       "media:manage",
       "orders:manage",
-      "discounts:manage",
       "reviews:manage",
       "catalog:manage",
       "customers:view",
@@ -1248,7 +1240,7 @@ export const SEED_USERS = [
     phoneVerified: true,
     role: "admin",
     adminRole: "warehouse_operator",
-    permissions: ["dashboard:view", "orders:manage", "customers:view"],
+    permissions: ["dashboard:view", "orders:manage", "pricing:manage", "customers:view"],
     isActive: true,
     province: "تهران",
     city: "تهران",
@@ -1271,7 +1263,6 @@ export const SEED_USERS = [
       "pricing:manage",
       "products:manage",
       "media:manage",
-      "discounts:manage",
       "catalog:manage",
     ],
     isActive: true,
@@ -1290,8 +1281,6 @@ export const SEED_USERS = [
     phone: "09123456789",
     phoneVerified: true,
     role: "customer",
-    isWholesale: false,
-    workshopName: "",
     province: "تهران",
     city: "تهران",
     address: "خیابان شریعتی، بالاتر از پل رومی، خیابان شریفی‌منش، پلاک ۲۴، واحد ۳",
@@ -1310,35 +1299,6 @@ export const SEED_USERS = [
       },
     ],
     createdAt: "2026-01-15T09:30:00Z",
-  },
-  {
-    id: "user_wholesale_1",
-    username: "ostad",
-    password: "123456",
-    fullName: "اوستا رضا حسینی",
-    phone: "09123456780",
-    phoneVerified: true,
-    role: "customer",
-    isWholesale: true,
-    workshopName: "تعمیرگاه تخصصی جلوبندی رضا",
-    province: "تهران",
-    city: "تهران",
-    address: "تهران، خیابان دماوند، پلاک ۱۴۲، تعمیرگاه تخصصی جلوبندی رضا",
-    postalCode: "1745612345",
-    addresses: [
-      {
-        id: "addr_wholesale_1",
-        title: "تعمیرگاه",
-        recipientName: "اوستا رضا حسینی",
-        phone: "09123456780",
-        province: "تهران",
-        city: "تهران",
-        postalCode: "1745612345",
-        address: "تهران، خیابان دماوند، پلاک ۱۴۲، تعمیرگاه تخصصی جلوبندی رضا",
-        isDefault: true,
-      },
-    ],
-    createdAt: "2026-01-20T11:00:00Z",
   },
 ];
 
@@ -1490,54 +1450,6 @@ export const SEED_SETTINGS = {
 };
 
 export const SEED_PROVINCES = IRAN_PROVINCES;
-
-export const SEED_DISCOUNTS = [
-  {
-    id: "disc_yadak10",
-    code: "YADAK10",
-    title: "تخفیف ۱۰ درصدی خرید اول",
-    type: "percent",
-    value: 10,
-    maxDiscountAmount: 500000,
-    minOrderAmount: 1000000,
-    usageLimit: 200,
-    usedCount: 14,
-    startsAt: "2026-01-01T00:00:00Z",
-    expiresAt: "2027-03-20T23:59:59Z",
-    isActive: true,
-    createdAt: "2026-01-02T09:00:00Z",
-  },
-  {
-    id: "disc_pack300",
-    code: "PACK300",
-    title: "تخفیف ۳۰۰ هزار تومانی پک‌های کامل",
-    type: "fixed",
-    value: 300000,
-    maxDiscountAmount: null,
-    minOrderAmount: 2500000,
-    usageLimit: 100,
-    usedCount: 8,
-    startsAt: "2026-01-15T00:00:00Z",
-    expiresAt: "2027-06-30T23:59:59Z",
-    isActive: true,
-    createdAt: "2026-01-15T10:00:00Z",
-  },
-  {
-    id: "disc_ostad15",
-    code: "OSTAD15",
-    title: "تخفیف ویژه تعمیرکاران همکار",
-    type: "percent",
-    value: 15,
-    maxDiscountAmount: 1000000,
-    minOrderAmount: 3000000,
-    usageLimit: 50,
-    usedCount: 3,
-    startsAt: "2026-02-01T00:00:00Z",
-    expiresAt: "2027-01-01T23:59:59Z",
-    isActive: true,
-    createdAt: "2026-02-01T08:00:00Z",
-  },
-];
 
 export const SEED_REVIEWS = [
   {

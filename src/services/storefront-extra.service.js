@@ -2,7 +2,6 @@ import { apiClient } from "./api-client";
 
 export const storefrontExtraService = {
   getBanners: () => apiClient.get("/catalog/banners"),
-  validateDiscount: (payload) => apiClient.post("/discounts/validate", payload),
   getProductReviews: (slug) =>
     apiClient.get(`/products/${encodeURIComponent(slug)}/reviews`),
   createProductReview: (slug, payload) =>

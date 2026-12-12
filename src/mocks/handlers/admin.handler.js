@@ -64,6 +64,64 @@ function parsePositiveInt(value, fallback = null) {
   return Math.round(num);
 }
 
+function formatShortFaDate(dateObj) {
+  try {
+    return new Intl.DateTimeFormat("fa-IR", {
+      day: "numeric",
+      month: "short",
+    }).format(dateObj);
+  } catch {
+    return dateObj.toISOString().slice(5, 10);
+  }
+}
+
+function buildBucketSeries(paidOrders, anchorEndTs, count, spanDays) {
+  const dayMs = 24 * 60 * 60 * 1000;
+  const spanMs = spanDays * dayMs;
+  const series = [];
+
+  for (let idx = count - 1; idx >= 0; idx -= 1) {
+    const endTs = anchorEndTs - idx * spanMs;
+    const startTs = endTs - spanMs + 1;
+    const d = new Date(endTs);
+    let revenue = 0;
+    let ordersCount = 0;
+
+    paidOrders.forEach((o) => {
+      const ts = new Date(o.createdAt).getTime();
+      if (ts >= startTs && ts <= endTs) {
+        revenue += Number(o.payableAmount) || 0;
+        ordersCount += 1;
+      }
+    });
+
+    series.push({
+      key: `${d.toISOString().slice(0, 10)}_${spanDays}_${idx}`,
+      label: formatShortFaDate(d),
+      revenue,
+      ordersCount,
+    });
+  }
+
+  return series;
+}
+
+function buildSalesTrend(paidOrders = []) {
+  const validDates = paidOrders
+    .map((o) => new Date(o.createdAt).getTime())
+    .filter((ts) => Number.isFinite(ts));
+
+  const anchorTs = validDates.length > 0 ? Math.max(...validDates) : Date.now();
+  const anchorDay = new Date(anchorTs);
+  anchorDay.setHours(23, 59, 59, 999);
+  const anchorEndTs = anchorDay.getTime();
+
+  return {
+    days7: buildBucketSeries(paidOrders, anchorEndTs, 7, 1),
+    days30: buildBucketSeries(paidOrders, anchorEndTs, 10, 3),
+  };
+}
+
 export const adminHandlers = {
   getDashboard(token) {
     requireAdminPermission(token, "dashboard:view");
@@ -76,6 +134,8 @@ export const adminHandlers = {
     const orders = getCollection("orders") || [];
     const settings = getCollection("settings") || {};
     const reviews = getCollection("reviews") || [];
+    const auditLogs = getCollection("auditLogs") || [];
+    const users = getCollection("users") || [];
 
     const enrichedProducts = rawProducts.map((p) =>
       enrichProduct(p, { categories, brands, cars })
@@ -88,8 +148,13 @@ export const adminHandlers = {
       (sum, o) => sum + (Number(o.payableAmount) || 0),
       0
     );
+    const avgOrderValue =
+      paidOrders.length > 0 ? Math.round(totalRevenue / paidOrders.length) : 0;
 
     const processingOrders = orders.filter((o) => o.status === "processing");
+    const pendingPaymentCount = orders.filter(
+      (o) => o.status === "pending_payment"
+    ).length;
     const urgentCourierCount = processingOrders.filter(
       (o) => o.shippingMethod === "courier"
     ).length;
@@ -144,11 +209,18 @@ export const adminHandlers = {
       }))
       .sort((a, b) => b.salesCount - a.salesCount);
 
+    const salesTrend = buildSalesTrend(paidOrders);
+    const recentAuditLogs = [...auditLogs]
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .slice(0, 6);
+
     return {
       kpis: {
         totalRevenue,
+        avgOrderValue,
         paidOrdersCount: paidOrders.length,
         pendingProcessingCount: processingOrders.length,
+        pendingPaymentCount,
         urgentCourierCount,
         lowStockCount: lowStockProducts.length,
         outOfStockCount,
@@ -160,6 +232,8 @@ export const adminHandlers = {
       urgentOrders,
       lowStockProducts: lowStockProducts.slice(0, 10),
       salesByCarFamily,
+      salesTrend,
+      recentAuditLogs,
     };
   },
 
@@ -287,7 +361,6 @@ export const adminHandlers = {
     const slug = normalizeSlug(body.slug || sku || title, "part");
     const price = parsePositiveInt(body.price, 0);
     const discountPrice = parsePositiveInt(body.discountPrice, null);
-    const wholesalePrice = parsePositiveInt(body.wholesalePrice, null);
     const stock = parsePositiveInt(body.stock, 0);
 
     if (title.length < 3) {
@@ -341,17 +414,6 @@ export const adminHandlers = {
       });
     }
 
-    if (
-      wholesalePrice !== null &&
-      (!Number.isFinite(wholesalePrice) || wholesalePrice <= 0 || wholesalePrice >= price)
-    ) {
-      throw new ApiError({
-        status: 400,
-        code: "INVALID_WHOLESALE_PRICE",
-        message: "قیمت همکار باید کمتر از قیمت اصلی و بزرگ‌تر از صفر باشد",
-      });
-    }
-
     if (!Number.isFinite(stock) || stock < 0) {
       throw new ApiError({
         status: 400,
@@ -401,7 +463,6 @@ export const adminHandlers = {
       compatibleCarIds,
       price,
       discountPrice,
-      wholesalePrice,
       stock,
       isBundle,
       bundleItems,
@@ -462,10 +523,6 @@ export const adminHandlers = {
       body.discountPrice !== undefined
         ? parsePositiveInt(body.discountPrice, null)
         : current.discountPrice;
-    const nextWholesalePrice =
-      body.wholesalePrice !== undefined
-        ? parsePositiveInt(body.wholesalePrice, null)
-        : current.wholesalePrice ?? null;
     const nextStock =
       body.stock !== undefined ? parsePositiveInt(body.stock, 0) : current.stock;
 
@@ -527,19 +584,6 @@ export const adminHandlers = {
         status: 400,
         code: "INVALID_DISCOUNT_PRICE",
         message: "قیمت با تخفیف باید کمتر از قیمت اصلی باشد",
-      });
-    }
-
-    if (
-      nextWholesalePrice !== null &&
-      (!Number.isFinite(nextWholesalePrice) ||
-        nextWholesalePrice <= 0 ||
-        nextWholesalePrice >= nextPrice)
-    ) {
-      throw new ApiError({
-        status: 400,
-        code: "INVALID_WHOLESALE_PRICE",
-        message: "قیمت همکار باید کمتر از قیمت اصلی باشد",
       });
     }
 
@@ -605,7 +649,6 @@ export const adminHandlers = {
       compatibleCarIds: nextCompatibleCarIds,
       price: nextPrice,
       discountPrice: nextDiscountPrice,
-      wholesalePrice: nextWholesalePrice,
       stock: nextStock,
       isBundle: nextIsBundle,
       bundleItems: nextBundleItems,
@@ -695,10 +738,6 @@ export const adminHandlers = {
         entry.discountPrice !== undefined
           ? parsePositiveInt(entry.discountPrice, null)
           : target.discountPrice;
-      const nextWholesalePrice =
-        entry.wholesalePrice !== undefined
-          ? parsePositiveInt(entry.wholesalePrice, null)
-          : target.wholesalePrice ?? null;
       const nextStock =
         entry.stock !== undefined ? parsePositiveInt(entry.stock, 0) : target.stock;
       const nextIsActive =
@@ -725,19 +764,6 @@ export const adminHandlers = {
         });
       }
 
-      if (
-        nextWholesalePrice !== null &&
-        (!Number.isFinite(nextWholesalePrice) ||
-          nextWholesalePrice <= 0 ||
-          nextWholesalePrice >= nextPrice)
-      ) {
-        throw new ApiError({
-          status: 400,
-          code: "INVALID_WHOLESALE_PRICE",
-          message: `قیمت همکار باید کمتر از قیمت اصلی باشد («${target.title}»)`,
-        });
-      }
-
       if (!Number.isFinite(nextStock) || nextStock < 0) {
         throw new ApiError({
           status: 400,
@@ -749,7 +775,6 @@ export const adminHandlers = {
       validatedPatches.set(target.id, {
         price: nextPrice,
         discountPrice: nextDiscountPrice,
-        wholesalePrice: nextWholesalePrice,
         stock: nextStock,
         isActive: nextIsActive,
         updatedAt: new Date().toISOString(),
@@ -770,7 +795,7 @@ export const adminHandlers = {
     appendAuditLog(admin, {
       action: "bulk_update",
       entity: "product",
-      summary: `ویرایش سریع و گروهی قیمت/موجودی برای ${updatedItems.length} کالا`,
+      summary: `بروزرسانی انبار و قیمت برای ${updatedItems.length} کالا`,
       details: { updatedCount: updatedItems.length },
     });
 

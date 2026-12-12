@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
   CarFront,
+  ChevronDown,
   ExternalLink,
   FileText,
   History,
@@ -14,12 +16,11 @@ import {
   LogOut,
   MessageSquareText,
   Package,
-  Percent,
   Settings,
   ShieldCheck,
   ShoppingBag,
   Users,
-  Zap,
+  Warehouse,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/shared/logo";
@@ -28,103 +29,133 @@ import { getAdminRoleMeta, hasAdminPermission } from "@/lib/admin-permissions";
 import { cn, formatNumber } from "@/lib/utils";
 import { useAuthStore } from "@/store/use-auth-store";
 
-export const ADMIN_NAV_ITEMS = [
+export const ADMIN_NAV_GROUPS = [
   {
-    href: "/admin",
-    label: "پیشخوان و مانیتورینگ",
-    icon: LayoutDashboard,
-    permission: "dashboard:view",
-    exact: true,
+    key: "daily",
+    label: "کارهای روزانه",
+    collapsible: false,
+    defaultOpen: true,
+    items: [
+      {
+        href: "/admin",
+        label: "پیشخوان و مانیتورینگ",
+        icon: LayoutDashboard,
+        permission: "dashboard:view",
+        exact: true,
+      },
+      {
+        href: "/admin/orders",
+        label: "سفارش‌ها و ارسال",
+        icon: ShoppingBag,
+        permission: "orders:manage",
+        showOrderCount: true,
+      },
+      {
+        href: "/admin/inventory",
+        label: "مدیریت انبار",
+        icon: Warehouse,
+        permission: "pricing:manage",
+      },
+    ],
   },
   {
-    href: "/admin/quick-pricing",
-    label: "ویرایش سریع قیمت و انبار",
-    icon: Zap,
-    permission: "pricing:manage",
-    badgeText: "فوری",
-    badgeClass: "bg-orange-500/20 text-orange-300 border-orange-500/30",
+    key: "catalog",
+    label: "کالا و فروش",
+    collapsible: true,
+    defaultOpen: true,
+    items: [
+      {
+        href: "/admin/products",
+        label: "محصولات و پک‌ها",
+        icon: Package,
+        permission: "products:manage",
+      },
+      {
+        href: "/admin/media",
+        label: "کتابخانه رسانه",
+        icon: ImagePlus,
+        permission: "media:manage",
+      },
+      {
+        href: "/admin/catalog",
+        label: "خودروها، دسته‌ها و برندها",
+        icon: CarFront,
+        permission: "catalog:manage",
+      },
+    ],
   },
   {
-    href: "/admin/products",
-    label: "محصولات و پک‌ها",
-    icon: Package,
-    permission: "products:manage",
+    key: "content",
+    label: "مشتری و محتوا",
+    collapsible: true,
+    defaultOpen: false,
+    items: [
+      {
+        href: "/admin/customers",
+        label: "مشتریان",
+        icon: Users,
+        permission: "customers:view",
+      },
+      {
+        href: "/admin/reviews",
+        label: "نظرات مشتریان",
+        icon: MessageSquareText,
+        permission: "reviews:manage",
+        showPendingReviewCount: true,
+      },
+      {
+        href: "/admin/banners",
+        label: "بنرها و اسلایدر اصلی",
+        icon: ImageIcon,
+        permission: "banners:manage",
+      },
+      {
+        href: "/admin/blog",
+        label: "مقالات و راهنمای فنی",
+        icon: FileText,
+        permission: "blog:manage",
+      },
+    ],
   },
   {
-    href: "/admin/media",
-    label: "کتابخانه رسانه",
-    icon: ImagePlus,
-    permission: "media:manage",
-  },
-  {
-    href: "/admin/orders",
-    label: "سفارش‌ها و ارسال",
-    icon: ShoppingBag,
-    permission: "orders:manage",
-    showOrderCount: true,
-  },
-  {
-    href: "/admin/discounts",
-    label: "تخفیف‌ها و کد تخفیف",
-    icon: Percent,
-    permission: "discounts:manage",
-  },
-  {
-    href: "/admin/reviews",
-    label: "نظرات مشتریان",
-    icon: MessageSquareText,
-    permission: "reviews:manage",
-    showPendingReviewCount: true,
-  },
-  {
-    href: "/admin/catalog",
-    label: "خودروها، دسته‌ها و برندها",
-    icon: CarFront,
-    permission: "catalog:manage",
-  },
-  {
-    href: "/admin/customers",
-    label: "مشتریان و همکاران",
-    icon: Users,
-    permission: "customers:view",
-  },
-  {
-    href: "/admin/banners",
-    label: "بنرها و اسلایدر اصلی",
-    icon: ImageIcon,
-    permission: "banners:manage",
-  },
-  {
-    href: "/admin/blog",
-    label: "مقالات و راهنمای فنی",
-    icon: FileText,
-    permission: "blog:manage",
-  },
-  {
-    href: "/admin/reports",
-    label: "گزارش فروش و مالی",
-    icon: BarChart3,
-    permission: "reports:view",
-  },
-  {
-    href: "/admin/audit-logs",
-    label: "لاگ فعالیت مدیران",
-    icon: History,
-    permission: "audit:view",
-  },
-  {
-    href: "/admin/admins",
-    label: "مدیران و سطوح دسترسی",
-    icon: ShieldCheck,
-    permission: "admins:manage",
-  },
-  {
-    href: "/admin/settings",
-    label: "تنظیمات و پیامک‌ها",
-    icon: Settings,
-    permission: "settings:manage",
+    key: "system",
+    label: "گزارش و سیستم",
+    collapsible: true,
+    defaultOpen: false,
+    items: [
+      {
+        href: "/admin/reports",
+        label: "گزارش فروش و مالی",
+        icon: BarChart3,
+        permission: "reports:view",
+      },
+      {
+        href: "/admin/admins",
+        label: "مدیران و سطوح دسترسی",
+        icon: ShieldCheck,
+        permission: "admins:manage",
+      },
+      {
+        href: "/admin/audit-logs",
+        label: "لاگ فعالیت مدیران",
+        icon: History,
+        permission: "audit:view",
+      },
+      {
+        href: "/admin/settings",
+        label: "تنظیمات و پیامک‌ها",
+        icon: Settings,
+        permission: "settings:manage",
+      },
+    ],
   },
 ];
+
+export const ADMIN_NAV_ITEMS = ADMIN_NAV_GROUPS.flatMap((group) => group.items);
+
+function isItemActive(pathname, item) {
+  return item.exact ? pathname === item.href : Boolean(pathname?.startsWith(item.href));
+}
 
 export function AdminSidebar({ onNavigate = undefined }) {
   const pathname = usePathname();
@@ -136,9 +167,54 @@ export function AdminSidebar({ onNavigate = undefined }) {
   const pendingOrdersCount = dashboard?.kpis?.pendingProcessingCount || 0;
   const pendingReviewsCount = dashboard?.kpis?.pendingReviewsCount || 0;
   const roleMeta = getAdminRoleMeta(user?.adminRole || "super_admin");
-  const visibleNavItems = ADMIN_NAV_ITEMS.filter((item) =>
-    hasAdminPermission(user, item.permission)
+
+  const visibleGroups = useMemo(
+    () =>
+      ADMIN_NAV_GROUPS.map((group) => ({
+        ...group,
+        items: group.items.filter((item) => hasAdminPermission(user, item.permission)),
+      })).filter((group) => group.items.length > 0),
+    [user]
   );
+
+  const totalVisibleItems = useMemo(
+    () => visibleGroups.reduce((sum, g) => sum + g.items.length, 0),
+    [visibleGroups]
+  );
+
+  const [openGroups, setOpenGroups] = useState(() => {
+    const initial = {};
+    ADMIN_NAV_GROUPS.forEach((group) => {
+      const hasActive = group.items.some((item) => isItemActive(pathname, item));
+      initial[group.key] = !group.collapsible || group.defaultOpen || hasActive;
+    });
+    return initial;
+  });
+
+  useEffect(() => {
+    setOpenGroups((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      visibleGroups.forEach((group) => {
+        const shouldAutoOpen =
+          !group.collapsible ||
+          totalVisibleItems <= 6 ||
+          group.items.some((item) => isItemActive(pathname, item));
+        if (shouldAutoOpen && !next[group.key]) {
+          next[group.key] = true;
+          changed = true;
+        }
+      });
+      return changed ? next : prev;
+    });
+  }, [pathname, visibleGroups, totalVisibleItems]);
+
+  const toggleGroup = (key) => {
+    setOpenGroups((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
 
   const handleLogout = () => {
     logout();
@@ -178,58 +254,105 @@ export function AdminSidebar({ onNavigate = undefined }) {
         </div>
       </div>
 
-      <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-4">
-        {visibleNavItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = item.exact
-            ? pathname === item.href
-            : pathname?.startsWith(item.href);
+      <nav className="flex-1 space-y-3 overflow-y-auto px-3 py-4">
+        {visibleGroups.map((group, groupIdx) => {
+          const isOpen =
+            !group.collapsible || totalVisibleItems <= 6 || Boolean(openGroups[group.key]);
+          const groupPendingCount = group.items.reduce((acc, item) => {
+            if (item.showOrderCount) return acc + pendingOrdersCount;
+            if (item.showPendingReviewCount) return acc + pendingReviewsCount;
+            return acc;
+          }, 0);
 
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onNavigate}
-              className={cn(
-                "flex items-center justify-between gap-2 rounded-lg px-3.5 py-2.5 text-sm font-semibold transition-colors",
-                isActive
-                  ? "bg-accent/15 text-orange-300 border-r-2 border-accent font-bold"
-                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
-              )}
+            <div
+              key={group.key}
+              className={cn(groupIdx > 0 && "border-t border-slate-800/80 pt-3")}
             >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <Icon
-                  className={cn(
-                    "h-4 w-4 shrink-0",
-                    isActive ? "text-orange-400" : "text-slate-400"
-                  )}
-                />
-                <span className="truncate">{item.label}</span>
-              </span>
-
-              {item.badgeText && (
-                <span
-                  className={cn(
-                    "rounded border px-2 py-0.5 text-xs font-bold shrink-0",
-                    item.badgeClass
-                  )}
+              {group.collapsible ? (
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(group.key)}
+                  aria-expanded={isOpen}
+                  className="flex w-full items-center justify-between px-3 pb-1.5 text-xs font-bold text-slate-400 hover:text-slate-200 transition-colors"
                 >
-                  {item.badgeText}
-                </span>
+                  <span className="flex items-center gap-2">
+                    <span>{group.label}</span>
+                    {!isOpen && groupPendingCount > 0 && (
+                      <span className="rounded-full bg-amber-500/90 px-2 py-0.5 text-xs font-extrabold text-slate-950 tabular-nums">
+                        {formatNumber(groupPendingCount)}
+                      </span>
+                    )}
+                  </span>
+                  <ChevronDown
+                    className={cn(
+                      "h-4 w-4 text-slate-500 transition-transform duration-200",
+                      isOpen && "rotate-180 text-slate-300"
+                    )}
+                  />
+                </button>
+              ) : (
+                <div className="px-3 pb-1.5 text-xs font-bold text-slate-400">
+                  {group.label}
+                </div>
               )}
 
-              {item.showOrderCount && pendingOrdersCount > 0 && (
-                <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-extrabold text-white tabular-nums shrink-0">
-                  {formatNumber(pendingOrdersCount)}
-                </span>
-              )}
+              {isOpen && (
+                <div className="space-y-1 mt-1">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = isItemActive(pathname, item);
 
-              {item.showPendingReviewCount && pendingReviewsCount > 0 && (
-                <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-extrabold text-slate-950 tabular-nums shrink-0">
-                  {formatNumber(pendingReviewsCount)}
-                </span>
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={onNavigate}
+                        className={cn(
+                          "flex items-center justify-between gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors",
+                          isActive
+                            ? "bg-accent/15 text-orange-300 border-r-2 border-accent font-bold"
+                            : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                        )}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <Icon
+                            className={cn(
+                              "h-4 w-4 shrink-0",
+                              isActive ? "text-orange-400" : "text-slate-400"
+                            )}
+                          />
+                          <span className="truncate">{item.label}</span>
+                        </span>
+
+                        {item.badgeText && (
+                          <span
+                            className={cn(
+                              "rounded border px-2 py-0.5 text-xs font-bold shrink-0",
+                              item.badgeClass
+                            )}
+                          >
+                            {item.badgeText}
+                          </span>
+                        )}
+
+                        {item.showOrderCount && pendingOrdersCount > 0 && (
+                          <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-extrabold text-white tabular-nums shrink-0">
+                            {formatNumber(pendingOrdersCount)}
+                          </span>
+                        )}
+
+                        {item.showPendingReviewCount && pendingReviewsCount > 0 && (
+                          <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-extrabold text-slate-950 tabular-nums shrink-0">
+                            {formatNumber(pendingReviewsCount)}
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
               )}
-            </Link>
+            </div>
           );
         })}
       </nav>

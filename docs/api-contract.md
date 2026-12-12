@@ -87,7 +87,7 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 ```
 
 #### `GET /products/:slug`
-دریافت جزئیات کامل یک محصول به همراه جدول ماتریس سازگاری و محصولات مشابه (در صورت لاگین بودن کاربر همکار با `isWholesale === true`، نرخ همکار `wholesalePrice` در `effectivePrice` اعمال و `isWholesaleApplied: true` بازگردانده می‌شود):
+دریافت جزئیات کامل یک محصول به همراه جدول ماتریس سازگاری و محصولات مشابه:
 * پاسخ: `{ product, compatibilityMatrix, relatedProducts }`
 * کد خطا در صورت نبود کالا: `404 PRODUCT_NOT_FOUND`
 
@@ -97,10 +97,6 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 
 #### `GET /blog` و `GET /blog/:slug`
 * دریافت فهرست مقاله‌های فنی و راهنمای خرید منتشرشده (`isPublished === true`) با فیلتر اختیاری `q` و `category` و دریافت متن کامل مقاله بر اساس `slug` (خطای `404 POST_NOT_FOUND` در صورت نبود مقاله).
-
-#### `POST /discounts/validate`
-* بدنه: `{ code, subtotal }`
-* اعتبارسنجی کد تخفیف (فعال بودن، تاریخ شروع/انقضا، حداقل مبلغ سبد و سقف تعداد مصرف) و بازگرداندن `{ valid, code, type, value, discountAmount, finalSubtotal, discountId, title }`.
 
 ---
 
@@ -119,7 +115,7 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 
 #### `POST /orders` (نیازمند توکن)
 * بررسی می‌کند که `settings.priceUpdateMode` فعال نباشد (در صورت فعال بودن: خطای `409 PRICE_UPDATE_MODE_ACTIVE`).
-* قیمت، نرخ همکار (`user.isWholesale`)، کد تخفیف اختیاری (`couponCode`) و موجودی تک‌تک اقلام را سمت سرور مجدداً محاسبه و اعتبارسنجی می‌کند (`couponDiscount`, `isWholesaleOrder`).
+* قیمت، تخفیف محصول (`discountPrice`) و موجودی تک‌تک اقلام را سمت سرور مجدداً محاسبه و اعتبارسنجی می‌کند.
 * در صورت فعال بودن `saveAddressToProfile`، آدرس مشتری را در پروفایل او ذخیره می‌کند.
 * پاسخ:
   ```json
@@ -157,7 +153,7 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 | `GET` | `/admin/dashboard` | شاخص‌های کلیدی فروش و انبار، سفارش‌های در صف ارسال، کسری انبار و سهم فروش خانواده خودروها | `{ kpis, urgentOrders, lowStockProducts, salesByCarFamily }` |
 | `GET` | `/admin/products` | فهرست کامل محصولات (شامل غیرفعال‌ها) با فیلترهای `q`, `car`, `category`, `brand`, `onlyBundles`, `stockStatus`, `isActive`, `sort`, `page`, `pageSize` | `{ items, total, page, pageSize, totalPages }` |
 | `POST` | `/admin/products` | ایجاد قطعه یا پک جلوبندی جدید (اعتبارسنجی یکتایی `sku` و `slug`) | شیء محصول غنی‌شده |
-| `PATCH` | `/admin/products/bulk-pricing` | بروزرسانی اتمیک و دسته‌جمعی قیمت خرده‌فروشی، تخفیف، قیمت همکار (`wholesalePrice`)، موجودی و وضعیت فعال بودن (`{ items: [{ id, price, discountPrice, wholesalePrice, stock, isActive }] }`) | `{ updatedCount, items }` |
+| `PATCH` | `/admin/products/bulk-pricing` | بروزرسانی اتمیک و دسته‌جمعی قیمت، قیمت تخفیف محصول (`discountPrice`)، موجودی و وضعیت فعال بودن (`{ items: [{ id, price, discountPrice, stock, isActive }] }`) | `{ updatedCount, items }` |
 | `PATCH` | `/admin/products/:id` | ویرایش کامل مشخصات یک قطعه یا پک | شیء محصول بروزرسانی‌شده |
 | `DELETE` | `/admin/products/:id` | حذف قطعه از کاتالوگ | `{ deletedId }` |
 | `GET` | `/admin/orders` | فهرست تمام سفارش‌ها با فیلتر `status`, `shippingMethod`, `q`, `page`, `pageSize` | `{ items, counts, total, page, pageSize, totalPages }` |
@@ -165,18 +161,14 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 | `POST / PATCH / DELETE` | `/admin/catalog/cars` (`/:id`) | افزودن، ویرایش و حذف مدل‌های خودرو با همگام‌سازی خودکار خانواده خودرو (خطای `409 IN_USE` در صورت وجود محصول متصل) | شیء خودرو یا `{ deletedId }` |
 | `POST / PATCH / DELETE` | `/admin/catalog/categories` (`/:id`) | مدیریت دسته‌بندی قطعات | شیء دسته‌بندی یا `{ deletedId }` |
 | `POST / PATCH / DELETE` | `/admin/catalog/brands` (`/:id`) | مدیریت برندهای تولیدکننده | شیء برند یا `{ deletedId }` |
-| `GET` | `/admin/customers` | فهرست کاربران و مشتریان همراه با وضعیت همکار (`isWholesale`, `workshopName`)، تعداد سفارش و مجموع خرید | `{ items, total }` |
-| `PATCH` | `/admin/customers/:id/wholesale` | فعال/غیرفعال‌سازی وضعیت همکار B2B و ثبت نام تعمیرگاه برای مشتری | شیء مشتری بروزرسانی‌شده |
-| `GET / POST` | `/admin/discounts` | دریافت لیست کدهای تخفیف با فیلتر و ایجاد کد تخفیف جدید (نیازمند `discounts:manage`) | `{ items, total }` / شیء کد تخفیف |
-| `PATCH / DELETE` | `/admin/discounts/:id` | ویرایش یا حذف کد تخفیف | شیء کد تخفیف / `{ deletedId }` |
-| `POST` | `/admin/discounts/campaign` | اعمال یا لغو کمپین تخفیف گروهی روی دسته‌بندی یا برند منتخب (`percentOff`) | `{ updatedCount }` |
+| `GET` | `/admin/customers` | فهرست کاربران و مشتریان همراه با تعداد سفارش، مجموع خرید و تاریخچه سفارش‌ها | `{ items, total }` |
 | `GET` | `/admin/reviews` | فهرست نظرات مشتریان با فیلتر `status` و شمارنده `pending` (نیازمند `reviews:manage`) | `{ items, total, counts }` |
 | `PATCH / DELETE` | `/admin/reviews/:id` | تایید/رد نظر، ثبت پاسخ رسمی مدیر (`adminReply`) یا حذف نظر | شیء نظر / `{ deletedId }` |
 | `GET / POST` | `/admin/banners` | لیست و ایجاد بنرهای اسلایدر صفحه اصلی (نیازمند `banners:manage`) | `{ items, total }` / شیء بنر |
 | `PATCH / DELETE` | `/admin/banners/:id` | ویرایش، مرتب‌سازی، فعال‌سازی یا حذف بنر | شیء بنر / `{ deletedId }` |
 | `GET / POST` | `/admin/blog` | لیست و ایجاد مقاله‌های فنی و سئو (نیازمند `blog:manage`) | `{ items, total }` / شیء مقاله |
 | `PATCH / DELETE` | `/admin/blog/:id` | ویرایش، انتشار یا حذف مقاله | شیء مقاله / `{ deletedId }` |
-| `GET` | `/admin/reports` | گزارش فروش و مالی، درآمد روزانه، پرفروش‌ترین کالاها و آمار کدهای تخفیف با فیلتر `days` (نیازمند `reports:view`) | `{ summary, dailySeries, topProducts, discountStats, rangeDays }` |
+| `GET` | `/admin/reports` | گزارش فروش و مالی، روند درآمد، پرفروش‌ترین کالاها و آمار استان‌ها با فیلتر `range` (نیازمند `reports:view`) | `{ range, kpis, timeline, salesByProvince, topProducts, topBrands }` |
 | `GET` | `/admin/audit-logs` | گزارش وقایع و تغییرات مدیران با فیلتر `q`, `entity`, `actorId` (نیازمند `audit:view`) | `{ items, total, actors }` |
 | `GET` | `/admin/media` | فهرست فایل‌های کتابخانه رسانه با فیلتر `folder` (`all`, `products`, `banners`, `blog`, `general`) و `q` | `{ items, total, totalSizeBytes, folderCounts }` |
 | `POST` | `/admin/media` | آپلود تصویر جدید (`multipart/form-data` شامل `file`, `title`, `alt`, `folder` در نسخه واقعی) | شیء فایل رسانه با `url` نهایی |

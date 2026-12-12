@@ -66,8 +66,8 @@ export function LowStockWidget({ products = [] }) {
         )}
 
         <Button asChild variant="outline" className="w-full h-10 gap-1.5 text-sm font-bold">
-          <Link href="/admin/quick-pricing?stockStatus=critical">
-            <span>مدیریت موجودی در میز قیمت‌گذاری</span>
+          <Link href="/admin/inventory?stockStatus=critical">
+            <span>مدیریت موجودی در بخش انبار</span>
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
