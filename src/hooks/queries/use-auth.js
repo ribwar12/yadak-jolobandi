@@ -34,6 +34,7 @@ export function useLogin() {
       setAuth(data.user, data.token);
       queryClient.invalidateQueries({ queryKey: queryKeys.user.profile });
       queryClient.invalidateQueries({ queryKey: queryKeys.orders.my });
+      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
       toast.success("خوش آمدید! با موفقیت وارد حساب کاربری شدید.");
     },
     onError: (err) => {
@@ -75,6 +76,7 @@ export function useVerifyOtp() {
       setAuth(data.user, data.token);
       queryClient.invalidateQueries({ queryKey: queryKeys.user.profile });
       queryClient.invalidateQueries({ queryKey: queryKeys.orders.my });
+      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
       toast.success("خوش آمدید! ورود شما با موفقیت انجام شد.");
     },
     onError: (err) => {

@@ -100,6 +100,10 @@ export function QuickPricingView() {
         patch?.discountPrice !== undefined
           ? patch.discountPrice
           : product.discountPrice ?? "",
+      wholesalePrice:
+        patch?.wholesalePrice !== undefined
+          ? patch.wholesalePrice
+          : product.wholesalePrice ?? "",
       stock: patch?.stock !== undefined ? patch.stock : product.stock,
       isActive:
         patch?.isActive !== undefined ? patch.isActive : product.isActive !== false,
@@ -114,6 +118,7 @@ export function QuickPricingView() {
       const normalizedOriginal = {
         price: product.price,
         discountPrice: product.discountPrice ?? "",
+        wholesalePrice: product.wholesalePrice ?? "",
         stock: product.stock,
         isActive: product.isActive !== false,
       };
@@ -126,6 +131,7 @@ export function QuickPricingView() {
       const isIdentical =
         merged.price === normalizedOriginal.price &&
         merged.discountPrice === normalizedOriginal.discountPrice &&
+        merged.wholesalePrice === normalizedOriginal.wholesalePrice &&
         merged.stock === normalizedOriginal.stock &&
         merged.isActive === normalizedOriginal.isActive;
 
@@ -150,6 +156,10 @@ export function QuickPricingView() {
         patch.discountPrice !== undefined
           ? patch.discountPrice
           : product.discountPrice ?? "";
+      const wholesalePrice =
+        patch.wholesalePrice !== undefined
+          ? patch.wholesalePrice
+          : product.wholesalePrice ?? "";
       const stock = patch.stock !== undefined ? patch.stock : product.stock;
 
       if (price === "" || Number(price) <= 0) {
@@ -162,6 +172,14 @@ export function QuickPricingView() {
         (Number(discountPrice) <= 0 || Number(discountPrice) >= Number(price))
       ) {
         errs[id] = "قیمت تخفیف باید کمتر از قیمت اصلی باشد";
+        continue;
+      }
+      if (
+        wholesalePrice !== "" &&
+        wholesalePrice !== null &&
+        (Number(wholesalePrice) <= 0 || Number(wholesalePrice) >= Number(price))
+      ) {
+        errs[id] = "قیمت همکار باید کمتر از قیمت اصلی باشد";
         continue;
       }
       if (stock === "" || Number(stock) < 0) {
@@ -221,6 +239,10 @@ export function QuickPricingView() {
           currentPatch.discountPrice !== undefined
             ? currentPatch.discountPrice
             : product.discountPrice ?? "";
+        const baseWholesale =
+          currentPatch.wholesalePrice !== undefined
+            ? currentPatch.wholesalePrice
+            : product.wholesalePrice ?? "";
 
         const nextPrice = roundToTenThousand(basePrice * factor);
         let nextDiscount = baseDiscount;
@@ -228,11 +250,17 @@ export function QuickPricingView() {
           const scaledDiscount = roundToTenThousand(Number(baseDiscount) * factor);
           nextDiscount = scaledDiscount < nextPrice ? scaledDiscount : "";
         }
+        let nextWholesale = baseWholesale;
+        if (baseWholesale !== "" && baseWholesale !== null && Number(baseWholesale) > 0) {
+          const scaledWholesale = roundToTenThousand(Number(baseWholesale) * factor);
+          nextWholesale = scaledWholesale < nextPrice ? scaledWholesale : "";
+        }
 
         next[product.id] = {
           ...currentPatch,
           price: nextPrice,
           discountPrice: nextDiscount,
+          wholesalePrice: nextWholesale,
         };
       }
       return next;
@@ -259,11 +287,17 @@ export function QuickPricingView() {
             : product.discountPrice ?? "";
         const discountPrice =
           rawDiscount === "" || rawDiscount === null ? null : Number(rawDiscount);
+        const rawWholesale =
+          patch.wholesalePrice !== undefined
+            ? patch.wholesalePrice
+            : product.wholesalePrice ?? "";
+        const wholesalePrice =
+          rawWholesale === "" || rawWholesale === null ? null : Number(rawWholesale);
         const stock = Number(patch.stock !== undefined ? patch.stock : product.stock);
         const isActive =
           patch.isActive !== undefined ? patch.isActive : product.isActive !== false;
 
-        return { id, price, discountPrice, stock, isActive };
+        return { id, price, discountPrice, wholesalePrice, stock, isActive };
       })
       .filter(Boolean);
 
@@ -281,6 +315,7 @@ export function QuickPricingView() {
       "برند",
       "قیمت اصلی (تومان)",
       "قیمت تخفیف (تومان)",
+      "قیمت همکار (تومان)",
       "موجودی",
       "وضعیت",
     ];
@@ -292,6 +327,7 @@ export function QuickPricingView() {
         `"${(p.brand?.name || "").replace(/"/g, '""')}"`,
         vals.price,
         vals.discountPrice === "" ? "" : vals.discountPrice,
+        vals.wholesalePrice === "" ? "" : vals.wholesalePrice,
         vals.stock,
         vals.isActive ? "فعال" : "غیرفعال",
       ].join(",");
@@ -476,8 +512,9 @@ export function QuickPricingView() {
                   />
                 </TableHead>
                 <TableHead>اطلاعات قطعه و کد SKU</TableHead>
-                <TableHead className="w-48">قیمت اصلی (تومان)</TableHead>
-                <TableHead className="w-48">قیمت تخفیف (تومان)</TableHead>
+                <TableHead className="w-40">قیمت اصلی (تومان)</TableHead>
+                <TableHead className="w-40">قیمت تخفیف (تومان)</TableHead>
+                <TableHead className="w-40">قیمت همکار (تومان)</TableHead>
                 <TableHead className="w-44">موجودی انبار</TableHead>
                 <TableHead className="w-24 text-center">وضعیت</TableHead>
               </TableRow>
@@ -609,6 +646,30 @@ export function QuickPricingView() {
                           {formatNumber(liveDiscountPercent)}٪ تخفیف
                         </p>
                       )}
+                    </TableCell>
+
+                    <TableCell>
+                      <Input
+                        dir="ltr"
+                        value={
+                          vals.wholesalePrice === "" || vals.wholesalePrice === null
+                            ? ""
+                            : String(vals.wholesalePrice)
+                        }
+                        placeholder="نرخ همکار"
+                        onChange={(e) =>
+                          updateRowField(
+                            product,
+                            "wholesalePrice",
+                            parseNumericInput(e.target.value)
+                          )
+                        }
+                        className={cn(
+                          "h-10 text-left font-mono text-sm font-bold tabular-nums",
+                          edits[product.id]?.wholesalePrice !== undefined &&
+                            "border-amber-400 bg-white"
+                        )}
+                      />
                     </TableCell>
 
                     <TableCell>

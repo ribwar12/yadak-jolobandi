@@ -32,13 +32,16 @@ export const adminProductSchema = z
       "قیمت اصلی باید بزرگ‌تر از صفر باشد"
     ),
     discountPrice: optionalInt,
+    wholesalePrice: optionalInt,
     stock: requiredInt("موجودی انبار باید عدد معتبر باشد").refine(
       (v) => v >= 0,
       "موجودی انبار نمی‌تواند منفی باشد"
     ),
     position: z.string().trim().min(2, "موقعیت نصب قطعه الزامی است"),
     warranty: z.string().trim().min(2, "توضیح گارانتی الزامی است"),
-    imageUrl: z.string().trim().min(1, "تصویر محصول الزامی است"),
+    images: z
+      .array(z.string().trim().min(1))
+      .min(1, "حداقل یک تصویر برای محصول انتخاب کنید"),
     compatibleCarIds: z
       .array(z.string())
       .min(1, "حداقل یک خودروی سازگار باید انتخاب شود"),
@@ -62,6 +65,15 @@ export const adminProductSchema = z
     {
       message: "قیمت تخفیف‌خورده باید بزرگ‌تر از صفر و کمتر از قیمت اصلی باشد",
       path: ["discountPrice"],
+    }
+  )
+  .refine(
+    (data) =>
+      data.wholesalePrice === null ||
+      (data.wholesalePrice > 0 && data.wholesalePrice < data.price),
+    {
+      message: "قیمت همکار باید بزرگ‌تر از صفر و کمتر از قیمت اصلی باشد",
+      path: ["wholesalePrice"],
     }
   );
 
@@ -128,6 +140,87 @@ export const adminSettingsSchema = z.object({
     .min(1),
   priceUpdateMode: z.boolean().default(false),
   priceUpdateMessage: z.string().trim().min(5, "متن پیام نوسان بازار الزامی است"),
+  smsSettings: z
+    .object({
+      enabled: z.boolean().default(true),
+      providerName: z.string().trim().min(2, "نام سرویس‌دهنده پیامک الزامی است"),
+      senderNumber: z.preprocess(
+        cleanDigits,
+        z.string().trim().min(3, "شماره خط ارسال الزامی است")
+      ),
+      adminAlertPhone: z.preprocess(
+        cleanDigits,
+        z.string().regex(/^09\d{9}$/, "شماره موبایل هشدار مدیر نامعتبر است")
+      ),
+      templates: z.object({
+        orderCreated: z.string().trim().min(10, "متن پیامک ثبت سفارش الزامی است"),
+        orderShipped: z.string().trim().min(10, "متن پیامک ارسال سفارش الزامی است"),
+        orderCancelled: z.string().trim().min(10, "متن پیامک لغو سفارش الزامی است"),
+        lowStockAdmin: z.string().trim().min(10, "متن پیامک کسری انبار الزامی است"),
+      }),
+    })
+    .optional(),
+});
+
+export const adminDiscountSchema = z
+  .object({
+    code: z.preprocess(
+      cleanDigits,
+      z
+        .string()
+        .trim()
+        .toUpperCase()
+        .regex(/^[A-Z0-9_-]{3,24}$/, "کد تخفیف باید ۳ تا ۲۴ کاراکتر انگلیسی/عدد باشد")
+    ),
+    title: z.string().trim().min(2, "عنوان کد تخفیف الزامی است"),
+    type: z.enum(["percent", "fixed"]),
+    value: requiredInt("مقدار تخفیف باید عدد صحیح باشد").refine(
+      (v) => v > 0,
+      "مقدار تخفیف باید بزرگ‌تر از صفر باشد"
+    ),
+    maxDiscountAmount: optionalInt,
+    minOrderAmount: requiredInt("حداقل مبلغ خرید نامعتبر است")
+      .refine((v) => v >= 0, "حداقل خرید نمی‌تواند منفی باشد")
+      .default(0),
+    usageLimit: optionalInt,
+    expiresAt: z.string().trim().optional().default(""),
+    isActive: z.boolean().default(true),
+  })
+  .refine((d) => (d.type === "percent" ? d.value <= 90 : true), {
+    message: "درصد تخفیف حداکثر ۹۰ درصد می‌تواند باشد",
+    path: ["value"],
+  });
+
+export const adminBannerSchema = z.object({
+  tag: z.string().trim().optional().default(""),
+  title: z.string().trim().min(2, "عنوان بنر الزامی است"),
+  subtitle: z.string().trim().optional().default(""),
+  ctaLabel: z.string().trim().min(2, "متن دکمه بنر الزامی است"),
+  href: z.string().trim().min(1, "لینک مقصد الزامی است"),
+  image: z.string().trim().min(1, "مسیر تصویر بنر الزامی است"),
+  imageAlt: z.string().trim().optional().default(""),
+  sortOrder: requiredInt("ترتیب نمایش باید عدد باشد").refine(
+    (v) => v >= 1,
+    "ترتیب نمایش حداقل ۱ است"
+  ),
+  isActive: z.boolean().default(true),
+});
+
+export const adminPostSchema = z.object({
+  title: z.string().trim().min(3, "عنوان مقاله باید حداقل ۳ کاراکتر باشد"),
+  slug: z.preprocess(cleanDigits, z.string().trim().optional().default("")),
+  category: z.string().trim().min(2, "دسته‌بندی مقاله الزامی است"),
+  excerpt: z.string().trim().min(10, "خلاصه مقاله حداقل ۱۰ کاراکتر باشد"),
+  content: z.string().trim().min(20, "متن کامل مقاله حداقل ۲۰ کاراکتر باشد"),
+  coverImage: z.string().trim().min(1, "تصویر شاخص الزامی است"),
+  authorName: z.string().trim().min(2, "نام نویسنده الزامی است"),
+  readingMinutes: requiredInt("زمان مطالعه باید عدد باشد").refine(
+    (v) => v >= 1,
+    "حداقل ۱ دقیقه"
+  ),
+  metaTitle: z.string().trim().optional().default(""),
+  metaDescription: z.string().trim().optional().default(""),
+  status: z.enum(["published", "draft"]),
 });
 
 const adminStaffBaseFields = {

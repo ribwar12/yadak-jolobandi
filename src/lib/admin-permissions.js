@@ -7,7 +7,7 @@ export const ADMIN_PERMISSIONS = [
   {
     key: "pricing:manage",
     label: "ویرایش سریع قیمت و انبار",
-    description: "دسترسی به میز قیمت‌گذاری سریع، تغییر گروهی نرخ و موجودی",
+    description: "دسترسی به میز قیمت‌گذاری سریع، نرخ همکار، تغییر گروهی نرخ و موجودی",
   },
   {
     key: "products:manage",
@@ -15,9 +15,24 @@ export const ADMIN_PERMISSIONS = [
     description: "افزودن، ویرایش، فعال‌سازی و حذف قطعات و پک‌های جلوبندی",
   },
   {
+    key: "media:manage",
+    label: "کتابخانه رسانه و تصاویر",
+    description: "آپلود، دسته‌بندی، ویرایش مشخصات و حذف تصاویر محصولات و بنرها",
+  },
+  {
     key: "orders:manage",
     label: "مدیریت سفارش‌ها و ارسال",
     description: "بررسی سفارش‌ها، تغییر وضعیت ارسال، ثبت کد رهگیری و بازگشت موجودی",
+  },
+  {
+    key: "discounts:manage",
+    label: "تخفیف‌ها و کدهای تخفیف",
+    description: "ساخت کدهای تخفیف سبد خرید و اعمال کمپین تخفیف گروهی روی دسته یا برند",
+  },
+  {
+    key: "reviews:manage",
+    label: "مدیریت نظرات مشتریان",
+    description: "بررسی، تایید، رد و پاسخ رسمی فروشگاه به دیدگاه‌های خریداران",
   },
   {
     key: "catalog:manage",
@@ -26,13 +41,33 @@ export const ADMIN_PERMISSIONS = [
   },
   {
     key: "customers:view",
-    label: "مشاهده مشتریان",
-    description: "دسترسی به فهرست خریداران، آدرس‌ها و سوابق سفارش مشتریان",
+    label: "مدیریت و پرونده مشتریان",
+    description: "دسترسی به فهرست خریداران، آدرس‌ها، سوابق سفارش و تایید حساب همکار B2B",
+  },
+  {
+    key: "banners:manage",
+    label: "بنرها و اسلایدر صفحه اصلی",
+    description: "مدیریت اسلایدهای هیرو، ترتیب نمایش و لینک دکمه‌های صفحه اول",
+  },
+  {
+    key: "blog:manage",
+    label: "مقالات و راهنمای فنی",
+    description: "نگارش و انتشار راهنماهای عیب‌یابی و نصب قطعات جلوبندی",
+  },
+  {
+    key: "reports:view",
+    label: "گزارش‌های فروش و مالی",
+    description: "مشاهده تحلیل فروش، پرفروش‌ترین قطعات، استان‌ها و خروجی حسابداری",
+  },
+  {
+    key: "audit:view",
+    label: "لاگ فعالیت مدیران",
+    description: "مشاهده تاریخچه تغییرات حساس قیمت، سفارش‌ها، تخفیف‌ها و تنظیمات",
   },
   {
     key: "settings:manage",
-    label: "تنظیمات و کلید نوسان بازار",
-    description: "تغییر کلید اضطراری نوسان بازار، هزینه‌های ارسال و اطلاعات تماس",
+    label: "تنظیمات و قالب پیامک‌ها",
+    description: "کلید اضطراری نوسان بازار، هزینه‌های ارسال، اطلاعات تماس و قالب پیامک",
   },
   {
     key: "admins:manage",
@@ -47,33 +82,42 @@ export const ADMIN_ROLE_PRESETS = {
   super_admin: {
     key: "super_admin",
     label: "مدیر ارشد (دسترسی کامل)",
-    description: "دسترسی کامل به تمام بخش‌های پنل و مدیریت مدیران",
+    description: "دسترسی کامل به تمام بخش‌های پنل، گزارش‌ها، لاگ‌ها و مدیریت مدیران",
     badgeClass: "bg-orange-50 text-orange-800 border-orange-200",
     permissions: ALL_ADMIN_PERMISSION_KEYS,
   },
   operations_manager: {
     key: "operations_manager",
     label: "مدیر عملیات و فروش",
-    description: "مدیریت کامل سفارش‌ها، محصولات، قیمت‌ها، کاتالوگ و مشتریان",
+    description:
+      "مدیریت سفارش‌ها، محصولات، قیمت‌ها، تخفیف‌ها، نظرات، بنرها، مقالات و گزارش‌ها",
     badgeClass: "bg-indigo-50 text-indigo-800 border-indigo-200",
     permissions: [
       "dashboard:view",
       "pricing:manage",
       "products:manage",
+      "media:manage",
       "orders:manage",
+      "discounts:manage",
+      "reviews:manage",
       "catalog:manage",
       "customers:view",
+      "banners:manage",
+      "blog:manage",
+      "reports:view",
     ],
   },
   pricing_manager: {
     key: "pricing_manager",
     label: "مسئول قیمت‌گذاری و کاتالوگ",
-    description: "ویرایش سریع قیمت‌ها، مدیریت محصولات و کاتالوگ خودروها",
+    description: "ویرایش سریع قیمت‌ها، تخفیف‌ها، محصولات و کاتالوگ خودروها",
     badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
     permissions: [
       "dashboard:view",
       "pricing:manage",
       "products:manage",
+      "media:manage",
+      "discounts:manage",
       "catalog:manage",
     ],
   },
@@ -105,7 +149,6 @@ export function getUserPermissions(user) {
   if (Array.isArray(user.permissions)) {
     return user.permissions.filter((p) => ALL_ADMIN_PERMISSION_KEYS.includes(p));
   }
-  // Legacy mock admin users without an explicit permissions array default to full access
   return ALL_ADMIN_PERMISSION_KEYS;
 }
 
@@ -126,9 +169,16 @@ const ROUTE_PERMISSION_PRIORITY = [
   { href: "/admin", permission: "dashboard:view" },
   { href: "/admin/quick-pricing", permission: "pricing:manage" },
   { href: "/admin/products", permission: "products:manage" },
+  { href: "/admin/media", permission: "media:manage" },
   { href: "/admin/orders", permission: "orders:manage" },
+  { href: "/admin/discounts", permission: "discounts:manage" },
+  { href: "/admin/reviews", permission: "reviews:manage" },
   { href: "/admin/catalog", permission: "catalog:manage" },
   { href: "/admin/customers", permission: "customers:view" },
+  { href: "/admin/banners", permission: "banners:manage" },
+  { href: "/admin/blog", permission: "blog:manage" },
+  { href: "/admin/reports", permission: "reports:view" },
+  { href: "/admin/audit-logs", permission: "audit:view" },
   { href: "/admin/admins", permission: "admins:manage" },
   { href: "/admin/settings", permission: "settings:manage" },
 ];

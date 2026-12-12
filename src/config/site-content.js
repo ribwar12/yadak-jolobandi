@@ -36,6 +36,7 @@ export const SITE_CONTENT = {
       { title: "صفحه اصلی", href: "/" },
       { title: "فروشگاه قطعات", href: "/products" },
       { title: "پک‌های کامل جلوبندی", href: "/products?onlyBundles=true" },
+      { title: "مقالات و راهنمای فنی", href: "/blog" },
       { title: "پیگیری سفارش", href: "/track-order" },
       { title: "درباره ما و ضمانت", href: "/about" },
     ],
@@ -81,6 +82,7 @@ export const SITE_CONTENT = {
     quickLinks: [
       { title: "کاتالوگ کامل قطعات جلوبندی", href: "/products" },
       { title: "پک‌های کامل جلوبندی اقتصادی و شرکتی", href: "/products?onlyBundles=true" },
+      { title: "مقالات و راهنمای فنی نصب", href: "/blog" },
       { title: "پیگیری مرسوله پستی و باربری", href: "/track-order" },
       { title: "حساب کاربری و سوابق خرید", href: "/profile" },
       { title: "شرایط ضمانت ۱۲ ماهه و مرجوعی", href: "/about" },

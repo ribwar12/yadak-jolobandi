@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api-error";
 import { ORDER_STATUS_META } from "@/lib/order-status";
 import { toEnglishDigits } from "@/lib/utils";
 import { getCollection, setCollection } from "../storage";
+import { appendAuditLog } from "./audit.helper";
 import { requireAdminPermission, requireAnyAdminPermission } from "./auth.handler";
 
 function enrichProduct(product, { categories, brands, cars }) {
@@ -74,6 +75,7 @@ export const adminHandlers = {
     const carFamilies = getCollection("carFamilies") || [];
     const orders = getCollection("orders") || [];
     const settings = getCollection("settings") || {};
+    const reviews = getCollection("reviews") || [];
 
     const enrichedProducts = rawProducts.map((p) =>
       enrichProduct(p, { categories, brands, cars })
@@ -152,6 +154,7 @@ export const adminHandlers = {
         outOfStockCount,
         totalProductsCount: enrichedProducts.length,
         activeProductsCount,
+        pendingReviewsCount: reviews.filter((r) => r.status === "pending").length,
         priceUpdateMode: Boolean(settings.priceUpdateMode),
       },
       urgentOrders,
@@ -272,7 +275,7 @@ export const adminHandlers = {
   },
 
   createProduct(token, body = {}) {
-    requireAdminPermission(token, "products:manage");
+    const admin = requireAdminPermission(token, "products:manage");
 
     const products = getCollection("products") || [];
     const categories = getCollection("categories") || [];
@@ -284,6 +287,7 @@ export const adminHandlers = {
     const slug = normalizeSlug(body.slug || sku || title, "part");
     const price = parsePositiveInt(body.price, 0);
     const discountPrice = parsePositiveInt(body.discountPrice, null);
+    const wholesalePrice = parsePositiveInt(body.wholesalePrice, null);
     const stock = parsePositiveInt(body.stock, 0);
 
     if (title.length < 3) {
@@ -337,6 +341,17 @@ export const adminHandlers = {
       });
     }
 
+    if (
+      wholesalePrice !== null &&
+      (!Number.isFinite(wholesalePrice) || wholesalePrice <= 0 || wholesalePrice >= price)
+    ) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_WHOLESALE_PRICE",
+        message: "قیمت همکار باید کمتر از قیمت اصلی و بزرگ‌تر از صفر باشد",
+      });
+    }
+
     if (!Number.isFinite(stock) || stock < 0) {
       throw new ApiError({
         status: 400,
@@ -386,6 +401,7 @@ export const adminHandlers = {
       compatibleCarIds,
       price,
       discountPrice,
+      wholesalePrice,
       stock,
       isBundle,
       bundleItems,
@@ -402,11 +418,18 @@ export const adminHandlers = {
     products.unshift(newProduct);
     setCollection("products", products);
 
+    appendAuditLog(admin, {
+      action: "create",
+      entity: "product",
+      entityId: newProduct.id,
+      summary: `افزودن محصول جدید: ${newProduct.title} (${newProduct.sku})`,
+    });
+
     return enrichProduct(newProduct, { categories, brands, cars });
   },
 
   updateProduct(token, productId, body = {}) {
-    requireAdminPermission(token, "products:manage");
+    const admin = requireAdminPermission(token, "products:manage");
 
     const products = getCollection("products") || [];
     const categories = getCollection("categories") || [];
@@ -439,6 +462,10 @@ export const adminHandlers = {
       body.discountPrice !== undefined
         ? parsePositiveInt(body.discountPrice, null)
         : current.discountPrice;
+    const nextWholesalePrice =
+      body.wholesalePrice !== undefined
+        ? parsePositiveInt(body.wholesalePrice, null)
+        : current.wholesalePrice ?? null;
     const nextStock =
       body.stock !== undefined ? parsePositiveInt(body.stock, 0) : current.stock;
 
@@ -500,6 +527,19 @@ export const adminHandlers = {
         status: 400,
         code: "INVALID_DISCOUNT_PRICE",
         message: "قیمت با تخفیف باید کمتر از قیمت اصلی باشد",
+      });
+    }
+
+    if (
+      nextWholesalePrice !== null &&
+      (!Number.isFinite(nextWholesalePrice) ||
+        nextWholesalePrice <= 0 ||
+        nextWholesalePrice >= nextPrice)
+    ) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_WHOLESALE_PRICE",
+        message: "قیمت همکار باید کمتر از قیمت اصلی باشد",
       });
     }
 
@@ -565,6 +605,7 @@ export const adminHandlers = {
       compatibleCarIds: nextCompatibleCarIds,
       price: nextPrice,
       discountPrice: nextDiscountPrice,
+      wholesalePrice: nextWholesalePrice,
       stock: nextStock,
       isBundle: nextIsBundle,
       bundleItems: nextBundleItems,
@@ -583,15 +624,22 @@ export const adminHandlers = {
     products[idx] = updated;
     setCollection("products", products);
 
+    appendAuditLog(admin, {
+      action: "update",
+      entity: "product",
+      entityId: productId,
+      summary: `ویرایش مشخصات محصول: ${updated.title}`,
+    });
+
     return enrichProduct(updated, { categories, brands, cars });
   },
 
   deleteProduct(token, productId) {
-    requireAdminPermission(token, "products:manage");
+    const admin = requireAdminPermission(token, "products:manage");
 
     const products = getCollection("products") || [];
-    const exists = products.some((p) => p.id === productId);
-    if (!exists) {
+    const target = products.find((p) => p.id === productId);
+    if (!target) {
       throw new ApiError({
         status: 404,
         code: "PRODUCT_NOT_FOUND",
@@ -601,11 +649,19 @@ export const adminHandlers = {
 
     const next = products.filter((p) => p.id !== productId);
     setCollection("products", next);
+
+    appendAuditLog(admin, {
+      action: "delete",
+      entity: "product",
+      entityId: productId,
+      summary: `حذف محصول: ${target.title} (${target.sku})`,
+    });
+
     return { deletedId: productId };
   },
 
   bulkUpdatePricing(token, body = {}) {
-    requireAdminPermission(token, "pricing:manage");
+    const admin = requireAdminPermission(token, "pricing:manage");
 
     const items = Array.isArray(body.items) ? body.items : [];
     if (items.length === 0) {
@@ -639,6 +695,10 @@ export const adminHandlers = {
         entry.discountPrice !== undefined
           ? parsePositiveInt(entry.discountPrice, null)
           : target.discountPrice;
+      const nextWholesalePrice =
+        entry.wholesalePrice !== undefined
+          ? parsePositiveInt(entry.wholesalePrice, null)
+          : target.wholesalePrice ?? null;
       const nextStock =
         entry.stock !== undefined ? parsePositiveInt(entry.stock, 0) : target.stock;
       const nextIsActive =
@@ -665,6 +725,19 @@ export const adminHandlers = {
         });
       }
 
+      if (
+        nextWholesalePrice !== null &&
+        (!Number.isFinite(nextWholesalePrice) ||
+          nextWholesalePrice <= 0 ||
+          nextWholesalePrice >= nextPrice)
+      ) {
+        throw new ApiError({
+          status: 400,
+          code: "INVALID_WHOLESALE_PRICE",
+          message: `قیمت همکار باید کمتر از قیمت اصلی باشد («${target.title}»)`,
+        });
+      }
+
       if (!Number.isFinite(nextStock) || nextStock < 0) {
         throw new ApiError({
           status: 400,
@@ -676,6 +749,7 @@ export const adminHandlers = {
       validatedPatches.set(target.id, {
         price: nextPrice,
         discountPrice: nextDiscountPrice,
+        wholesalePrice: nextWholesalePrice,
         stock: nextStock,
         isActive: nextIsActive,
         updatedAt: new Date().toISOString(),
@@ -692,6 +766,13 @@ export const adminHandlers = {
     });
 
     setCollection("products", nextProducts);
+
+    appendAuditLog(admin, {
+      action: "bulk_update",
+      entity: "product",
+      summary: `ویرایش سریع و گروهی قیمت/موجودی برای ${updatedItems.length} کالا`,
+      details: { updatedCount: updatedItems.length },
+    });
 
     return {
       updatedCount: updatedItems.length,
@@ -756,7 +837,7 @@ export const adminHandlers = {
   },
 
   updateOrder(token, orderId, body = {}) {
-    requireAdminPermission(token, "orders:manage");
+    const admin = requireAdminPermission(token, "orders:manage");
 
     const orders = getCollection("orders") || [];
     const idx = orders.findIndex((o) => o.id === orderId);
@@ -816,6 +897,17 @@ export const adminHandlers = {
 
     orders[idx] = updatedOrder;
     setCollection("orders", orders);
+
+    appendAuditLog(admin, {
+      action: "update",
+      entity: "order",
+      entityId: orderId,
+      summary: `تغییر وضعیت سفارش ${orderId} به «${ORDER_STATUS_META[updatedOrder.status]?.label || updatedOrder.status}»${stockRestored && !current.stockRestored ? " + بازگشت موجودی به انبار" : ""}`,
+      details: {
+        status: updatedOrder.status,
+        postalTrackingCode: updatedOrder.postalTrackingCode,
+      },
+    });
 
     return updatedOrder;
   },
@@ -1432,6 +1524,14 @@ export const adminHandlers = {
     users.unshift(newAdmin);
     setCollection("users", users);
 
+    appendAuditLog(requireAdminPermission(token, "admins:manage"), {
+      action: "create",
+      entity: "admin",
+      entityId: newAdmin.id,
+      summary: `تعریف حساب مدیر جدید: ${newAdmin.fullName} (@${newAdmin.username})`,
+      details: { adminRole: newAdmin.adminRole },
+    });
+
     const { password: _password, ...safeAdmin } = newAdmin;
     return safeAdmin;
   },
@@ -1600,6 +1700,14 @@ export const adminHandlers = {
     users[idx] = updated;
     setCollection("users", users);
 
+    appendAuditLog(currentUser, {
+      action: "update",
+      entity: "admin",
+      entityId: adminId,
+      summary: `ویرایش نقش و سطوح دسترسی مدیر: ${updated.fullName}`,
+      details: { adminRole: updated.adminRole, isActive: updated.isActive },
+    });
+
     const { password: _password, ...safeAdmin } = updated;
     return safeAdmin;
   },
@@ -1648,6 +1756,14 @@ export const adminHandlers = {
       "users",
       users.filter((u) => u.id !== adminId)
     );
+
+    appendAuditLog(currentUser, {
+      action: "delete",
+      entity: "admin",
+      entityId: adminId,
+      summary: `حذف حساب مدیریتی: ${target.fullName || target.username}`,
+    });
+
     return { deletedId: adminId };
   },
 };

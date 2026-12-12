@@ -1,13 +1,20 @@
+import { ApiError } from "@/lib/api-error";
 import {
   DB_VERSION,
+  SEED_AUDIT_LOGS,
+  SEED_BANNERS,
   SEED_BRANDS,
   SEED_CARS,
   SEED_CAR_FAMILIES,
   SEED_CATEGORIES,
+  SEED_DISCOUNTS,
   SEED_MANUFACTURERS,
+  SEED_MEDIA,
   SEED_ORDERS,
+  SEED_POSTS,
   SEED_PRODUCTS,
   SEED_PROVINCES,
+  SEED_REVIEWS,
   SEED_SETTINGS,
   SEED_USERS,
 } from "./seed-data";
@@ -23,6 +30,12 @@ const STORAGE_KEYS = {
   manufacturers: "yadak_manufacturers",
   categories: "yadak_categories",
   brands: "yadak_brands",
+  discounts: "yadak_discounts",
+  reviews: "yadak_reviews",
+  banners: "yadak_banners",
+  posts: "yadak_posts",
+  auditLogs: "yadak_audit_logs",
+  media: "yadak_media",
 };
 
 const IN_MEMORY_FALLBACK = {
@@ -36,6 +49,12 @@ const IN_MEMORY_FALLBACK = {
   categories: SEED_CATEGORIES,
   brands: SEED_BRANDS,
   provinces: SEED_PROVINCES,
+  discounts: SEED_DISCOUNTS,
+  reviews: SEED_REVIEWS,
+  banners: SEED_BANNERS,
+  posts: SEED_POSTS,
+  auditLogs: SEED_AUDIT_LOGS,
+  media: SEED_MEDIA,
 };
 
 function clone(data) {
@@ -61,6 +80,12 @@ export function ensureSeeded() {
       window.localStorage.setItem(STORAGE_KEYS.manufacturers, JSON.stringify(SEED_MANUFACTURERS));
       window.localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(SEED_CATEGORIES));
       window.localStorage.setItem(STORAGE_KEYS.brands, JSON.stringify(SEED_BRANDS));
+      window.localStorage.setItem(STORAGE_KEYS.discounts, JSON.stringify(SEED_DISCOUNTS));
+      window.localStorage.setItem(STORAGE_KEYS.reviews, JSON.stringify(SEED_REVIEWS));
+      window.localStorage.setItem(STORAGE_KEYS.banners, JSON.stringify(SEED_BANNERS));
+      window.localStorage.setItem(STORAGE_KEYS.posts, JSON.stringify(SEED_POSTS));
+      window.localStorage.setItem(STORAGE_KEYS.auditLogs, JSON.stringify(SEED_AUDIT_LOGS));
+      window.localStorage.setItem(STORAGE_KEYS.media, JSON.stringify(SEED_MEDIA));
       window.localStorage.setItem(STORAGE_KEYS.version, DB_VERSION);
     }
   } catch (err) {
@@ -97,7 +122,19 @@ export function setCollection(name, data) {
 
   const storageKey = STORAGE_KEYS[name];
   if (storageKey) {
-    window.localStorage.setItem(storageKey, JSON.stringify(data));
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(data));
+    } catch (err) {
+      if (err?.name === "QuotaExceededError" || err?.code === 22) {
+        throw new ApiError({
+          status: 413,
+          code: "STORAGE_QUOTA_EXCEEDED",
+          message:
+            "حافظه مرورگر برای ذخیره تصاویر بیشتر پر شده است. لطفاً چند تصویر بلااستفاده را حذف کنید یا تصویر کم‌حجم‌تر آپلود کنید.",
+        });
+      }
+      throw err;
+    }
   }
   return clone(data);
 }

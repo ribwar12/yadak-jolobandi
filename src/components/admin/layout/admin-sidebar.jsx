@@ -3,11 +3,18 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  BarChart3,
   CarFront,
   ExternalLink,
+  FileText,
+  History,
+  Image as ImageIcon,
+  ImagePlus,
   LayoutDashboard,
   LogOut,
+  MessageSquareText,
   Package,
+  Percent,
   Settings,
   ShieldCheck,
   ShoppingBag,
@@ -44,11 +51,30 @@ export const ADMIN_NAV_ITEMS = [
     permission: "products:manage",
   },
   {
+    href: "/admin/media",
+    label: "کتابخانه رسانه",
+    icon: ImagePlus,
+    permission: "media:manage",
+  },
+  {
     href: "/admin/orders",
     label: "سفارش‌ها و ارسال",
     icon: ShoppingBag,
     permission: "orders:manage",
     showOrderCount: true,
+  },
+  {
+    href: "/admin/discounts",
+    label: "تخفیف‌ها و کد تخفیف",
+    icon: Percent,
+    permission: "discounts:manage",
+  },
+  {
+    href: "/admin/reviews",
+    label: "نظرات مشتریان",
+    icon: MessageSquareText,
+    permission: "reviews:manage",
+    showPendingReviewCount: true,
   },
   {
     href: "/admin/catalog",
@@ -58,9 +84,33 @@ export const ADMIN_NAV_ITEMS = [
   },
   {
     href: "/admin/customers",
-    label: "مشتریان",
+    label: "مشتریان و همکاران",
     icon: Users,
     permission: "customers:view",
+  },
+  {
+    href: "/admin/banners",
+    label: "بنرها و اسلایدر اصلی",
+    icon: ImageIcon,
+    permission: "banners:manage",
+  },
+  {
+    href: "/admin/blog",
+    label: "مقالات و راهنمای فنی",
+    icon: FileText,
+    permission: "blog:manage",
+  },
+  {
+    href: "/admin/reports",
+    label: "گزارش فروش و مالی",
+    icon: BarChart3,
+    permission: "reports:view",
+  },
+  {
+    href: "/admin/audit-logs",
+    label: "لاگ فعالیت مدیران",
+    icon: History,
+    permission: "audit:view",
   },
   {
     href: "/admin/admins",
@@ -70,7 +120,7 @@ export const ADMIN_NAV_ITEMS = [
   },
   {
     href: "/admin/settings",
-    label: "تنظیمات فروشگاه",
+    label: "تنظیمات و پیامک‌ها",
     icon: Settings,
     permission: "settings:manage",
   },
@@ -84,6 +134,7 @@ export function AdminSidebar({ onNavigate = undefined }) {
   const { data: dashboard } = useAdminDashboard();
 
   const pendingOrdersCount = dashboard?.kpis?.pendingProcessingCount || 0;
+  const pendingReviewsCount = dashboard?.kpis?.pendingReviewsCount || 0;
   const roleMeta = getAdminRoleMeta(user?.adminRole || "super_admin");
   const visibleNavItems = ADMIN_NAV_ITEMS.filter((item) =>
     hasAdminPermission(user, item.permission)
@@ -170,6 +221,12 @@ export function AdminSidebar({ onNavigate = undefined }) {
               {item.showOrderCount && pendingOrdersCount > 0 && (
                 <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-extrabold text-white tabular-nums shrink-0">
                   {formatNumber(pendingOrdersCount)}
+                </span>
+              )}
+
+              {item.showPendingReviewCount && pendingReviewsCount > 0 && (
+                <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-extrabold text-slate-950 tabular-nums shrink-0">
+                  {formatNumber(pendingReviewsCount)}
                 </span>
               )}
             </Link>

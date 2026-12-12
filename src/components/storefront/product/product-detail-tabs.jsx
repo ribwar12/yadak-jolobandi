@@ -1,19 +1,71 @@
 "use client";
 
-import { CheckCircle2, FileSpreadsheet, Layers, ShieldCheck, XCircle } from "lucide-react";
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  CheckCircle2,
+  FileSpreadsheet,
+  Layers,
+  Loader2,
+  MessageSquareText,
+  Send,
+  ShieldCheck,
+  Star,
+  XCircle,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import {
+  useCreateProductReview,
+  useProductReviews,
+} from "@/hooks/queries/use-storefront-extra";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { formatPersianDate } from "@/lib/order-status";
+import { useAuthStore } from "@/store/use-auth-store";
 import { useCarStore } from "@/store/use-car-store";
 import { cn, formatNumber } from "@/lib/utils";
 
 export function ProductDetailTabs({ product, compatibilityMatrix = [] }) {
   const hydrated = useHydrated();
   const selectedCar = useCarStore((s) => s.selectedCar);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const user = useAuthStore((s) => s.user);
+
+  const { data: reviewsData, isLoading: reviewsLoading } = useProductReviews(
+    product?.slug
+  );
+  const createReview = useCreateProductReview(product?.slug);
+
+  const [rating, setRating] = useState(5);
+  const [carName, setCarName] = useState("");
+  const [comment, setComment] = useState("");
+
+  const reviews = reviewsData?.items || [];
+  const averageRating = reviewsData?.averageRating || 0;
+  const reviewsCount = reviewsData?.totalCount || 0;
+
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+    if (!comment.trim()) return;
+    await createReview.mutateAsync({
+      rating,
+      carName: carName.trim() || selectedCar?.name || "",
+      comment: comment.trim(),
+      authorName: user?.fullName || user?.username || "",
+    });
+    setComment("");
+    setCarName("");
+    setRating(5);
+  };
 
   const hasBundleItems =
     Boolean(product?.isBundle) &&
@@ -57,6 +109,10 @@ export function ProductDetailTabs({ product, compatibilityMatrix = [] }) {
           <TabsTrigger value="compatibility" className="gap-1.5 text-xs sm:text-sm">
             <ShieldCheck className="h-4 w-4 text-accent" />
             جدول سازگاری خودرویی ({formatNumber(compatibilityMatrix.length)})
+          </TabsTrigger>
+          <TabsTrigger value="reviews" className="gap-1.5 text-xs sm:text-sm">
+            <MessageSquareText className="h-4 w-4 text-accent" />
+            نظرات خریداران ({formatNumber(reviewsCount)})
           </TabsTrigger>
         </TabsList>
 
@@ -199,6 +255,182 @@ export function ProductDetailTabs({ product, compatibilityMatrix = [] }) {
                 })}
               </tbody>
             </table>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="reviews" className="mt-5 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h3 className="text-sm sm:text-base font-black text-slate-900">
+                دیدگاه و تجربه خریداران و مکانیک‌ها
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                تجربه واقعی نصب، نرمی سواری و دوام قطعه پس از کارکرد روی خودرو
+              </p>
+            </div>
+            {reviewsCount > 0 && (
+              <div className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 self-start">
+                <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
+                <span className="text-sm font-black text-slate-900 tabular-nums">
+                  {formatNumber(averageRating)} از ۵
+                </span>
+                <span className="text-xs text-slate-600 tabular-nums">
+                  ({formatNumber(reviewsCount)} نظر تاییدشده)
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-7 space-y-3">
+              {reviewsLoading ? (
+                <p className="text-xs text-slate-500">در حال بارگذاری نظرات...</p>
+              ) : reviews.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center text-xs sm:text-sm text-slate-500">
+                  هنوز دیدگاهی برای این قطعه ثبت نشده است. اولین نفر باشید!
+                </div>
+              ) : (
+                reviews.map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="rounded-xl border border-slate-200 bg-white p-4 space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs sm:text-sm font-black text-slate-900">
+                          {rev.authorName}
+                        </span>
+                        {rev.isVerifiedBuyer && (
+                          <span className="inline-flex items-center gap-1 rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                            <CheckCircle2 className="h-3 w-3" />
+                            خریدار محصول
+                          </span>
+                        )}
+                        {rev.carName && (
+                          <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                            {rev.carName}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-0.5">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star
+                              key={i}
+                              className={cn(
+                                "h-3.5 w-3.5",
+                                i < rev.rating
+                                  ? "fill-amber-400 text-amber-500"
+                                  : "text-slate-200"
+                              )}
+                            />
+                          ))}
+                        </div>
+                        <span className="text-[11px] text-slate-400">
+                          {formatPersianDate(rev.createdAt, false)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      {rev.comment}
+                    </p>
+
+                    {rev.adminReply && (
+                      <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+                        <span className="font-black text-slate-900">پاسخ یدک‌جلوبندی: </span>
+                        <span>{rev.adminReply}</span>
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-4">
+              <h4 className="text-sm font-black text-slate-900">ثبت دیدگاه شما</h4>
+
+              {!hydrated || !isAuthenticated ? (
+                <div className="space-y-3 text-xs sm:text-sm text-slate-600">
+                  <p className="leading-relaxed">
+                    برای ثبت نظر و امتیاز روی این قطعه، ابتدا وارد حساب کاربری خود شوید.
+                  </p>
+                  <Button asChild variant="accent" size="sm" className="font-bold">
+                    <Link href={`/login?redirect=${encodeURIComponent(`/products/${product.slug}`)}`}>
+                      ورود و ثبت نظر
+                    </Link>
+                  </Button>
+                </div>
+              ) : (
+                <form onSubmit={handleReviewSubmit} className="space-y-3.5">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold">امتیاز شما به کیفیت قطعه</Label>
+                    <div className="flex items-center gap-1.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setRating(star)}
+                          className="p-1 rounded hover:bg-white transition-colors"
+                          aria-label={`${star} ستاره`}
+                        >
+                          <Star
+                            className={cn(
+                              "h-5 w-5",
+                              star <= rating
+                                ? "fill-amber-400 text-amber-500"
+                                : "text-slate-300"
+                            )}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="rev-car" className="text-xs font-bold">
+                      مدل خودروی شما (اختیاری)
+                    </Label>
+                    <Input
+                      id="rev-car"
+                      value={carName}
+                      onChange={(e) => setCarName(e.target.value)}
+                      placeholder={selectedCar?.name || "مثلاً: پژو ۲۰۶ تیپ ۵"}
+                      className="bg-white text-xs sm:text-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="rev-comment" className="text-xs font-bold">
+                      تجربه نصب و کیفیت قطعه *
+                    </Label>
+                    <textarea
+                      id="rev-comment"
+                      rows={3}
+                      value={comment}
+                      onChange={(e) => setComment(e.target.value)}
+                      placeholder="نظر خود را بنویسید (حداقل ۵ کاراکتر)..."
+                      className="flex w-full rounded-lg border border-input bg-white px-3 py-2 text-xs sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    />
+                  </div>
+
+                  <Button
+                    type="submit"
+                    variant="accent"
+                    disabled={createReview.isPending || comment.trim().length < 5}
+                    className="w-full gap-1.5 font-bold text-xs sm:text-sm"
+                  >
+                    {createReview.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Send className="h-4 w-4" />
+                    )}
+                    <span>ارسال دیدگاه</span>
+                  </Button>
+                </form>
+              )}
+            </div>
           </div>
         </TabsContent>
       </Tabs>

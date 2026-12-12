@@ -10,10 +10,13 @@ import {
   ChevronLeft,
   Loader2,
   MapPin,
+  Percent,
   PhoneCall,
   ShieldCheck,
   ShoppingBag,
   Truck,
+  Wrench,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -24,6 +27,7 @@ import { useProfile } from "@/hooks/queries/use-auth";
 import { useProvinces } from "@/hooks/queries/use-catalog";
 import { useCreateOrder } from "@/hooks/queries/use-orders";
 import { useSiteSettings } from "@/hooks/queries/use-settings";
+import { useValidateCoupon } from "@/hooks/queries/use-storefront-extra";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { cn, formatNumber, formatPrice, toEnglishDigits } from "@/lib/utils";
 import { productService } from "@/services/product.service";
@@ -41,6 +45,7 @@ export function CheckoutView() {
   const { data: provinces = [] } = useProvinces();
   const { data: settings } = useSiteSettings();
   const createOrder = useCreateOrder();
+  const validateCoupon = useValidateCoupon();
 
   const user = profileUser || storeUser;
   const shippingMethods = useMemo(
@@ -61,6 +66,8 @@ export function CheckoutView() {
   });
   const [errors, setErrors] = useState({});
   const [isValidatingPrices, setIsValidatingPrices] = useState(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
   const initializedRef = useRef(false);
 
   // پیش‌پرکردن فرم از اطلاعات پروفایل کاربری (فقط یک بار پس از دریافت)
@@ -102,11 +109,38 @@ export function CheckoutView() {
       baseCost: 85000,
     };
 
-  const shippingCost = totals.isFreeShipping
+  const couponDiscount = appliedCoupon?.discountAmount || 0;
+  const itemsAfterCoupon = Math.max(0, totals.payableItemsTotal - couponDiscount);
+  const freeThreshold = Number(settings?.freeShippingThreshold) || 3500000;
+  const isFreeShippingAfterCoupon =
+    itemsAfterCoupon >= freeThreshold && itemsAfterCoupon > 0;
+  const shippingCost = isFreeShippingAfterCoupon
     ? 0
     : Number(selectedMethod.baseCost) || 85000;
-  const payableAmount = totals.payableItemsTotal + shippingCost;
+  const payableAmount = itemsAfterCoupon + shippingCost;
   const isPriceUpdateMode = Boolean(settings?.priceUpdateMode);
+
+  const handleApplyCoupon = async () => {
+    const cleanCode = toEnglishDigits(couponInput).trim().toUpperCase();
+    if (!cleanCode) {
+      toast.error("لطفاً کد تخفیف را وارد کنید");
+      return;
+    }
+    try {
+      const res = await validateCoupon.mutateAsync({
+        code: cleanCode,
+        subtotal: totals.payableItemsTotal,
+      });
+      setAppliedCoupon({
+        code: res.discount.code,
+        title: res.discount.title,
+        discountAmount: res.discountAmount,
+      });
+      toast.success(`کد تخفیف ${res.discount.code} اعمال شد`);
+    } catch {
+      setAppliedCoupon(null);
+    }
+  };
 
   const setField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -220,6 +254,7 @@ export function CheckoutView() {
         notes: form.notes.trim(),
         shippingMethod: selectedMethod.id,
         saveAddressToProfile: form.saveAddressToProfile,
+        ...(appliedCoupon?.code ? { couponCode: appliedCoupon.code } : {}),
         items: useCartStore.getState().items.map((item) => ({
           productId: item.productId,
           quantity: item.quantity,
@@ -268,6 +303,20 @@ export function CheckoutView() {
         <ChevronLeft className="h-3.5 w-3.5 text-slate-400" />
         <span className="font-bold text-slate-800">تسویه‌حساب و ثبت سفارش</span>
       </nav>
+
+      {/* بنر نرخ همکار B2B */}
+      {hydrated && user?.isWholesale && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-center gap-3 text-xs sm:text-sm text-amber-950">
+          <Wrench className="h-5 w-5 text-accent shrink-0" />
+          <div>
+            <span className="font-black">حساب همکار / تعمیرگاه فعال است: </span>
+            <span>
+              {user.workshopName ? `${user.workshopName} — ` : ""}
+              تعرفه‌های همکاری به‌صورت خودکار در صورت‌حساب نهایی شما لحاظ می‌شوند.
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* هشدار مسدودشدن خرید در حالت نوسان بازار */}
       {isPriceUpdateMode && (
@@ -580,6 +629,62 @@ export function CheckoutView() {
             ))}
           </div>
 
+          {/* کادر کد تخفیف */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+              <Percent className="h-3.5 w-3.5 text-accent" />
+              <span>کد تخفیف دارید؟</span>
+            </div>
+
+            {appliedCoupon ? (
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs">
+                <div className="min-w-0">
+                  <span className="font-mono font-black text-emerald-800">
+                    {appliedCoupon.code}
+                  </span>
+                  <p className="text-[11px] text-emerald-700 truncate">
+                    {appliedCoupon.title} ({formatPrice(appliedCoupon.discountAmount)} کسر شد)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAppliedCoupon(null);
+                    setCouponInput("");
+                  }}
+                  className="text-slate-500 hover:text-red-600 shrink-0"
+                  aria-label="حذف کد تخفیف"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <Input
+                  dir="ltr"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value)}
+                  placeholder="مثلاً: YADAK10"
+                  className="h-9 bg-white font-mono text-xs uppercase text-left"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleApplyCoupon}
+                  disabled={validateCoupon.isPending}
+                  className="h-9 px-3 text-xs font-bold shrink-0"
+                >
+                  {validateCoupon.isPending ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    "اعمال"
+                  )}
+                </Button>
+              </div>
+            )}
+          </div>
+
           {/* محاسبات */}
           <div className="space-y-2 border-t border-slate-100 pt-3 text-xs sm:text-sm">
             <div className="flex items-center justify-between text-slate-600">
@@ -594,6 +699,15 @@ export function CheckoutView() {
                 <span>سود شما از تخفیف:</span>
                 <span className="font-bold tabular-nums">
                   {formatPrice(totals.discountTotal)} −
+                </span>
+              </div>
+            )}
+
+            {couponDiscount > 0 && (
+              <div className="flex items-center justify-between text-emerald-700">
+                <span>کد تخفیف ({appliedCoupon?.code}):</span>
+                <span className="font-bold tabular-nums">
+                  {formatPrice(couponDiscount)} −
                 </span>
               </div>
             )}

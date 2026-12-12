@@ -329,6 +329,30 @@ export function LoginView() {
                 پر کردن
               </Button>
             </div>
+
+            <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-50/70 border border-emerald-200 px-2.5 py-2">
+              <div className="leading-relaxed">
+                <span className="font-bold text-emerald-900">همکار / تعمیرکار (نرخ B2B): </span>
+                <span className="font-mono text-slate-800">
+                  ostad / 09123456780 / 123456
+                </span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 px-2 text-[11px] font-bold border-emerald-300 text-emerald-900 hover:bg-emerald-100 shrink-0"
+                onClick={() => {
+                  setUsername("ostad");
+                  setPhone("09123456780");
+                  setPassword("123456");
+                  setErrors({});
+                  setFormError("");
+                }}
+              >
+                پر کردن
+              </Button>
+            </div>
           </div>
         )}
       </CardContent>

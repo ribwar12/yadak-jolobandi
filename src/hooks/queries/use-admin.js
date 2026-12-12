@@ -70,6 +70,60 @@ export function useAdminAdmins(filters = {}) {
   });
 }
 
+export function useAdminDiscounts(filters = {}) {
+  const { isAdmin, user } = useAdminAuthState();
+  return useQuery({
+    queryKey: queryKeys.admin.discounts(filters),
+    queryFn: () => adminService.getDiscounts(filters),
+    enabled: isAdmin && hasAdminPermission(user, "discounts:manage"),
+  });
+}
+
+export function useAdminReviews(filters = {}) {
+  const { isAdmin, user } = useAdminAuthState();
+  return useQuery({
+    queryKey: queryKeys.admin.reviews(filters),
+    queryFn: () => adminService.getReviews(filters),
+    enabled: isAdmin && hasAdminPermission(user, "reviews:manage"),
+  });
+}
+
+export function useAdminBanners() {
+  const { isAdmin, user } = useAdminAuthState();
+  return useQuery({
+    queryKey: queryKeys.admin.banners,
+    queryFn: () => adminService.getBanners(),
+    enabled: isAdmin && hasAdminPermission(user, "banners:manage"),
+  });
+}
+
+export function useAdminPosts(filters = {}) {
+  const { isAdmin, user } = useAdminAuthState();
+  return useQuery({
+    queryKey: queryKeys.admin.blog(filters),
+    queryFn: () => adminService.getPosts(filters),
+    enabled: isAdmin && hasAdminPermission(user, "blog:manage"),
+  });
+}
+
+export function useAdminReports(filters = {}) {
+  const { isAdmin, user } = useAdminAuthState();
+  return useQuery({
+    queryKey: queryKeys.admin.reports(filters),
+    queryFn: () => adminService.getReports(filters),
+    enabled: isAdmin && hasAdminPermission(user, "reports:view"),
+  });
+}
+
+export function useAdminAuditLogs(filters = {}) {
+  const { isAdmin, user } = useAdminAuthState();
+  return useQuery({
+    queryKey: queryKeys.admin.auditLogs(filters),
+    queryFn: () => adminService.getAuditLogs(filters),
+    enabled: isAdmin && hasAdminPermission(user, "audit:view"),
+  });
+}
+
 export function useCreateProduct() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -322,6 +376,257 @@ export function useDeleteAdmin() {
     },
     onError: (err) => {
       toast.error(err?.message || "خطا در حذف حساب مدیر");
+    },
+  });
+}
+
+export function useUpdateCustomerWholesale() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }) => adminService.updateCustomerWholesale(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+      toast.success("وضعیت همکاری (B2B) مشتری بروزرسانی شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در تغییر وضعیت همکاری");
+    },
+  });
+}
+
+export function useCreateDiscount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) => adminService.createDiscount(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      toast.success("کد تخفیف جدید ایجاد شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در ایجاد کد تخفیف");
+    },
+  });
+}
+
+export function useUpdateDiscount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }) => adminService.updateDiscount(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      toast.success("کد تخفیف بروزرسانی شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در ویرایش کد تخفیف");
+    },
+  });
+}
+
+export function useDeleteDiscount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => adminService.deleteDiscount(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      toast.success("کد تخفیف حذف شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در حذف کد تخفیف");
+    },
+  });
+}
+
+export function useApplyCampaignDiscount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) => adminService.applyCampaignDiscount(payload),
+    onSuccess: (data) => {
+      invalidateCatalogAndProducts(queryClient);
+      toast.success(
+        data?.mode === "clear"
+          ? `تخفیف گروهی ${data.affectedCount} کالا حذف شد`
+          : `کمپین تخفیف روی ${data?.affectedCount || 0} کالا اعمال شد`
+      );
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در اجرای کمپین تخفیف");
+    },
+  });
+}
+
+export function useUpdateAdminReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }) => adminService.updateReview(id, payload),
+    onSuccess: (review) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      if (review?.productSlug) {
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.products.reviews(review.productSlug),
+        });
+      }
+      toast.success("وضعیت و پاسخ نظر بروزرسانی شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در بروزرسانی نظر");
+    },
+  });
+}
+
+export function useDeleteAdminReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => adminService.deleteReview(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+      toast.success("نظر حذف شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در حذف نظر");
+    },
+  });
+}
+
+export function useCreateBanner() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) => adminService.createBanner(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.catalog.banners });
+      toast.success("بنر جدید اضافه شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در ایجاد بنر");
+    },
+  });
+}
+
+export function useUpdateBanner() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }) => adminService.updateBanner(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.catalog.banners });
+      toast.success("بنر بروزرسانی شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در ویرایش بنر");
+    },
+  });
+}
+
+export function useDeleteBanner() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => adminService.deleteBanner(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.catalog.banners });
+      toast.success("بنر حذف شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در حذف بنر");
+    },
+  });
+}
+
+export function useCreatePost() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) => adminService.createPost(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.blog.all });
+      toast.success("مقاله جدید ثبت شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در ثبت مقاله");
+    },
+  });
+}
+
+export function useUpdatePost() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }) => adminService.updatePost(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.blog.all });
+      toast.success("مقاله بروزرسانی شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در ویرایش مقاله");
+    },
+  });
+}
+
+export function useDeletePost() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => adminService.deletePost(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.blog.all });
+      toast.success("مقاله حذف شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در حذف مقاله");
+    },
+  });
+}
+
+export function useAdminMedia(filters = {}, options = {}) {
+  return useQuery({
+    queryKey: queryKeys.admin.media(filters),
+    queryFn: () => adminService.getMedia(filters),
+    ...options,
+  });
+}
+
+export function useUploadMedia() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) => adminService.uploadMedia(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "media"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "auditLogs"] });
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در آپلود تصویر");
+    },
+  });
+}
+
+export function useUpdateMedia() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }) => adminService.updateMedia(id, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "media"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "auditLogs"] });
+      toast.success("مشخصات تصویر بروزرسانی شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در ویرایش مشخصات تصویر");
+    },
+  });
+}
+
+export function useDeleteMedia() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => adminService.deleteMedia(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "media"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "auditLogs"] });
+      toast.success("تصویر از کتابخانه رسانه حذف شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در حذف تصویر");
     },
   });
 }

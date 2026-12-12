@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
-import { Loader2, Plus, Trash2, Wand2 } from "lucide-react";
+import { Images, Loader2, Plus, Star, Trash2, Wand2, X } from "lucide-react";
+import { MediaPickerDialog } from "@/components/admin/media/media-picker-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -29,23 +30,13 @@ import { useBrands, useCars, useCategories } from "@/hooks/queries/use-catalog";
 import { toEnglishDigits } from "@/lib/utils";
 import { adminProductSchema } from "@/schemas/admin.schema";
 
-const PRODUCT_IMAGE_PRESETS = [
-  { label: "تصویر پیش‌فرض پک جلوبندی", value: "/images/products/suspension-pack.svg" },
-  { label: "پک جلوبندی پژو ۲۰۶", value: "/images/products/pack-206.jpg" },
-  { label: "پک جلوبندی ۴۰۵ و پارس", value: "/images/products/pack-405.jpg" },
-  { label: "پک جلوبندی دنا و تیبا", value: "/images/products/pack-dena-tiba.jpg" },
-  { label: "پک جلوبندی پراید", value: "/images/products/pack-pride.jpg" },
-  { label: "کمک‌فنر و فنر لول", value: "/images/products/shock-absorber.svg" },
-  { label: "طبق و بوش", value: "/images/products/control-arm.svg" },
-  { label: "سیبک فرمان و طبق", value: "/images/products/ball-joint.svg" },
-  { label: "قرقری و جعبه فرمان", value: "/images/products/tie-rod.svg" },
-  { label: "میل موجگیر", value: "/images/products/sway-bar.svg" },
-  { label: "توپی سرکمک و بلبرینگ", value: "/images/products/wheel-hub.svg" },
-  { label: "سرپلوس", value: "/images/products/cv-joint.svg" },
-];
-
 function getDefaultValues(product, categories, brands) {
   if (product) {
+    const productImages =
+      Array.isArray(product.images) && product.images.length > 0
+        ? product.images.filter(Boolean)
+        : ["/images/products/suspension-pack.svg"];
+
     return {
       title: product.title || "",
       sku: product.sku || "",
@@ -54,10 +45,11 @@ function getDefaultValues(product, categories, brands) {
       brandId: product.brandId || brands?.[0]?.id || "",
       price: product.price ?? "",
       discountPrice: product.discountPrice ?? "",
+      wholesalePrice: product.wholesalePrice ?? "",
       stock: product.stock ?? 0,
       position: product.position || "محور جلو",
       warranty: product.warranty || "۱۲ ماه ضمانت کتبی تعویض",
-      imageUrl: product.images?.[0] || "/images/products/suspension-pack.svg",
+      images: productImages,
       compatibleCarIds: product.compatibleCarIds || [],
       isBundle: Boolean(product.isBundle),
       bundleItems: Array.isArray(product.bundleItems) ? product.bundleItems : [],
@@ -77,10 +69,11 @@ function getDefaultValues(product, categories, brands) {
     brandId: brands?.[0]?.id || "",
     price: "",
     discountPrice: "",
+    wholesalePrice: "",
     stock: 10,
     position: "محور جلو - هر دو سمت",
     warranty: "۱۲ ماه ضمانت کتبی تعویض",
-    imageUrl: "/images/products/suspension-pack.svg",
+    images: ["/images/products/suspension-pack.svg"],
     compatibleCarIds: [],
     isBundle: false,
     bundleItems: [],
@@ -94,6 +87,9 @@ export function ProductFormDialog({ open, onOpenChange, product = null }) {
   const { data: categories } = useCategories();
   const { data: brands } = useBrands();
   const { data: carsData } = useCars();
+
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
+  const [manualImageUrl, setManualImageUrl] = useState("");
 
   const createMutation = useCreateProduct();
   const updateMutation = useUpdateProduct();
@@ -117,6 +113,7 @@ export function ProductFormDialog({ open, onOpenChange, product = null }) {
   useEffect(() => {
     if (open) {
       reset(getDefaultValues(product, categories, brands));
+      setManualImageUrl("");
     }
   }, [open, product, categories, brands, reset]);
 
@@ -130,7 +127,7 @@ export function ProductFormDialog({ open, onOpenChange, product = null }) {
   const bundleItems = watch("bundleItems") || [];
   const compatibleCarIds = watch("compatibleCarIds") || [];
   const skuValue = watch("sku");
-  const imageUrlValue = watch("imageUrl");
+  const images = watch("images") || [];
 
   const handleGenerateSlug = () => {
     const base = toEnglishDigits(skuValue || "yadak-part")
@@ -167,10 +164,11 @@ export function ProductFormDialog({ open, onOpenChange, product = null }) {
       brandId: values.brandId,
       price: values.price,
       discountPrice: values.discountPrice,
+      wholesalePrice: values.wholesalePrice,
       stock: values.stock,
       position: values.position,
       warranty: values.warranty,
-      images: [values.imageUrl],
+      images: values.images.filter(Boolean),
       compatibleCarIds: values.compatibleCarIds,
       isBundle: values.isBundle,
       bundleItems: values.isBundle ? values.bundleItems.filter(Boolean) : [],
@@ -334,6 +332,22 @@ export function ProductFormDialog({ open, onOpenChange, product = null }) {
             </div>
 
             <div className="space-y-1.5">
+              <Label htmlFor="prod-wholesale">قیمت همکار / تعمیرکار B2B (تومان)</Label>
+              <Input
+                id="prod-wholesale"
+                dir="ltr"
+                {...register("wholesalePrice")}
+                className="font-mono text-left"
+                placeholder="اختیاری (مثلاً 4150000)"
+              />
+              {errors.wholesalePrice && (
+                <p className="text-xs text-red-600 font-semibold">
+                  {errors.wholesalePrice.message}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
               <Label htmlFor="prod-stock">موجودی انبار *</Label>
               <Input
                 id="prod-stock"
@@ -370,52 +384,109 @@ export function ProductFormDialog({ open, onOpenChange, product = null }) {
               )}
             </div>
 
-            <div className="space-y-1.5">
-              <Label>تصویر آماده قطعه</Label>
-              <Select
-                value={
-                  PRODUCT_IMAGE_PRESETS.some((p) => p.value === imageUrlValue)
-                    ? imageUrlValue
-                    : "custom"
-                }
-                onValueChange={(val) => {
-                  if (val !== "custom") {
-                    setValue("imageUrl", val, { shouldValidate: true });
-                  }
-                }}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="انتخاب تصویر" />
-                </SelectTrigger>
-                <SelectContent>
-                  {PRODUCT_IMAGE_PRESETS.map((preset) => (
-                    <SelectItem key={preset.value} value={preset.value}>
-                      {preset.label}
-                    </SelectItem>
-                  ))}
-                  <SelectItem value="custom">مسیر دلخواه</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <Label className="text-sm sm:text-base font-black text-slate-900">
+                    گالری تصاویر محصول *
+                  </Label>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    تصویر اول به عنوان تصویر اصلی در کارت محصول و جستجو نمایش داده می‌شود.
+                  </p>
+                </div>
 
-            <div className="sm:col-span-2 space-y-1.5">
-              <Label htmlFor="prod-image-url">مسیر فایل یا آدرس تصویر *</Label>
-              <div className="flex items-center gap-3">
-                <img
-                  src={imageUrlValue || "/images/products/suspension-pack.svg"}
-                  alt="پیش‌نمایش"
-                  className="h-10 w-10 rounded-lg border border-slate-200 bg-slate-50 object-contain p-1 shrink-0"
-                />
-                <Input
-                  id="prod-image-url"
-                  dir="ltr"
-                  {...register("imageUrl")}
-                  className="font-mono text-left"
-                />
+                <Button
+                  type="button"
+                  onClick={() => setMediaPickerOpen(true)}
+                  className="h-9 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold gap-1.5 shrink-0"
+                >
+                  <Images className="h-4 w-4 text-orange-400" />
+                  <span>انتخاب / آپلود از کتابخانه رسانه</span>
+                </Button>
               </div>
-              {errors.imageUrl && (
+
+              {images.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {images.map((url, idx) => (
+                    <div
+                      key={`${url}-${idx}`}
+                      className="relative rounded-xl border border-slate-200 bg-white overflow-hidden"
+                    >
+                      <div className="relative aspect-square bg-slate-50">
+                        <img
+                          src={url}
+                          alt={`تصویر محصول ${idx + 1}`}
+                          className="h-full w-full object-contain p-2"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setValue(
+                              "images",
+                              images.filter((_, i) => i !== idx),
+                              { shouldValidate: true }
+                            )
+                          }
+                          aria-label="حذف تصویر"
+                          className="absolute top-1.5 left-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-white shadow hover:bg-red-700"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="border-t border-slate-100 px-2 py-1.5 flex items-center justify-between">
+                        {idx === 0 ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-black text-accent">
+                            <Star className="h-3 w-3 fill-accent" />
+                            تصویر اصلی
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = [url, ...images.filter((_, i) => i !== idx)];
+                              setValue("images", next, { shouldValidate: true });
+                            }}
+                            className="text-xs font-bold text-slate-600 hover:text-accent"
+                          >
+                            اصلی شود
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                <Input
+                  value={manualImageUrl}
+                  onChange={(e) => setManualImageUrl(e.target.value)}
+                  dir="ltr"
+                  placeholder="افزودن لینک مستقیم تصویر (اختیاری: /images/... یا https://...)"
+                  className="font-mono text-left bg-white h-9 text-xs sm:text-sm"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const clean = manualImageUrl.trim();
+                    if (!clean) return;
+                    if (!images.includes(clean)) {
+                      setValue("images", [...images, clean], { shouldValidate: true });
+                    }
+                    setManualImageUrl("");
+                  }}
+                  className="h-9 shrink-0 text-xs sm:text-sm font-bold"
+                >
+                  افزودن لینک
+                </Button>
+              </div>
+
+              {errors.images && (
                 <p className="text-xs text-red-600 font-semibold">
-                  {errors.imageUrl.message}
+                  {errors.images.message}
                 </p>
               )}
             </div>
@@ -630,6 +701,16 @@ export function ProductFormDialog({ open, onOpenChange, product = null }) {
             </Button>
           </DialogFooter>
         </form>
+
+        <MediaPickerDialog
+          open={mediaPickerOpen}
+          onOpenChange={setMediaPickerOpen}
+          mode="multiple"
+          defaultFolder="products"
+          selectedUrls={images}
+          title="انتخاب یا آپلود تصاویر محصول"
+          onConfirm={(urls) => setValue("images", urls, { shouldValidate: true })}
+        />
       </DialogContent>
     </Dialog>
   );

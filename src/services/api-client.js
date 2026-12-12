@@ -27,13 +27,23 @@ async function request(method, path, { params = {}, body = undefined } = {}) {
       return await mockRouter.handle({ method, path, params, body, token });
     }
 
+    const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+    const headers = {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+    if (!isFormData) {
+      headers["Content-Type"] = "application/json";
+    }
+
     const res = await fetch(buildUrl(path, params), {
       method,
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      headers,
+      body:
+        body === undefined
+          ? undefined
+          : isFormData
+          ? body
+          : JSON.stringify(body),
     });
 
     if (!res.ok) {

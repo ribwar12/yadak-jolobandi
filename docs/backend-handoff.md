@@ -91,19 +91,24 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 
 | جدول / موجودیت | فیلدهای کلیدی و محدودیت‌ها |
 |---|---|
-| `users` | `id`, `username` (unique nullable), `fullName`, `phone` (unique), `phoneVerified`, `passwordHash`, `role` (`customer` \| `admin`), `adminRole` (`super_admin` \| `operations_manager` \| `pricing_manager` \| `warehouse_operator` \| `custom`), `permissions` (jsonb string[]), `isActive` (bool default true), `createdAt` |
+| `users` | `id`, `username` (unique nullable), `fullName`, `phone` (unique), `phoneVerified`, `passwordHash`, `role` (`customer` \| `admin`), `adminRole` (`super_admin` \| `operations_manager` \| `pricing_manager` \| `warehouse_operator` \| `custom`), `permissions` (jsonb string[]), `isWholesale` (bool default false), `workshopName` (nullable), `isActive` (bool default true), `createdAt` |
 | `user_addresses` | `id`, `userId` (FK), `title`, `recipientName`, `phone`, `province`, `city`, `postalCode` (10 digits), `address`, `isDefault` |
 | `manufacturers` | `id`, `name`, `slug` (unique) |
 | `car_families` | `id`, `manufacturerId` (FK), `name`, `slug` (unique), `subtitle` |
 | `cars` | `id`, `familyId` (FK), `name`, `slug` (unique), `engine`, `years` |
 | `categories` | `id`, `name`, `slug` (unique), `iconName`, `description` |
 | `brands` | `id`, `name`, `slug` (unique), `country`, `isOriginalCompany` (boolean) |
-| `products` | `id`, `title`, `slug` (unique), `sku` (unique), `categoryId` (FK), `brandId` (FK), `price` (int), `discountPrice` (nullable int < `price`), `stock` (int >= 0), `isBundle` (bool), `bundleItems` (jsonb string[]), `specifications` (jsonb `{label,value}[]`), `warranty`, `position`, `images` (jsonb string[]), `isFeatured`, `isActive`, `salesCount`, `createdAt`, `updatedAt` |
+| `products` | `id`, `title`, `slug` (unique), `sku` (unique), `categoryId` (FK), `brandId` (FK), `price` (int), `discountPrice` (nullable int < `price`), `wholesalePrice` (nullable int < `price`), `stock` (int >= 0), `isBundle` (bool), `bundleItems` (jsonb string[]), `specifications` (jsonb `{label,value}[]`), `warranty`, `position`, `images` (jsonb string[]), `isFeatured`, `isActive`, `salesCount`, `createdAt`, `updatedAt` |
 | `product_cars` | جدول رابط M2M: `productId` (FK), `carId` (FK) |
-| `orders` | `id` (مثلاً `YDK-984210`), `userId` (FK), `customerSnapshot` (jsonb: `fullName, phone, province, city, address, postalCode, notes`), `shippingMethod`, `shippingMethodTitle`, `subtotal`, `discountTotal`, `shippingCost`, `payableAmount`, `status` (`pending_payment` \| `processing` \| `shipped` \| `delivered` \| `cancelled`), `paymentStatus` (`pending` \| `paid` \| `failed`), `paymentRefId`, `postalTrackingCode`, `adminNote`, `stockRestored` (bool), `paidAt`, `createdAt`, `updatedAt` |
+| `orders` | `id` (مثلاً `YDK-984210`), `userId` (FK), `customerSnapshot` (jsonb: `fullName, phone, province, city, address, postalCode, notes`), `shippingMethod`, `shippingMethodTitle`, `subtotal`, `discountTotal`, `couponCode` (nullable), `couponDiscount` (int default 0), `isWholesaleOrder` (bool default false), `shippingCost`, `payableAmount`, `status` (`pending_payment` \| `processing` \| `shipped` \| `delivered` \| `cancelled`), `paymentStatus` (`pending` \| `paid` \| `failed`), `paymentRefId`, `postalTrackingCode`, `adminNote`, `stockRestored` (bool), `paidAt`, `createdAt`, `updatedAt` |
 | `order_items` | `id`, `orderId` (FK), `productId` (FK), `title`, `sku`, `brandName`, `warranty`, `image`, `unitPrice`, `finalUnitPrice`, `quantity`, `lineTotal` |
-| `site_settings` | رکورد تکی تنظیمات: `storeName`, `storeSubtitle`, `supportPhone`, `supportPhoneRaw`, `whatsappPhone`, `address`, `workingHours`, `topAnnouncementText`, `heroBannerTitle`, `heroBannerSubtitle`, `freeShippingThreshold`, `shippingMethods` (jsonb), `priceUpdateMode` (bool), `priceUpdateMessage` |
-| `audit_logs` | `id`, `adminId` (FK), `action`, `entity`, `entityId`, `diff` (jsonb), `ip`, `createdAt` |
+| `discounts` | `id`, `code` (unique uppercase), `title`, `type` (`percent` \| `fixed`), `value` (int), `minOrderAmount` (int default 0), `maxDiscountAmount` (nullable int), `usageLimit` (nullable int), `usedCount` (int default 0), `startsAt` (nullable), `expiresAt` (nullable), `isActive` (bool), `createdAt` |
+| `reviews` | `id`, `productId` (FK), `productTitle`, `productSlug`, `userId` (nullable FK), `authorName`, `userCar` (nullable), `rating` (1..5), `comment`, `status` (`pending` \| `approved` \| `rejected`), `adminReply` (nullable), `createdAt`, `updatedAt` |
+| `banners` | `id`, `badge`, `title`, `subtitle`, `ctaLabel`, `ctaHref`, `image` (nullable), `accentTone`, `sortOrder` (int), `isActive` (bool), `createdAt` |
+| `posts` | `id`, `title`, `slug` (unique), `category`, `excerpt`, `content`, `coverImage`, `readTimeMinutes` (int), `isPublished` (bool), `publishedAt`, `createdAt`, `updatedAt` |
+| `media_files` | `id`, `title`, `fileName`, `url`, `mimeType`, `size` (bytes), `width` (int), `height` (int), `folder` (`products` \| `banners` \| `blog` \| `general`), `alt`, `createdAt` |
+| `site_settings` | رکورد تکی تنظیمات: `storeName`, `storeSubtitle`, `supportPhone`, `supportPhoneRaw`, `whatsappPhone`, `address`, `workingHours`, `topAnnouncementText`, `heroBannerTitle`, `heroBannerSubtitle`, `freeShippingThreshold`, `shippingMethods` (jsonb), `priceUpdateMode` (bool), `priceUpdateMessage`, `smsSettings` (jsonb: `enabled`, `providerLabel`, `senderNumber`, `templates`) |
+| `audit_logs` | `id`, `actorId` (`adminId` FK), `actorName`, `action`, `entity`, `entityId`, `summary`, `details` (jsonb), `ip`, `createdAt` |
 
 ---
 
@@ -126,6 +131,7 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
     "outOfStockCount": 0,
     "totalProductsCount": 42,
     "activeProductsCount": 40,
+    "pendingReviewsCount": 2,
     "priceUpdateMode": false
   },
   "urgentOrders": [
@@ -339,14 +345,21 @@ Query Params: `q` (نام، نام کاربری، موبایل)، `role` (`all` 
 
 تمام Endpointهای پنل مدیریت علاوه بر بررسی `role === "admin"` و فعال بودن حساب (`isActive !== false`، در غیر این صورت `403 ACCOUNT_DISABLED`) باید دسترسی دقیق مربوطه را در `permissions` چک کنند (`super_admin` همیشه تمام دسترسی‌ها را دارد):
 
-- **فهرست کلیدهای `permissions`:**
+- **فهرست کلیدهای `permissions` (۱۵ کلید):**
   - `dashboard:view`: مشاهده پیشخوان (`/admin/dashboard`)
   - `pricing:manage`: میز ویرایش سریع قیمت و موجودی (`PATCH /admin/products/bulk-pricing`)
   - `products:manage`: افزودن/ویرایش/حذف محصولات (`POST/PATCH/DELETE /admin/products*`) *(برای `GET /admin/products` داشتن `products:manage` یا `pricing:manage` کافی است)*
+  - `media:manage`: کتابخانه رسانه، آپلود و مدیریت تصاویر (`/admin/media*`) *(برای `GET` و `POST /admin/media` داشتن `media:manage` یا `products:manage` یا `banners:manage` یا `blog:manage` مجاز است)*
   - `orders:manage`: مشاهده و مدیریت سفارش‌ها (`/admin/orders*`)
   - `catalog:manage`: مدیریت خودروها، دسته‌بندی‌ها و برندها (`/admin/catalog/*`)
-  - `customers:view`: مشاهده مشتریان (`/admin/customers`)
-  - `settings:manage`: تغییر تنظیمات و کلید نوسان بازار (`PATCH /settings`)
+  - `discounts:manage`: مدیریت کدهای تخفیف و کمپین تخفیف گروهی (`/admin/discounts*`)
+  - `reviews:manage`: تایید/رد و پاسخ به نظرات مشتریان (`/admin/reviews*`)
+  - `banners:manage`: مدیریت بنرهای اسلایدر صفحه اصلی (`/admin/banners*`)
+  - `blog:manage`: مدیریت مقاله‌های فنی و راهنمای خرید (`/admin/blog*`)
+  - `customers:view`: مشاهده مشتریان و وضعیت همکار B2B (`/admin/customers*`)
+  - `reports:view`: مشاهده گزارش‌های فروش و مالی (`/admin/reports`)
+  - `audit:view`: مشاهده گزارش وقایع و تغییرات مدیران (`/admin/audit-logs`)
+  - `settings:manage`: تغییر تنظیمات، کلید نوسان بازار و قالب‌های پیامک (`PATCH /settings`)
   - `admins:manage`: مدیریت مدیران و تعیین سطوح دسترسی (`/admin/admins*`)
 
 - **نقش‌های پیش‌فرض (`adminRole`):** `super_admin` | `operations_manager` | `pricing_manager` | `warehouse_operator` | `custom`.
@@ -366,6 +379,36 @@ Query Params: `q` (نام، نام کاربری، موبایل)، `adminRole` (`
 
 ---
 
+### ۴.۷. مدیریت تخفیف‌ها و کمپین گروهی (نیازمند `discounts:manage`)
+- `GET /admin/discounts`، `POST /admin/discounts`، `PATCH /admin/discounts/:id`، `DELETE /admin/discounts/:id`: مدیریت کدهای تخفیف (`percent` یا `fixed`) با حداقل مبلغ سبد، سقف مبلغ تخفیف، سقف تعداد مصرف و بازه تاریخ شروع/انقضا.
+- `POST /admin/discounts/campaign`: بدنه `{ scope: "category" | "brand", targetId, percentOff (0..70) }`. اگر `percentOff === 0` باشد تخفیف تمام کالاهای هدف پاک می‌شود (`discountPrice: null`) و در غیر این صورت برای کالاهای هدف `discountPrice` رندشده محاسبه می‌شود.
+- **بخش عمومی تسویه‌حساب:** `POST /discounts/validate` (`{ code, subtotal }`) برای پیش‌نمایش و `POST /orders` (`couponCode`) برای اعمال قطعی و افزایش اتمیک `usedCount` استفاده می‌شوند.
+
+### ۴.۸. مدیریت نظرات مشتریان (نیازمند `reviews:manage`)
+- `GET /admin/reviews` (فیلتر `status`: `all | pending | approved | rejected` و `q`)، `PATCH /admin/reviews/:id` (`status`, `adminReply`)، `DELETE /admin/reviews/:id`.
+- `GET /products/:slug/reviews` فقط نظرات `approved` را برمی‌گرداند و `POST /products/:slug/reviews` نظر جدید را با `status: "pending"` ثبت می‌کند.
+
+### ۴.۹. بنرهای اسلایدر صفحه اصلی و بلاگ فنی (نیازمند `banners:manage` و `blog:manage`)
+- بنرها: `GET /admin/banners`, `POST /admin/banners`, `PATCH /admin/banners/:id`, `DELETE /admin/banners/:id` و خروجی عمومی `GET /catalog/banners` (فقط بنرهای `isActive === true` به ترتیب `sortOrder`).
+- بلاگ فنی: `GET /admin/blog`, `POST /admin/blog`, `PATCH /admin/blog/:id`, `DELETE /admin/blog/:id` و خروجی عمومی `GET /blog` و `GET /blog/:slug` (فقط مقاله‌های با `isPublished === true`).
+
+### ۴.۱۰. فروش همکار (B2B)، گزارش‌های مالی و لاگ وقایع
+- **نرخ همکار (مکانیک‌ها و جلوبندی‌سازها):** فیلد `wholesalePrice` در `products` و `PATCH /admin/products/bulk-pricing` ذخیره می‌شود. تغییر وضعیت مشتری از `PATCH /admin/customers/:id/wholesale` (`{ isWholesale, workshopName }`, نیازمند `customers:view`) انجام می‌شود. زمانی که کاربر همکار لاگین کرده باشد، APIهای `GET /products`، `GET /products/:slug` و `POST /orders` در صورت وجود `wholesalePrice` معتبر، به‌صورت خودکار آن را ملاک قیمت و `isWholesaleApplied` / `isWholesaleOrder` قرار می‌دهند.
+- **گزارش فروش (`GET /admin/reports?days=30`، نیازمند `reports:view`):** خروجی `{ summary, dailySeries, topProducts, discountStats, rangeDays }` بر اساس سفارش‌های پرداخت‌شده و لغونشده در بازه انتخابی.
+- **لاگ عملیات مدیران (`GET /admin/audit-logs`، نیازمند `audit:view`):** فیلترهای `q`, `entity`, `actorId` و ثبت خودکار تمام تغییرات محصولات، قیمت‌ها، سفارش‌ها، تخفیف‌ها، نظرات، بنرها، مقاله‌ها، مدیران و تنظیمات.
+
+### ۴.۱۱. قالب‌های پیامک خودکار (`smsSettings` در `PATCH /settings`)
+- فیلد `smsSettings` شامل `{ enabled, providerLabel, senderNumber, templates }` است که قالب‌های `otp`، `orderPaid`، `orderShipped`، `orderCancelled` و `welcomeWholesale` را با متغیرهایی نظیر `{name}`، `{orderId}`، `{trackingCode}` و `{code}` نگهداری می‌کند تا هنگام ارسال پیامک توسط سرویس پیامکی بک‌اند جایگزینی شوند.
+
+### ۴.۱۲. کتابخانه رسانه و آپلود تصویر (`/admin/media*`)
+- **`POST /admin/media` (در بک‌اند واقعی با `multipart/form-data`):**
+  - فرانت‌اند در حالت `NEXT_PUBLIC_USE_MOCK=false` درخواست را به‌صورت `FormData` شامل فیلدهای `file`، `title`، `alt` و `folder` ارسال می‌کند (در هدر درخواست `Content-Type` نباید ثابت روی JSON تنظیم شود).
+  - بک‌اند باید پیش از ذخیره، نوع واقعی فایل (Magic Bytes نه صرفاً پسوند) را برای `image/jpeg`, `image/png`, `image/webp` و `image/svg+xml` (در صورت نیاز با Sanitize کردن SVG برای جلوگیری از XSS) و سقف حجم ۵ مگابایت بررسی کند.
+  - تصویر را در Object Storage (مانند آروان‌کلاد / S3 / MinIO) ذخیره و آدرس عمومی کامل (`url`) را در جدول `media_files` ثبت و برگرداند.
+- **`DELETE /admin/media/:id`:** پیش از حذف فایل از استوریج، بررسی شود `url` آن در `products.images`، `banners.image` یا `posts.coverImage` استفاده نشده باشد (در صورت استفاده: خطای `409 MEDIA_IN_USE`).
+
+---
+
 ## ۵. چک‌لیست تست مشترک پیش از تحویل نهایی
 
 1. قرار دادن `NEXT_PUBLIC_USE_MOCK=false` و `NEXT_PUBLIC_API_URL` در فرانت‌اند و بررسی نبودن هیچ دکمه یا حساب آزمایشی در UI.
@@ -375,3 +418,8 @@ Query Params: `q` (نام، نام کاربری، موبایل)، `adminRole` (`
 5. ارسال یک ردیف نامعتبر در `PATCH /admin/products/bulk-pricing` همراه با چند ردیف سالم ← تایید Rollback کامل و تغییر نکردن هیچ قیمتی در دیتابیس.
 6. لغو یک سفارش پرداخت‌شده با `restoreStock: true` و تکرار دوباره درخواست ← موجودی انبار باید دقیقاً یک‌بار برگردد.
 7. تلاش برای حذف برند/دسته/خودرویی که محصول فعال دارد ← دریافت `409 IN_USE`.
+8. اعمال کد تخفیف معتبر در `POST /orders` ← کسر دقیق تخفیف سمت سرور، افزایش `usedCount` و رد شدن در صورت اتمام سقف مصرف یا انقضا.
+9. ثبت نظر جدید در صفحه محصول ← ذخیره با وضعیت `pending` (عدم نمایش عمومی تا زمان تایید از `/admin/reviews`).
+10. ورود با حساب همکار B2B (`isWholesale: true`) ← اعمال خودکار `wholesalePrice` در فروشگاه و ثبت `isWholesaleOrder: true` در سفارش.
+11. ثبت هر تغییر مدیریتی (قیمت، سفارش، کد تخفیف، تنظیمات) ← ثبت رکورد متناظر در `/admin/audit-logs`.
+12. آپلود تصویر در `/admin/media`، اتصال به گالری یک محصول در `/admin/products` و تلاش برای حذف همان تصویر از کتابخانه رسانه ← دریافت `409 MEDIA_IN_USE` تا زمان جایگزینی تصویر.

@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Eye, MapPin, Phone, Search, Users } from "lucide-react";
+import { Check, Eye, Loader2, MapPin, Phone, Search, Users, Wrench } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -23,6 +24,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -31,7 +33,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useAdminCustomers } from "@/hooks/queries/use-admin";
+import {
+  useAdminCustomers,
+  useUpdateCustomerWholesale,
+} from "@/hooks/queries/use-admin";
 import { formatPersianDate, ORDER_STATUS_META } from "@/lib/order-status";
 import { cn, formatNumber, formatPrice } from "@/lib/utils";
 
@@ -39,11 +44,34 @@ export function CustomersView() {
   const [q, setQ] = useState("");
   const [role, setRole] = useState("all");
   const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [isWholesaleDraft, setIsWholesaleDraft] = useState(false);
+  const [workshopNameDraft, setWorkshopNameDraft] = useState("");
 
   const { data, isLoading } = useAdminCustomers({
     q: q.trim() || undefined,
     role: role !== "all" ? role : undefined,
   });
+
+  const updateWholesale = useUpdateCustomerWholesale();
+
+  useEffect(() => {
+    if (selectedCustomer) {
+      setIsWholesaleDraft(Boolean(selectedCustomer.isWholesale));
+      setWorkshopNameDraft(selectedCustomer.workshopName || "");
+    }
+  }, [selectedCustomer]);
+
+  const handleSaveWholesale = async () => {
+    if (!selectedCustomer) return;
+    const updated = await updateWholesale.mutateAsync({
+      id: selectedCustomer.id,
+      payload: {
+        isWholesale: isWholesaleDraft,
+        workshopName: workshopNameDraft,
+      },
+    });
+    setSelectedCustomer((prev) => (prev ? { ...prev, ...updated } : prev));
+  };
 
   const customers = data?.items || [];
 
@@ -119,12 +147,20 @@ export function CustomersView() {
                     {user.phone}
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant={user.role === "admin" ? "accent" : "secondary"}
-                      className="text-xs"
-                    >
-                      {user.role === "admin" ? "مدیر" : "مشتری"}
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge
+                        variant={user.role === "admin" ? "accent" : "secondary"}
+                        className="text-xs"
+                      >
+                        {user.role === "admin" ? "مدیر" : "مشتری"}
+                      </Badge>
+                      {user.isWholesale && (
+                        <Badge variant="warning" className="text-xs gap-1">
+                          <Wrench className="h-3 w-3" />
+                          <span>همکار B2B</span>
+                        </Badge>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell className="text-sm font-bold tabular-nums">
                     {formatNumber(user.orderCount || 0)} سفارش
@@ -186,6 +222,55 @@ export function CustomersView() {
                     <p className="mt-1 text-lg font-black text-emerald-700 tabular-nums">
                       {formatPrice(selectedCustomer.totalSpent || 0)}
                     </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-black text-slate-900 flex items-center gap-1.5">
+                        <Wrench className="h-4 w-4 text-accent" />
+                        <span>حساب همکار / تعمیرگاه (نرخ B2B)</span>
+                      </p>
+                      <p className="text-xs text-slate-600 mt-0.5">
+                        در صورت فعال بودن، کاربر قیمت همکار قطعات را مشاهده و خریداری می‌کند.
+                      </p>
+                    </div>
+                    <Switch
+                      checked={isWholesaleDraft}
+                      onCheckedChange={setIsWholesaleDraft}
+                      aria-label="وضعیت حساب همکار"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="cust-workshop" className="text-xs font-bold">
+                      نام تعمیرگاه / فروشگاه همکار (اختیاری)
+                    </Label>
+                    <Input
+                      id="cust-workshop"
+                      value={workshopNameDraft}
+                      onChange={(e) => setWorkshopNameDraft(e.target.value)}
+                      placeholder="مثلاً: تعمیرگاه تخصصی جلوبندی رضا"
+                      className="bg-white text-sm"
+                    />
+                  </div>
+
+                  <div className="flex justify-end">
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={handleSaveWholesale}
+                      disabled={updateWholesale.isPending}
+                      className="h-9 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold gap-1.5"
+                    >
+                      {updateWholesale.isPending ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Check className="h-3.5 w-3.5" />
+                      )}
+                      <span>ذخیره وضعیت همکاری</span>
+                    </Button>
                   </div>
                 </div>
 

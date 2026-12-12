@@ -70,8 +70,8 @@ export function GuideCtaSection() {
                     variant="outline"
                     className="w-full border-slate-600 bg-transparent text-slate-200 hover:bg-slate-700 hover:text-white"
                   >
-                    <Link href="/about">
-                      <span>درباره استاندارد و اصالت قطعات</span>
+                    <Link href="/blog">
+                      <span>مطالعه مقالات و راهنمای فنی</span>
                       <ArrowLeft className="w-4 h-4 mr-1.5" />
                     </Link>
                   </Button>

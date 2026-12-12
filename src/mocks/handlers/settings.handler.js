@@ -1,4 +1,5 @@
 import { getCollection, setCollection } from "../storage";
+import { appendAuditLog } from "./audit.helper";
 import { requireAdminPermission } from "./auth.handler";
 
 export const settingsHandlers = {
@@ -7,12 +8,24 @@ export const settingsHandlers = {
   },
 
   updateSettings(token, body = {}) {
-    requireAdminPermission(token, "settings:manage");
+    const admin = requireAdminPermission(token, "settings:manage");
     const current = getCollection("settings") || {};
     const updated = {
       ...current,
       ...body,
     };
-    return setCollection("settings", updated);
+    const saved = setCollection("settings", updated);
+    appendAuditLog(admin, {
+      action: "update",
+      entity: "settings",
+      entityId: "site_settings",
+      summary:
+        body.priceUpdateMode !== undefined && body.priceUpdateMode !== current.priceUpdateMode
+          ? body.priceUpdateMode
+            ? "فعال‌سازی حالت اضطراری نوسان بازار (مسدودسازی سفارش آنلاین)"
+            : "غیرفعال‌سازی حالت نوسان بازار و بازگشایی فروشگاه"
+          : "بروزرسانی تنظیمات فروشگاه و ارسال",
+    });
+    return saved;
   },
 };

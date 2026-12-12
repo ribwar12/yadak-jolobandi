@@ -6,6 +6,7 @@ import { ordersHandlers } from "./handlers/orders.handler";
 import { productsHandlers } from "./handlers/products.handler";
 import { settingsHandlers } from "./handlers/settings.handler";
 import { adminHandlers } from "./handlers/admin.handler";
+import { extensionsHandlers } from "./handlers/extensions.handler";
 
 export const mockRouter = {
   async handle({ method = "GET", path = "/", params = {}, body = {}, token = null }) {
@@ -27,14 +28,39 @@ export const mockRouter = {
     if (upperMethod === "GET" && cleanPath === "/catalog/provinces") {
       return catalogHandlers.getProvinces();
     }
+    if (upperMethod === "GET" && cleanPath === "/catalog/banners") {
+      return extensionsHandlers.getPublicBanners();
+    }
 
-    // 2. Products endpoints
+    // 2. Products & Reviews & Discounts & Blog (Storefront)
     if (upperMethod === "GET" && cleanPath === "/products") {
-      return productsHandlers.getProducts(params);
+      return productsHandlers.getProducts(params, token);
+    }
+    if (upperMethod === "GET" && cleanPath.startsWith("/products/") && cleanPath.endsWith("/reviews")) {
+      const slug = decodeURIComponent(
+        cleanPath.slice("/products/".length, -"/reviews".length)
+      );
+      return extensionsHandlers.getProductReviews(slug);
+    }
+    if (upperMethod === "POST" && cleanPath.startsWith("/products/") && cleanPath.endsWith("/reviews")) {
+      const slug = decodeURIComponent(
+        cleanPath.slice("/products/".length, -"/reviews".length)
+      );
+      return extensionsHandlers.createProductReview(token, slug, body);
     }
     if (upperMethod === "GET" && cleanPath.startsWith("/products/")) {
       const slug = decodeURIComponent(cleanPath.slice("/products/".length));
-      return productsHandlers.getProductBySlug(slug);
+      return productsHandlers.getProductBySlug(slug, token);
+    }
+    if (upperMethod === "POST" && cleanPath === "/discounts/validate") {
+      return extensionsHandlers.validateDiscount(body);
+    }
+    if (upperMethod === "GET" && cleanPath === "/blog") {
+      return extensionsHandlers.getPublicPosts(params);
+    }
+    if (upperMethod === "GET" && cleanPath.startsWith("/blog/")) {
+      const slug = decodeURIComponent(cleanPath.slice("/blog/".length));
+      return extensionsHandlers.getPublicPostBySlug(slug);
     }
 
     // 3. Settings endpoints
@@ -177,6 +203,88 @@ export const mockRouter = {
     if (upperMethod === "DELETE" && cleanPath.startsWith("/admin/admins/")) {
       const adminId = decodeURIComponent(cleanPath.slice("/admin/admins/".length));
       return adminHandlers.deleteAdmin(token, adminId);
+    }
+    if (upperMethod === "PATCH" && cleanPath.startsWith("/admin/customers/") && cleanPath.endsWith("/wholesale")) {
+      const customerId = decodeURIComponent(
+        cleanPath.slice("/admin/customers/".length, -"/wholesale".length)
+      );
+      return extensionsHandlers.updateCustomerWholesale(token, customerId, body);
+    }
+    if (upperMethod === "GET" && cleanPath === "/admin/discounts") {
+      return extensionsHandlers.getDiscounts(token, params);
+    }
+    if (upperMethod === "POST" && cleanPath === "/admin/discounts/campaign") {
+      return extensionsHandlers.applyCampaignDiscount(token, body);
+    }
+    if (upperMethod === "POST" && cleanPath === "/admin/discounts") {
+      return extensionsHandlers.createDiscount(token, body);
+    }
+    if (upperMethod === "PATCH" && cleanPath.startsWith("/admin/discounts/")) {
+      const discountId = decodeURIComponent(cleanPath.slice("/admin/discounts/".length));
+      return extensionsHandlers.updateDiscount(token, discountId, body);
+    }
+    if (upperMethod === "DELETE" && cleanPath.startsWith("/admin/discounts/")) {
+      const discountId = decodeURIComponent(cleanPath.slice("/admin/discounts/".length));
+      return extensionsHandlers.deleteDiscount(token, discountId);
+    }
+    if (upperMethod === "GET" && cleanPath === "/admin/reviews") {
+      return extensionsHandlers.getAdminReviews(token, params);
+    }
+    if (upperMethod === "PATCH" && cleanPath.startsWith("/admin/reviews/")) {
+      const reviewId = decodeURIComponent(cleanPath.slice("/admin/reviews/".length));
+      return extensionsHandlers.updateAdminReview(token, reviewId, body);
+    }
+    if (upperMethod === "DELETE" && cleanPath.startsWith("/admin/reviews/")) {
+      const reviewId = decodeURIComponent(cleanPath.slice("/admin/reviews/".length));
+      return extensionsHandlers.deleteAdminReview(token, reviewId);
+    }
+    if (upperMethod === "GET" && cleanPath === "/admin/banners") {
+      return extensionsHandlers.getAdminBanners(token);
+    }
+    if (upperMethod === "POST" && cleanPath === "/admin/banners") {
+      return extensionsHandlers.createBanner(token, body);
+    }
+    if (upperMethod === "PATCH" && cleanPath.startsWith("/admin/banners/")) {
+      const bannerId = decodeURIComponent(cleanPath.slice("/admin/banners/".length));
+      return extensionsHandlers.updateBanner(token, bannerId, body);
+    }
+    if (upperMethod === "DELETE" && cleanPath.startsWith("/admin/banners/")) {
+      const bannerId = decodeURIComponent(cleanPath.slice("/admin/banners/".length));
+      return extensionsHandlers.deleteBanner(token, bannerId);
+    }
+    if (upperMethod === "GET" && cleanPath === "/admin/blog") {
+      return extensionsHandlers.getAdminPosts(token, params);
+    }
+    if (upperMethod === "POST" && cleanPath === "/admin/blog") {
+      return extensionsHandlers.createPost(token, body);
+    }
+    if (upperMethod === "PATCH" && cleanPath.startsWith("/admin/blog/")) {
+      const postId = decodeURIComponent(cleanPath.slice("/admin/blog/".length));
+      return extensionsHandlers.updatePost(token, postId, body);
+    }
+    if (upperMethod === "DELETE" && cleanPath.startsWith("/admin/blog/")) {
+      const postId = decodeURIComponent(cleanPath.slice("/admin/blog/".length));
+      return extensionsHandlers.deletePost(token, postId);
+    }
+    if (upperMethod === "GET" && cleanPath === "/admin/reports") {
+      return extensionsHandlers.getSalesReport(token, params);
+    }
+    if (upperMethod === "GET" && cleanPath === "/admin/audit-logs") {
+      return extensionsHandlers.getAuditLogs(token, params);
+    }
+    if (upperMethod === "GET" && cleanPath === "/admin/media") {
+      return extensionsHandlers.getAdminMedia(token, params);
+    }
+    if (upperMethod === "POST" && cleanPath === "/admin/media") {
+      return extensionsHandlers.uploadMedia(token, body);
+    }
+    if (upperMethod === "PATCH" && cleanPath.startsWith("/admin/media/")) {
+      const mediaId = decodeURIComponent(cleanPath.slice("/admin/media/".length));
+      return extensionsHandlers.updateMedia(token, mediaId, body);
+    }
+    if (upperMethod === "DELETE" && cleanPath.startsWith("/admin/media/")) {
+      const mediaId = decodeURIComponent(cleanPath.slice("/admin/media/".length));
+      return extensionsHandlers.deleteMedia(token, mediaId);
     }
 
     throw new ApiError({

@@ -7,6 +7,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import { SITE_CONTENT } from "@/config/site-content";
 import { Button } from "@/components/ui/button";
+import { useBanners } from "@/hooks/queries/use-storefront-extra";
 import { cn } from "@/lib/utils";
 
 const AUTOPLAY_INTERVAL_MS = 5500;
@@ -14,7 +15,11 @@ const AUTOPLAY_INTERVAL_MS = 5500;
 export function HeroSection() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const slides = SITE_CONTENT.heroSlides;
+  const { data: dynamicBanners } = useBanners();
+  const slides =
+    Array.isArray(dynamicBanners) && dynamicBanners.length > 0
+      ? dynamicBanners
+      : SITE_CONTENT.heroSlides;
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
     direction: "rtl",
