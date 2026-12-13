@@ -12,7 +12,7 @@ export function LowStockWidget({ products = [] }) {
     <Card className="bg-white">
       <CardHeader className="flex flex-row items-center justify-between pb-3">
         <div>
-          <CardTitle className="text-base sm:text-lg font-black text-slate-900">
+          <CardTitle className="text-base sm:text-lg font-semibold text-slate-900">
             کسری و هشدار انبار
           </CardTitle>
           <p className="mt-1 text-xs sm:text-sm text-slate-500">قطعات با موجودی ۵ عدد و کمتر</p>
@@ -26,7 +26,7 @@ export function LowStockWidget({ products = [] }) {
 
       <CardContent className="space-y-3">
         {products.length === 0 ? (
-          <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-800">
+          <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
             <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
             <span>موجودی تمام قطعات بالای آستانه هشدار است.</span>
           </div>
@@ -38,14 +38,12 @@ export function LowStockWidget({ products = [] }) {
                 <div
                   key={item.id}
                   className={cn(
-                    "flex items-center justify-between gap-3 rounded-lg border p-3.5",
-                    isOut
-                      ? "border-red-200 bg-red-50/70"
-                      : "border-amber-200 bg-amber-50/60"
+                    "flex items-center justify-between gap-3 rounded-lg p-3.5",
+                    isOut ? "bg-red-50" : "bg-amber-50"
                   )}
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-slate-900">
+                    <p className="truncate text-sm font-medium text-slate-900">
                       {item.title}
                     </p>
                     <p className="mt-1 text-xs font-mono text-slate-500">
@@ -65,7 +63,7 @@ export function LowStockWidget({ products = [] }) {
           </div>
         )}
 
-        <Button asChild variant="outline" className="w-full h-10 gap-1.5 text-sm font-bold">
+        <Button asChild variant="outline" className="w-full h-10 gap-1.5 text-sm font-medium">
           <Link href="/admin/inventory?stockStatus=critical">
             <span>مدیریت موجودی در بخش انبار</span>
             <ArrowLeft className="h-4 w-4" />

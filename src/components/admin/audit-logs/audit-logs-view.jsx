@@ -126,7 +126,7 @@ export function AuditLogsView() {
                       {formatPersianDate(log.createdAt)}
                     </TableCell>
                     <TableCell>
-                      <div className="text-sm font-bold text-slate-900">
+                      <div className="text-sm font-medium text-slate-900">
                         {log.adminName}
                       </div>
                       <Badge
@@ -141,7 +141,7 @@ export function AuditLogsView() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <p className="text-sm font-semibold text-slate-800 leading-relaxed">
+                      <p className="text-sm font-medium text-slate-800 leading-relaxed">
                         {log.summary}
                       </p>
                       {log.entityId && (

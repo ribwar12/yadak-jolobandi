@@ -39,7 +39,7 @@ export function SalesTrendWidget({ salesTrend }) {
       <CardHeader className="pb-3 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <CardTitle className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+            <CardTitle className="text-base sm:text-lg font-semibold text-slate-900 flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-accent" />
               <span>روند فروش و درآمد</span>
             </CardTitle>
@@ -60,7 +60,7 @@ export function SalesTrendWidget({ salesTrend }) {
                   type="button"
                   onClick={() => setPeriod(opt.key)}
                   className={cn(
-                    "rounded-md px-3 py-1 text-xs font-bold transition-colors",
+                    "rounded-md px-3 py-1 text-xs font-medium transition-colors",
                     period === opt.key
                       ? "bg-slate-900 text-white shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
@@ -74,7 +74,7 @@ export function SalesTrendWidget({ salesTrend }) {
             {canViewReports && (
               <Link
                 href="/admin/reports"
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
               >
                 <BarChart3 className="h-3.5 w-3.5 text-accent" />
                 <span className="hidden sm:inline">گزارش کامل</span>
@@ -86,11 +86,11 @@ export function SalesTrendWidget({ salesTrend }) {
 
         {focusedPoint && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs">
-            <span className="font-bold text-slate-600">
+            <span className="font-medium text-slate-600">
               بازه منتخب:{" "}
               <strong className="text-slate-900">{focusedPoint.label}</strong>
             </span>
-            <span className="font-extrabold text-slate-900 tabular-nums">
+            <span className="font-semibold text-slate-900 tabular-nums">
               {formatPrice(focusedPoint.revenue)} •{" "}
               {formatNumber(focusedPoint.ordersCount)} سفارش
             </span>
@@ -149,7 +149,7 @@ export function SalesTrendWidget({ salesTrend }) {
                 key={`${point.key}-lbl`}
                 className={cn(
                   "flex-1 text-center text-xs truncate tabular-nums",
-                  isActive ? "font-black text-slate-900" : "font-medium text-slate-500"
+                  isActive ? "font-semibold text-slate-900" : "font-medium text-slate-500"
                 )}
               >
                 {point.label}

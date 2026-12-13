@@ -80,7 +80,7 @@ export function DashboardView() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div>
-              <p className="text-sm sm:text-base font-black text-slate-900">
+              <p className="text-sm sm:text-base font-semibold text-slate-900">
                 خوش آمدید، {user?.fullName || "مدیر محترم"}
               </p>
               <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
@@ -113,8 +113,8 @@ export function DashboardView() {
                     variant={action.primary ? "default" : "outline"}
                     className={
                       action.primary
-                        ? "h-9 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold gap-1.5"
-                        : "h-9 text-xs sm:text-sm font-bold gap-1.5 bg-white"
+                        ? "h-9 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium gap-1.5"
+                        : "h-9 text-xs sm:text-sm font-medium gap-1.5 bg-white"
                     }
                   >
                     <Link href={action.href}>

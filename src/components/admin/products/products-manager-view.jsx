@@ -104,7 +104,7 @@ export function ProductsManagerView() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-slate-600">
+          <p className="text-sm font-medium text-slate-600">
             مجموع {formatNumber(data?.total || 0)} قطعه و پک جلوبندی در کاتالوگ
           </p>
         </div>
@@ -112,7 +112,7 @@ export function ProductsManagerView() {
         <Button
           type="button"
           onClick={handleOpenCreate}
-          className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-bold gap-2 shrink-0"
+          className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-medium gap-2 shrink-0"
         >
           <PackagePlus className="h-4 w-4" />
           <span>افزودن قطعه / پک جدید</span>
@@ -196,7 +196,7 @@ export function ProductsManagerView() {
         </div>
 
         <div className="flex items-center justify-between pt-1">
-          <label className="flex items-center gap-2.5 text-sm font-bold text-slate-700 cursor-pointer">
+          <label className="flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer">
             <Switch
               checked={onlyBundles}
               onCheckedChange={(v) => {
@@ -251,7 +251,7 @@ export function ProductsManagerView() {
                       />
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-sm font-bold text-slate-900 line-clamp-1 max-w-[280px]">
+                          <span className="text-sm font-medium text-slate-900 line-clamp-1 max-w-[280px]">
                             {product.title}
                           </span>
                           {product.isBundle && (
@@ -272,7 +272,7 @@ export function ProductsManagerView() {
                   </TableCell>
 
                   <TableCell>
-                    <div className="text-sm font-semibold text-slate-800">
+                    <div className="text-sm font-medium text-slate-800">
                       {product.category?.name || "—"}
                     </div>
                     <div className="text-xs text-slate-500 mt-0.5">
@@ -281,7 +281,7 @@ export function ProductsManagerView() {
                   </TableCell>
 
                   <TableCell className="tabular-nums whitespace-nowrap">
-                    <div className="text-sm font-extrabold text-slate-900">
+                    <div className="text-sm font-semibold text-slate-900">
                       {formatPrice(product.effectivePrice)}
                     </div>
                     {product.discountPercent > 0 && (

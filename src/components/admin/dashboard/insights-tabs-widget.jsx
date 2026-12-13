@@ -37,26 +37,26 @@ export function InsightsTabsWidget({
           <TabsList className="grid w-full grid-cols-3 h-10 bg-slate-100 p-1">
             <TabsTrigger
               value="stock"
-              className="gap-1.5 text-xs font-bold data-[state=active]:text-slate-900"
+              className="gap-1.5 text-xs font-medium data-[state=active]:text-slate-900"
             >
               <Package className="h-3.5 w-3.5 hidden sm:inline" />
               <span>کسری انبار</span>
               {lowStockProducts.length > 0 && (
-                <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-xs font-extrabold text-amber-800 tabular-nums">
+                <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800 tabular-nums">
                   {formatNumber(lowStockProducts.length)}
                 </span>
               )}
             </TabsTrigger>
             <TabsTrigger
               value="cars"
-              className="gap-1.5 text-xs font-bold data-[state=active]:text-slate-900"
+              className="gap-1.5 text-xs font-medium data-[state=active]:text-slate-900"
             >
               <CarFront className="h-3.5 w-3.5 hidden sm:inline" />
               <span>سهم خودروها</span>
             </TabsTrigger>
             <TabsTrigger
               value="activity"
-              className="gap-1.5 text-xs font-bold data-[state=active]:text-slate-900"
+              className="gap-1.5 text-xs font-medium data-[state=active]:text-slate-900"
             >
               <History className="h-3.5 w-3.5 hidden sm:inline" />
               <span>فعالیت‌ها</span>
@@ -70,7 +70,7 @@ export function InsightsTabsWidget({
             className="mt-0 flex-1 flex flex-col justify-between space-y-4"
           >
             {previewStock.length === 0 ? (
-              <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-800">
+              <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
                 <span>موجودی تمام قطعات بالای آستانه هشدار است.</span>
               </div>
@@ -82,14 +82,12 @@ export function InsightsTabsWidget({
                     <div
                       key={item.id}
                       className={cn(
-                        "flex items-center justify-between gap-3 rounded-lg border p-3",
-                        isOut
-                          ? "border-red-200 bg-red-50/70"
-                          : "border-amber-200 bg-amber-50/60"
+                        "flex items-center justify-between gap-3 rounded-lg p-3",
+                        isOut ? "bg-red-50" : "bg-amber-50"
                       )}
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-slate-900">
+                        <p className="truncate text-sm font-medium text-slate-900">
                           {item.title}
                         </p>
                         <p className="mt-0.5 text-xs font-mono text-slate-500">
@@ -113,7 +111,7 @@ export function InsightsTabsWidget({
               <Button
                 asChild
                 variant="outline"
-                className="w-full h-10 gap-1.5 text-sm font-bold"
+                className="w-full h-10 gap-1.5 text-sm font-medium"
               >
                 <Link href="/admin/inventory?stockStatus=critical">
                   <span>مدیریت موجودی در بخش انبار</span>
@@ -127,10 +125,10 @@ export function InsightsTabsWidget({
             {salesByCarFamily.map((fam) => (
               <div key={fam.id} className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
-                  <span className="font-bold text-slate-800 truncate">
+                  <span className="font-medium text-slate-800 truncate">
                     {fam.name}
                   </span>
-                  <span className="font-extrabold text-slate-900 tabular-nums shrink-0">
+                  <span className="font-semibold text-slate-900 tabular-nums shrink-0">
                     {formatNumber(fam.sharePercent)}٪ ({formatNumber(fam.salesCount)})
                   </span>
                 </div>
@@ -151,7 +149,7 @@ export function InsightsTabsWidget({
             className="mt-0 flex-1 flex flex-col justify-between space-y-4"
           >
             {previewLogs.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-sm font-semibold text-slate-500">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-sm font-medium text-slate-500">
                 هنوز فعالیتی ثبت نشده است.
               </div>
             ) : (
@@ -161,11 +159,11 @@ export function InsightsTabsWidget({
                     key={log.id}
                     className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1"
                   >
-                    <p className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                    <p className="text-xs sm:text-sm font-medium text-slate-900 leading-snug">
                       {log.summary}
                     </p>
                     <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                      <span className="truncate font-semibold">
+                      <span className="truncate font-medium">
                         {log.adminName || "مدیر سیستم"}
                       </span>
                       <span className="shrink-0 tabular-nums">
@@ -181,7 +179,7 @@ export function InsightsTabsWidget({
               <Button
                 asChild
                 variant="outline"
-                className="w-full h-10 gap-1.5 text-sm font-bold"
+                className="w-full h-10 gap-1.5 text-sm font-medium"
               >
                 <Link href="/admin/audit-logs">
                   <span>مشاهده کامل لاگ فعالیت‌ها</span>

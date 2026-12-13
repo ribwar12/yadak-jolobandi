@@ -105,7 +105,7 @@ export function MediaUploadDropzone({
     <div className="space-y-3">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <Label className="text-xs sm:text-sm font-bold text-slate-700">
+          <Label className="text-xs sm:text-sm font-medium text-slate-700">
             پوشه مقصد تصویر
           </Label>
           <Select value={folder} onValueChange={setFolder} disabled={isUploading}>
@@ -125,7 +125,7 @@ export function MediaUploadDropzone({
         <div className="space-y-1.5">
           <Label
             htmlFor="media-title-input"
-            className="text-xs sm:text-sm font-bold text-slate-700"
+            className="text-xs sm:text-sm font-medium text-slate-700"
           >
             عنوان تصویر (اختیاری)
           </Label>
@@ -177,7 +177,7 @@ export function MediaUploadDropzone({
         {isUploading ? (
           <div className="flex flex-col items-center gap-2">
             <Loader2 className="h-8 w-8 animate-spin text-accent" />
-            <p className="text-sm font-bold text-slate-800">
+            <p className="text-sm font-medium text-slate-800">
               در حال پردازش و فشرده‌سازی تصویر...
             </p>
           </div>
@@ -186,7 +186,7 @@ export function MediaUploadDropzone({
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white border border-slate-200 text-accent shadow-sm mb-3">
               <UploadCloud className="h-6 w-6" />
             </div>
-            <p className="text-sm font-black text-slate-900">
+            <p className="text-sm font-semibold text-slate-900">
               تصاویر را اینجا بکشید و رها کنید یا کلیک کنید
             </p>
             <p className="text-xs text-slate-500 mt-1">
@@ -197,7 +197,7 @@ export function MediaUploadDropzone({
               type="button"
               variant="outline"
               size="sm"
-              className="mt-3 h-9 gap-1.5 bg-white text-xs sm:text-sm font-bold"
+              className="mt-3 h-9 gap-1.5 bg-white text-xs sm:text-sm font-medium"
               onClick={(e) => {
                 e.stopPropagation();
                 fileInputRef.current?.click();

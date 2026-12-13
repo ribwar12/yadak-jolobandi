@@ -279,7 +279,7 @@ export function ProductFormDialog({
         </DialogHeader>
 
         {isDuplicating && (
-          <div className="flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-sky-900">
+          <div className="flex items-center gap-2 rounded-xl bg-sky-50 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-sky-900">
             <Copy className="h-4 w-4 text-sky-600 shrink-0" />
             <span>
               تمام مشخصات، تصاویر و خودروهای سازگار کپی شدند. فقط عنوان و کد فنی (SKU)
@@ -296,7 +296,7 @@ export function ProductFormDialog({
             <TabsList className="grid w-full grid-cols-3 h-11 bg-slate-100 p-1">
               <TabsTrigger
                 value="basic"
-                className="gap-1.5 text-xs sm:text-sm font-bold"
+                className="gap-1.5 text-xs sm:text-sm font-medium"
               >
                 <Package className="h-4 w-4 hidden sm:inline" />
                 <span>۱. اطلاعات و قیمت</span>
@@ -306,7 +306,7 @@ export function ProductFormDialog({
               </TabsTrigger>
               <TabsTrigger
                 value="media"
-                className="gap-1.5 text-xs sm:text-sm font-bold"
+                className="gap-1.5 text-xs sm:text-sm font-medium"
               >
                 <Images className="h-4 w-4 hidden sm:inline" />
                 <span>۲. تصاویر و خودروها</span>
@@ -316,7 +316,7 @@ export function ProductFormDialog({
               </TabsTrigger>
               <TabsTrigger
                 value="specs"
-                className="gap-1.5 text-xs sm:text-sm font-bold"
+                className="gap-1.5 text-xs sm:text-sm font-medium"
               >
                 <FileSpreadsheet className="h-4 w-4 hidden sm:inline" />
                 <span>۳. مشخصات و پک</span>
@@ -341,7 +341,7 @@ export function ProductFormDialog({
                     placeholder="مثلاً: پک کامل جلوبندی پژو ۲۰۶ تیپ ۵ امیرنیا"
                   />
                   {errors.title && (
-                    <p className="text-xs text-red-600 font-semibold">
+                    <p className="text-xs text-red-600 font-medium">
                       {errors.title.message}
                     </p>
                   )}
@@ -357,7 +357,7 @@ export function ProductFormDialog({
                     className="font-mono text-left"
                   />
                   {errors.sku && (
-                    <p className="text-xs text-red-600 font-semibold">
+                    <p className="text-xs text-red-600 font-medium">
                       {errors.sku.message}
                     </p>
                   )}
@@ -406,7 +406,7 @@ export function ProductFormDialog({
                     )}
                   />
                   {errors.categoryId && (
-                    <p className="text-xs text-red-600 font-semibold">
+                    <p className="text-xs text-red-600 font-medium">
                       {errors.categoryId.message}
                     </p>
                   )}
@@ -433,7 +433,7 @@ export function ProductFormDialog({
                     )}
                   />
                   {errors.brandId && (
-                    <p className="text-xs text-red-600 font-semibold">
+                    <p className="text-xs text-red-600 font-medium">
                       {errors.brandId.message}
                     </p>
                   )}
@@ -449,7 +449,7 @@ export function ProductFormDialog({
                     placeholder="4850000"
                   />
                   {errors.price && (
-                    <p className="text-xs text-red-600 font-semibold">
+                    <p className="text-xs text-red-600 font-medium">
                       {errors.price.message}
                     </p>
                   )}
@@ -465,7 +465,7 @@ export function ProductFormDialog({
                     placeholder="خالی = بدون تخفیف"
                   />
                   {errors.discountPrice && (
-                    <p className="text-xs text-red-600 font-semibold">
+                    <p className="text-xs text-red-600 font-medium">
                       {errors.discountPrice.message}
                     </p>
                   )}
@@ -480,7 +480,7 @@ export function ProductFormDialog({
                     className="font-mono text-left"
                   />
                   {errors.stock && (
-                    <p className="text-xs text-red-600 font-semibold">
+                    <p className="text-xs text-red-600 font-medium">
                       {errors.stock.message}
                     </p>
                   )}
@@ -488,7 +488,7 @@ export function ProductFormDialog({
               </div>
 
               <div className="flex flex-wrap items-center gap-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5">
-                <label className="flex items-center gap-2.5 text-sm font-bold text-slate-800 cursor-pointer">
+                <label className="flex items-center gap-2.5 text-sm font-medium text-slate-800 cursor-pointer">
                   <Controller
                     control={control}
                     name="isActive"
@@ -499,7 +499,7 @@ export function ProductFormDialog({
                   <span>نمایش و فروش فعال در سایت</span>
                 </label>
 
-                <label className="flex items-center gap-2.5 text-sm font-bold text-slate-800 cursor-pointer">
+                <label className="flex items-center gap-2.5 text-sm font-medium text-slate-800 cursor-pointer">
                   <Controller
                     control={control}
                     name="isFeatured"
@@ -521,7 +521,7 @@ export function ProductFormDialog({
               <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <Label className="text-sm sm:text-base font-black text-slate-900">
+                    <Label className="text-sm sm:text-base font-semibold text-slate-900">
                       گالری تصاویر محصول *
                     </Label>
                     <p className="text-xs text-slate-500 mt-0.5">
@@ -532,7 +532,7 @@ export function ProductFormDialog({
                   <Button
                     type="button"
                     onClick={() => setMediaPickerOpen(true)}
-                    className="h-9 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold gap-1.5 shrink-0"
+                    className="h-9 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium gap-1.5 shrink-0"
                   >
                     <Images className="h-4 w-4 text-orange-400" />
                     <span>انتخاب / آپلود از کتابخانه رسانه</span>
@@ -570,7 +570,7 @@ export function ProductFormDialog({
 
                         <div className="border-t border-slate-100 px-2 py-1.5 flex items-center justify-between">
                           {idx === 0 ? (
-                            <span className="inline-flex items-center gap-1 text-xs font-black text-accent">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent">
                               <Star className="h-3 w-3 fill-accent" />
                               تصویر اصلی
                             </span>
@@ -581,7 +581,7 @@ export function ProductFormDialog({
                                 const next = [url, ...images.filter((_, i) => i !== idx)];
                                 setValue("images", next, { shouldValidate: true });
                               }}
-                              className="text-xs font-bold text-slate-600 hover:text-accent"
+                              className="text-xs font-medium text-slate-600 hover:text-accent"
                             >
                               اصلی شود
                             </button>
@@ -612,14 +612,14 @@ export function ProductFormDialog({
                       }
                       setManualImageUrl("");
                     }}
-                    className="h-9 shrink-0 text-xs sm:text-sm font-bold"
+                    className="h-9 shrink-0 text-xs sm:text-sm font-medium"
                   >
                     افزودن لینک
                   </Button>
                 </div>
 
                 {errors.images && (
-                  <p className="text-xs text-red-600 font-semibold">
+                  <p className="text-xs text-red-600 font-medium">
                     {errors.images.message}
                   </p>
                 )}
@@ -628,10 +628,10 @@ export function ProductFormDialog({
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <Label className="text-base font-black text-slate-900">
+                    <Label className="text-base font-semibold text-slate-900">
                       ماتریس خودروهای سازگار *
                     </Label>
-                    <span className="mr-2 text-xs sm:text-sm font-bold text-slate-600 tabular-nums">
+                    <span className="mr-2 text-xs sm:text-sm font-medium text-slate-600 tabular-nums">
                       ({formatNumber(compatibleCarIds.length)} مدل انتخاب شده)
                     </span>
                   </div>
@@ -660,13 +660,13 @@ export function ProductFormDialog({
                         className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-2.5"
                       >
                         <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                          <span className="text-sm font-black text-slate-900">
+                          <span className="text-sm font-semibold text-slate-900">
                             {fam.name}
                           </span>
                           <button
                             type="button"
                             onClick={() => toggleFamilyCars(fam)}
-                            className="text-xs font-bold text-accent hover:underline"
+                            className="text-xs font-medium text-accent hover:underline"
                           >
                             {allFamSelected ? "لغو همه" : "انتخاب خانواده"}
                           </button>
@@ -690,7 +690,7 @@ export function ProductFormDialog({
                   })}
                 </div>
                 {errors.compatibleCarIds && (
-                  <p className="text-xs text-red-600 font-semibold">
+                  <p className="text-xs text-red-600 font-medium">
                     {errors.compatibleCarIds.message}
                   </p>
                 )}
@@ -712,7 +712,7 @@ export function ProductFormDialog({
                     placeholder="محور جلو - هر دو سمت"
                   />
                   {errors.position && (
-                    <p className="text-xs text-red-600 font-semibold">
+                    <p className="text-xs text-red-600 font-medium">
                       {errors.position.message}
                     </p>
                   )}
@@ -722,7 +722,7 @@ export function ProductFormDialog({
                   <Label htmlFor="prod-warranty">شرایط ضمانت *</Label>
                   <Input id="prod-warranty" {...register("warranty")} />
                   {errors.warranty && (
-                    <p className="text-xs text-red-600 font-semibold">
+                    <p className="text-xs text-red-600 font-medium">
                       {errors.warranty.message}
                     </p>
                   )}
@@ -732,7 +732,7 @@ export function ProductFormDialog({
               <div className="rounded-xl border border-slate-200 p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-base font-black text-slate-900">
+                    <p className="text-base font-semibold text-slate-900">
                       این محصول یک «پک کامل جلوبندی» است
                     </p>
                     <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -752,7 +752,7 @@ export function ProductFormDialog({
                 {isBundle && (
                   <div className="space-y-2.5 pt-3 border-t border-slate-100">
                     <div className="flex items-center justify-between">
-                      <Label className="text-sm font-bold">اقلام تشکیل‌دهنده پک</Label>
+                      <Label className="text-sm font-medium">اقلام تشکیل‌دهنده پک</Label>
                       <Button
                         type="button"
                         size="sm"
@@ -799,7 +799,7 @@ export function ProductFormDialog({
 
               <div className="rounded-xl border border-slate-200 p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <Label className="text-base font-black text-slate-900">
+                  <Label className="text-base font-semibold text-slate-900">
                     جدول مشخصات فنی
                   </Label>
                   <Button
@@ -856,7 +856,7 @@ export function ProductFormDialog({
             <Button
               type="submit"
               disabled={isPending}
-              className="bg-accent hover:bg-orange-700 text-white font-bold"
+              className="bg-accent hover:bg-orange-700 text-white font-medium"
             >
               {isPending && <Loader2 className="h-4 w-4 animate-spin ml-2" />}
               {isEditing ? "ذخیره تغییرات محصول" : "ثبت قطعه در کاتالوگ"}

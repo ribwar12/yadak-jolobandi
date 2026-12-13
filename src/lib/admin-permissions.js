@@ -106,7 +106,7 @@ export const ADMIN_ROLE_PRESETS = {
     key: "super_admin",
     label: "مدیر ارشد (دسترسی کامل)",
     description: "دسترسی کامل به تمام بخش‌های پنل، گزارش‌ها، لاگ‌ها و مدیریت مدیران",
-    badgeClass: "bg-orange-50 text-orange-800 border-orange-200",
+    badgeClass: "border-transparent bg-orange-50 text-orange-800",
     permissions: ALL_ADMIN_PERMISSION_KEYS,
   },
   operations_manager: {
@@ -114,7 +114,7 @@ export const ADMIN_ROLE_PRESETS = {
     label: "مدیر عملیات و فروش",
     description:
       "مدیریت سفارش‌ها، محصولات، قیمت‌ها، نظرات، بنرها، مقالات و گزارش‌ها",
-    badgeClass: "bg-indigo-50 text-indigo-800 border-indigo-200",
+    badgeClass: "border-transparent bg-indigo-50 text-indigo-800",
     permissions: [
       "dashboard:view",
       "pricing:manage",
@@ -133,7 +133,7 @@ export const ADMIN_ROLE_PRESETS = {
     key: "pricing_manager",
     label: "مسئول قیمت‌گذاری و کاتالوگ",
     description: "مدیریت انبار و قیمت‌ها، محصولات و کاتالوگ خودروها",
-    badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+    badgeClass: "border-transparent bg-amber-50 text-amber-800",
     permissions: [
       "dashboard:view",
       "pricing:manage",
@@ -146,14 +146,14 @@ export const ADMIN_ROLE_PRESETS = {
     key: "warehouse_operator",
     label: "مسئول انبار و ارسال",
     description: "مشاهده پیشخوان، مدیریت موجودی انبار، پردازش سفارش‌ها و تماس با مشتری",
-    badgeClass: "bg-sky-50 text-sky-800 border-sky-200",
+    badgeClass: "border-transparent bg-sky-50 text-sky-800",
     permissions: ["dashboard:view", "orders:manage", "pricing:manage", "customers:view"],
   },
   custom: {
     key: "custom",
     label: "دسترسی سفارشی",
     description: "ترکیب دلخواه از دسترسی‌های پنل مدیریت",
-    badgeClass: "bg-slate-100 text-slate-800 border-slate-300",
+    badgeClass: "border-transparent bg-slate-100 text-slate-800",
     permissions: [],
   },
 };

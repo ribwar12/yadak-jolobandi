@@ -104,10 +104,10 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
       <SheetContent side="left" className="w-full sm:max-w-xl overflow-y-auto">
         <SheetHeader className="border-b border-slate-200 pb-4">
           <div className="flex items-center justify-between gap-2 pl-8">
-            <SheetTitle className="font-mono text-lg font-black text-slate-900">
+            <SheetTitle className="font-mono text-lg font-semibold text-slate-900">
               سفارش {order.id}
             </SheetTitle>
-            <Badge className={cn("border text-xs gap-1.5", statusMeta.badgeClass)}>
+            <Badge className={cn("text-xs gap-1.5", statusMeta.badgeClass)}>
               <LivePulseDot status={order.status} />
               <span>{statusMeta.label}</span>
             </Badge>
@@ -123,16 +123,16 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Activity className="h-4 w-4 text-accent shrink-0" />
-                <h3 className="text-sm sm:text-base font-black text-slate-900">
+                <h3 className="text-sm sm:text-base font-semibold text-slate-900">
                   وضعیت لحظه‌ای کالا و سفارش
                 </h3>
               </div>
-              <span className="text-[11px] font-semibold text-slate-500 tabular-nums">
+              <span className="text-[11px] font-medium text-slate-500 tabular-nums">
                 بروزرسانی: {formatRelativeTimePersian(latestEvent?.at || order.updatedAt || order.createdAt)}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800">
+            <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800">
               <LivePulseDot status={order.status} />
               <span>{statusMeta.liveText}</span>
             </div>
@@ -143,7 +143,7 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
             />
 
             <div className="pt-1">
-              <p className="text-xs font-extrabold text-slate-700 mb-2.5">
+              <p className="text-xs font-semibold text-slate-700 mb-2.5">
                 گزارش رویدادهای لحظه‌ای:
               </p>
               <OrderStatusHistoryList order={order} />
@@ -151,21 +151,21 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
           </div>
 
           {order.customer?.notes && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+            <div className="flex items-start gap-2.5 rounded-xl bg-amber-50 p-4 text-sm text-amber-950">
               <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-black">یادداشت مهم مشتری:</p>
-                <p className="mt-1 leading-relaxed font-semibold">{order.customer.notes}</p>
+                <p className="font-semibold">یادداشت مهم مشتری:</p>
+                <p className="mt-1 leading-relaxed font-medium">{order.customer.notes}</p>
               </div>
             </div>
           )}
 
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2.5 text-sm">
             <div className="flex items-center justify-between">
-              <span className="font-black text-slate-900">{order.customer?.fullName}</span>
+              <span className="font-semibold text-slate-900">{order.customer?.fullName}</span>
               <span
                 dir="ltr"
-                className="inline-flex items-center gap-1.5 font-mono font-bold text-slate-700"
+                className="inline-flex items-center gap-1.5 font-mono font-medium text-slate-700"
               >
                 <Phone className="h-4 w-4 text-slate-400" />
                 {order.customer?.phone}
@@ -178,15 +178,15 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
                 {order.customer?.address} (کد پستی: {order.customer?.postalCode || "—"})
               </span>
             </div>
-            <div className="pt-1 text-slate-700 font-semibold">
+            <div className="pt-1 text-slate-700 font-medium">
               روش ارسال: <span className="text-slate-900">{order.shippingMethodTitle}</span>
             </div>
           </div>
 
           <div className="rounded-xl border border-slate-200 overflow-hidden">
-            <div className="bg-slate-100 px-4 py-3 text-sm font-black text-slate-800 flex items-center justify-between gap-2">
+            <div className="bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-800 flex items-center justify-between gap-2">
               <span>اقلام سفارش ({formatNumber(order.items?.length || 0)})</span>
-              <span className="text-xs font-bold text-slate-600">
+              <span className="text-xs font-medium text-slate-600">
                 وضعیت فعلی: {statusMeta.shortLabel || statusMeta.label}
               </span>
             </div>
@@ -197,17 +197,17 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
                   className="flex items-center justify-between gap-3 p-3.5 text-sm"
                 >
                   <div className="min-w-0 space-y-1">
-                    <p className="font-bold text-slate-900">{item.title}</p>
+                    <p className="font-medium text-slate-900">{item.title}</p>
                     <p className="text-xs font-mono text-slate-500">
                       {item.sku} • {item.brandName} • {formatNumber(item.quantity)} عدد ×{" "}
                       {formatPrice(item.finalUnitPrice)}
                     </p>
-                    <Badge className={cn("border text-[11px] gap-1.5", statusMeta.badgeClass)}>
+                    <Badge className={cn("text-[11px] gap-1.5", statusMeta.badgeClass)}>
                       <LivePulseDot status={order.status} className="h-2 w-2" />
                       <span>{statusMeta.liveText}</span>
                     </Badge>
                   </div>
-                  <span className="font-extrabold text-slate-900 tabular-nums shrink-0">
+                  <span className="font-semibold text-slate-900 tabular-nums shrink-0">
                     {formatPrice(item.lineTotal)}
                   </span>
                 </div>
@@ -221,12 +221,12 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
                 </span>
               </div>
               {order.discountTotal > 0 && (
-                <div className="flex justify-between text-emerald-700 font-semibold">
+                <div className="flex justify-between text-emerald-700 font-medium">
                   <span>تخفیف</span>
                   <span>{formatPrice(order.discountTotal)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-base font-black text-slate-900 pt-2 border-t border-slate-200">
+              <div className="flex justify-between text-base font-semibold text-slate-900 pt-2 border-t border-slate-200">
                 <span>مبلغ کل سفارش</span>
                 <span>{formatPrice(order.payableAmount)}</span>
               </div>
@@ -237,7 +237,7 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
             onSubmit={handleSubmit(onSubmit)}
             className="rounded-xl border border-slate-200 bg-white p-4 space-y-4"
           >
-            <h3 className="text-base font-black text-slate-900">بروزرسانی وضعیت و ثبت گزارش لحظه‌ای</h3>
+            <h3 className="text-base font-semibold text-slate-900">بروزرسانی وضعیت و ثبت گزارش لحظه‌ای</h3>
 
             <div className="space-y-1.5">
               <Label>وضعیت سفارش</Label>
@@ -260,12 +260,12 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
                 )}
               />
               {errors.status && (
-                <p className="text-xs text-red-600 font-semibold">{errors.status.message}</p>
+                <p className="text-xs text-red-600 font-medium">{errors.status.message}</p>
               )}
             </div>
 
             {canRestoreStock && (
-              <label className="flex items-center gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-sm font-bold text-amber-900 cursor-pointer">
+              <label className="flex items-center gap-2.5 rounded-lg bg-amber-50 p-3.5 text-sm font-medium text-amber-900 cursor-pointer">
                 <Controller
                   control={control}
                   name="restoreStock"
@@ -296,7 +296,7 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
                       onClick={() =>
                         setValue("liveStatusNote", preset, { shouldDirty: true })
                       }
-                      className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                      className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
                     >
                       + {preset}
                     </button>
@@ -316,7 +316,7 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
                 className="font-mono text-left"
               />
               {errors.postalTrackingCode && (
-                <p className="text-xs text-red-600 font-semibold">
+                <p className="text-xs text-red-600 font-medium">
                   {errors.postalTrackingCode.message}
                 </p>
               )}
@@ -336,7 +336,7 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
                 type="button"
                 variant="outline"
                 asChild
-                className="h-10 gap-1.5 text-sm font-bold"
+                className="h-10 gap-1.5 text-sm font-medium"
               >
                 <Link href={`/order-success/${encodeURIComponent(order.id)}`} target="_blank">
                   <Printer className="h-4 w-4" />
@@ -348,7 +348,7 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
               <Button
                 type="submit"
                 disabled={updateOrder.isPending}
-                className="h-10 bg-accent hover:bg-orange-700 text-white font-bold text-sm"
+                className="h-10 bg-accent hover:bg-orange-700 text-white font-medium text-sm"
               >
                 {updateOrder.isPending && (
                   <Loader2 className="h-4 w-4 animate-spin ml-2" />

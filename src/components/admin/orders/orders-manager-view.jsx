@@ -120,7 +120,7 @@ export function OrdersManagerView() {
                   setPage(1);
                 }}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs sm:text-sm font-bold transition-colors",
+                  "inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors",
                   active
                     ? "border-slate-900 bg-slate-900 text-white"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
@@ -146,7 +146,7 @@ export function OrdersManagerView() {
               type="button"
               onClick={() => setViewMode("table")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-colors",
+                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
                 viewMode === "table"
                   ? "bg-slate-900 text-white"
                   : "text-slate-600 hover:text-slate-900"
@@ -159,7 +159,7 @@ export function OrdersManagerView() {
               type="button"
               onClick={() => setViewMode("live")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-colors",
+                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
                 viewMode === "live"
                   ? "bg-slate-900 text-white"
                   : "text-slate-600 hover:text-slate-900"
@@ -174,9 +174,9 @@ export function OrdersManagerView() {
             type="button"
             onClick={() => setAutoLiveRefresh((prev) => !prev)}
             className={cn(
-              "inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition-colors",
+              "inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors",
               autoLiveRefresh
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                ? "border-transparent bg-emerald-50 text-emerald-800"
                 : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
             )}
             title="بروزرسانی خودکار وضعیت سفارش‌ها هر ۱۵ ثانیه"
@@ -302,7 +302,7 @@ export function OrdersManagerView() {
               {orders.map((order) => (
                 <TableRow key={order.id}>
                   <TableCell>
-                    <div className="font-mono text-sm font-black text-slate-900">
+                    <div className="font-mono text-sm font-semibold text-slate-900">
                       {order.id}
                     </div>
                     <div className="mt-0.5 text-xs text-slate-500">
@@ -311,7 +311,7 @@ export function OrdersManagerView() {
                   </TableCell>
 
                   <TableCell>
-                    <div className="text-sm font-bold text-slate-900">
+                    <div className="text-sm font-medium text-slate-900">
                       {order.customer?.fullName || "—"}
                     </div>
                     <div
@@ -323,7 +323,7 @@ export function OrdersManagerView() {
                   </TableCell>
 
                   <TableCell>
-                    <div className="text-sm font-semibold text-slate-800">
+                    <div className="text-sm font-medium text-slate-800">
                       {formatNumber(order.items?.length || 0)} قلم کالا
                     </div>
                     <div className="text-xs text-slate-500 max-w-[220px] truncate mt-0.5">
@@ -335,7 +335,7 @@ export function OrdersManagerView() {
                     {order.postalTrackingCode || "ثبت نشده"}
                   </TableCell>
 
-                  <TableCell className="text-sm font-extrabold text-slate-900 tabular-nums whitespace-nowrap">
+                  <TableCell className="text-sm font-semibold text-slate-900 tabular-nums whitespace-nowrap">
                     {formatPrice(order.payableAmount)}
                   </TableCell>
 
@@ -349,7 +349,7 @@ export function OrdersManagerView() {
                       size="sm"
                       variant="outline"
                       onClick={() => setActiveOrderId(order.id)}
-                      className="h-9 text-xs sm:text-sm font-bold gap-1.5"
+                      className="h-9 text-xs sm:text-sm font-medium gap-1.5"
                     >
                       <Eye className="h-4 w-4" />
                       <span>بررسی و پیگیری</span>

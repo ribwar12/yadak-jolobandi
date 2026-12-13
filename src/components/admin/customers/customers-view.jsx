@@ -106,7 +106,7 @@ export function CustomersView() {
               {customers.map((user) => (
                 <TableRow key={user.id}>
                   <TableCell>
-                    <div className="text-sm font-bold text-slate-900">
+                    <div className="text-sm font-medium text-slate-900">
                       {user.fullName || user.username || "کاربر بدون نام"}
                     </div>
                     {user.username && (
@@ -126,10 +126,10 @@ export function CustomersView() {
                       {user.role === "admin" ? "مدیر" : "مشتری"}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-sm font-bold tabular-nums">
+                  <TableCell className="text-sm font-medium tabular-nums">
                     {formatNumber(user.orderCount || 0)} سفارش
                   </TableCell>
-                  <TableCell className="text-sm font-extrabold text-slate-900 tabular-nums whitespace-nowrap">
+                  <TableCell className="text-sm font-semibold text-slate-900 tabular-nums whitespace-nowrap">
                     {formatPrice(user.totalSpent || 0)}
                   </TableCell>
                   <TableCell className="text-sm text-slate-500">
@@ -141,7 +141,7 @@ export function CustomersView() {
                       size="sm"
                       variant="outline"
                       onClick={() => setSelectedCustomer(user)}
-                      className="h-9 text-xs sm:text-sm font-bold gap-1.5"
+                      className="h-9 text-xs sm:text-sm font-medium gap-1.5"
                     >
                       <Eye className="h-4 w-4" />
                       <span>مشاهده</span>
@@ -162,7 +162,7 @@ export function CustomersView() {
           {selectedCustomer && (
             <>
               <SheetHeader className="border-b border-slate-200 pb-4">
-                <SheetTitle className="text-lg font-black text-slate-900 pl-8">
+                <SheetTitle className="text-lg font-semibold text-slate-900 pl-8">
                   {selectedCustomer.fullName || selectedCustomer.username || "پرونده کاربر"}
                 </SheetTitle>
                 <SheetDescription className="flex items-center gap-2 text-sm">
@@ -176,21 +176,21 @@ export function CustomersView() {
               <div className="mt-5 space-y-5">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                    <p className="text-xs font-semibold text-slate-500">تعداد سفارش‌ها</p>
-                    <p className="mt-1 text-xl font-black text-slate-900 tabular-nums">
+                    <p className="text-xs font-medium text-slate-500">تعداد سفارش‌ها</p>
+                    <p className="mt-1 text-xl font-bold text-slate-900 tabular-nums">
                       {formatNumber(selectedCustomer.orderCount || 0)}
                     </p>
                   </div>
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                    <p className="text-xs font-semibold text-slate-500">مجموع خرید موفق</p>
-                    <p className="mt-1 text-lg font-black text-emerald-700 tabular-nums">
+                    <p className="text-xs font-medium text-slate-500">مجموع خرید موفق</p>
+                    <p className="mt-1 text-lg font-semibold text-emerald-700 tabular-nums">
                       {formatPrice(selectedCustomer.totalSpent || 0)}
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-2.5">
-                  <h3 className="text-sm font-black text-slate-900">آدرس‌های ثبت‌شده</h3>
+                  <h3 className="text-sm font-semibold text-slate-900">آدرس‌های ثبت‌شده</h3>
                   {Array.isArray(selectedCustomer.addresses) &&
                   selectedCustomer.addresses.length > 0 ? (
                     selectedCustomer.addresses.map((addr) => (
@@ -199,7 +199,7 @@ export function CustomersView() {
                         className="rounded-xl border border-slate-200 p-3.5 text-sm space-y-1.5"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-900">{addr.title}</span>
+                          <span className="font-medium text-slate-900">{addr.title}</span>
                           {addr.isDefault && (
                             <Badge variant="secondary" className="text-xs">
                               پیش‌فرض
@@ -225,7 +225,7 @@ export function CustomersView() {
                 </div>
 
                 <div className="space-y-2.5">
-                  <h3 className="text-sm font-black text-slate-900">تاریخچه سفارش‌ها</h3>
+                  <h3 className="text-sm font-semibold text-slate-900">تاریخچه سفارش‌ها</h3>
                   {(selectedCustomer.orders || []).length === 0 ? (
                     <p className="text-sm text-slate-500">تاکنون سفارشی ثبت نشده است.</p>
                   ) : (
@@ -240,7 +240,7 @@ export function CustomersView() {
                             className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 p-3.5 hover:bg-slate-50 transition-colors"
                           >
                             <div>
-                              <p className="font-mono text-sm font-black text-slate-900">
+                              <p className="font-mono text-sm font-semibold text-slate-900">
                                 {order.id}
                               </p>
                               <p className="text-xs text-slate-500 mt-0.5">
@@ -248,7 +248,7 @@ export function CustomersView() {
                               </p>
                             </div>
                             <div className="text-left space-y-1">
-                              <p className="text-sm font-extrabold text-slate-900 tabular-nums">
+                              <p className="text-sm font-semibold text-slate-900 tabular-nums">
                                 {formatPrice(order.payableAmount)}
                               </p>
                               <Badge className={cn("border text-xs", meta.badgeClass)}>

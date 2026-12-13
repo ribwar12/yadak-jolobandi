@@ -119,7 +119,7 @@ export function ReportsView() {
               type="button"
               onClick={() => setRange(opt.key)}
               className={cn(
-                "rounded-lg border px-3.5 py-2 text-xs sm:text-sm font-bold transition-colors",
+                "rounded-lg border px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors",
                 range === opt.key
                   ? "border-slate-900 bg-slate-900 text-white"
                   : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
@@ -135,7 +135,7 @@ export function ReportsView() {
           variant="outline"
           onClick={handleExportAccountingCsv}
           disabled={paidOrders.length === 0}
-          className="h-10 gap-1.5 text-sm font-bold shrink-0"
+          className="h-10 gap-1.5 text-sm font-medium shrink-0"
         >
           <Download className="h-4 w-4" />
           <span>خروجی اکسل حسابداری (CSV)</span>
@@ -146,15 +146,15 @@ export function ReportsView() {
         <Card className="bg-white">
           <CardContent className="p-5 flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm font-bold text-slate-500">درآمد خالص بازه</p>
-              <p className="mt-2 text-2xl font-black text-slate-900 tabular-nums">
+              <p className="text-sm font-medium text-slate-500">درآمد خالص بازه</p>
+              <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
                 {formatPrice(kpis.totalRevenue || 0)}
               </p>
-              <p className="mt-2 text-xs font-semibold text-emerald-700">
+              <p className="mt-2 text-xs font-medium text-emerald-700">
                 {formatNumber(kpis.ordersCount || 0)} سفارش پرداخت‌شده موفق
               </p>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600 shrink-0">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 shrink-0">
               <Banknote className="h-5 w-5" />
             </div>
           </CardContent>
@@ -163,15 +163,15 @@ export function ReportsView() {
         <Card className="bg-white">
           <CardContent className="p-5 flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm font-bold text-slate-500">میانگین ارزش هر سفارش</p>
-              <p className="mt-2 text-2xl font-black text-slate-900 tabular-nums">
+              <p className="text-sm font-medium text-slate-500">میانگین ارزش هر سفارش</p>
+              <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
                 {formatPrice(kpis.avgOrderValue || 0)}
               </p>
-              <p className="mt-2 text-xs font-semibold text-slate-500">
+              <p className="mt-2 text-xs font-medium text-slate-500">
                 میانگین سبد در سفارش‌های موفق
               </p>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-sky-600 shrink-0">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600 shrink-0">
               <TrendingUp className="h-5 w-5" />
             </div>
           </CardContent>
@@ -180,15 +180,15 @@ export function ReportsView() {
         <Card className="bg-white">
           <CardContent className="p-5 flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm font-bold text-slate-500">کل تخفیف‌های اعطاشده</p>
-              <p className="mt-2 text-2xl font-black text-orange-600 tabular-nums">
+              <p className="text-sm font-medium text-slate-500">کل تخفیف‌های اعطاشده</p>
+              <p className="mt-2 text-2xl font-bold text-orange-600 tabular-nums">
                 {formatPrice(kpis.totalDiscounts || 0)}
               </p>
-              <p className="mt-2 text-xs font-semibold text-slate-500">
+              <p className="mt-2 text-xs font-medium text-slate-500">
                 مجموع تخفیف روی قیمت قطعات
               </p>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-200 bg-orange-50 text-accent shrink-0">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-accent shrink-0">
               <Percent className="h-5 w-5" />
             </div>
           </CardContent>
@@ -197,11 +197,11 @@ export function ReportsView() {
         <Card className="bg-white">
           <CardContent className="p-5 flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm font-bold text-slate-500">تعداد کل فاکتورها</p>
-              <p className="mt-2 text-2xl font-black text-slate-900 tabular-nums">
+              <p className="text-sm font-medium text-slate-500">تعداد کل فاکتورها</p>
+              <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
                 {formatNumber(kpis.ordersCount || 0)} فاکتور
               </p>
-              <p className="mt-2 text-xs font-semibold text-slate-500">
+              <p className="mt-2 text-xs font-medium text-slate-500">
                 در {formatNumber(salesByProvince.length)} استان کشور
               </p>
             </div>
@@ -215,7 +215,7 @@ export function ReportsView() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <Card className="bg-white lg:col-span-7">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base sm:text-lg font-black">
+            <CardTitle className="flex items-center gap-2 text-base sm:text-lg font-semibold">
               <BarChart3 className="h-5 w-5 text-accent" />
               <span>روند فروش روزانه</span>
             </CardTitle>
@@ -237,10 +237,10 @@ export function ReportsView() {
                   return (
                     <div key={row.date} className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs sm:text-sm">
-                        <span className="font-bold text-slate-700">
+                        <span className="font-medium text-slate-700">
                           {formatPersianDate(row.date, false)}
                         </span>
-                        <span className="font-black text-slate-900 tabular-nums">
+                        <span className="font-semibold text-slate-900 tabular-nums">
                           {formatPrice(row.revenue)} ({formatNumber(row.ordersCount)} سفارش)
                         </span>
                       </div>
@@ -260,7 +260,7 @@ export function ReportsView() {
 
         <Card className="bg-white lg:col-span-5">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base sm:text-lg font-black">
+            <CardTitle className="flex items-center gap-2 text-base sm:text-lg font-semibold">
               <MapPin className="h-5 w-5 text-accent" />
               <span>فروش بر اساس استان</span>
             </CardTitle>
@@ -275,12 +275,12 @@ export function ReportsView() {
                   className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm"
                 >
                   <div>
-                    <p className="font-bold text-slate-900">{prov.province}</p>
+                    <p className="font-medium text-slate-900">{prov.province}</p>
                     <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
                       {formatNumber(prov.ordersCount)} سفارش
                     </p>
                   </div>
-                  <span className="font-black text-slate-900 tabular-nums">
+                  <span className="font-semibold text-slate-900 tabular-nums">
                     {formatPrice(prov.revenue)}
                   </span>
                 </div>
@@ -293,7 +293,7 @@ export function ReportsView() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <Card className="bg-white lg:col-span-7 overflow-hidden">
           <CardHeader>
-            <CardTitle className="text-base sm:text-lg font-black">
+            <CardTitle className="text-base sm:text-lg font-semibold">
               پرفروش‌ترین قطعات و پک‌ها
             </CardTitle>
           </CardHeader>
@@ -311,7 +311,7 @@ export function ReportsView() {
                 {topProducts.map((item) => (
                   <TableRow key={item.id}>
                     <TableCell>
-                      <div className="text-sm font-bold text-slate-900 line-clamp-1 max-w-xs">
+                      <div className="text-sm font-medium text-slate-900 line-clamp-1 max-w-xs">
                         {item.title}
                       </div>
                       <div className="text-xs font-mono text-slate-400">{item.sku}</div>
@@ -324,7 +324,7 @@ export function ReportsView() {
                         {formatNumber(item.salesCount)} عدد
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-sm font-extrabold text-slate-900 tabular-nums whitespace-nowrap">
+                    <TableCell className="text-sm font-semibold text-slate-900 tabular-nums whitespace-nowrap">
                       {formatPrice(item.estimatedRevenue)}
                     </TableCell>
                   </TableRow>
@@ -336,7 +336,7 @@ export function ReportsView() {
 
         <Card className="bg-white lg:col-span-5">
           <CardHeader>
-            <CardTitle className="text-base sm:text-lg font-black">
+            <CardTitle className="text-base sm:text-lg font-semibold">
               سهم فروش برندهای تولیدکننده
             </CardTitle>
           </CardHeader>
@@ -344,8 +344,8 @@ export function ReportsView() {
             {topBrands.map((b) => (
               <div key={b.brandName} className="space-y-1.5">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-bold text-slate-800">{b.brandName}</span>
-                  <span className="font-extrabold text-slate-900 tabular-nums">
+                  <span className="font-medium text-slate-800">{b.brandName}</span>
+                  <span className="font-semibold text-slate-900 tabular-nums">
                     {formatNumber(b.sharePercent)}٪ ({formatNumber(b.salesCount)} عدد)
                   </span>
                 </div>

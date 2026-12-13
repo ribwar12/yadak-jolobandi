@@ -143,7 +143,7 @@ export function PostFormDialog({ open, onOpenChange, post = null }) {
                 placeholder="مثلاً: علت صدای تق‌تق جلوبندی پژو ۲۰۶"
               />
               {errors.title && (
-                <p className="text-xs font-semibold text-red-600">
+                <p className="text-xs font-medium text-red-600">
                   {errors.title.message}
                 </p>
               )}
@@ -263,7 +263,7 @@ export function PostFormDialog({ open, onOpenChange, post = null }) {
                   variant="outline"
                   size="sm"
                   onClick={() => setMediaPickerOpen(true)}
-                  className="h-7 px-2 gap-1 text-xs font-bold"
+                  className="h-7 px-2 gap-1 text-xs font-medium"
                 >
                   <Images className="h-3.5 w-3.5 text-accent" />
                   <span>کتابخانه رسانه</span>
@@ -295,7 +295,7 @@ export function PostFormDialog({ open, onOpenChange, post = null }) {
                 className="flex w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               />
               {errors.excerpt && (
-                <p className="text-xs font-semibold text-red-600">
+                <p className="text-xs font-medium text-red-600">
                   {errors.excerpt.message}
                 </p>
               )}
@@ -310,7 +310,7 @@ export function PostFormDialog({ open, onOpenChange, post = null }) {
                 className="flex w-full rounded-lg border border-input bg-background px-3 py-2 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               />
               {errors.content && (
-                <p className="text-xs font-semibold text-red-600">
+                <p className="text-xs font-medium text-red-600">
                   {errors.content.message}
                 </p>
               )}
@@ -339,7 +339,7 @@ export function PostFormDialog({ open, onOpenChange, post = null }) {
             <Button
               type="submit"
               disabled={isPending}
-              className="bg-accent hover:bg-orange-700 text-white text-sm font-bold"
+              className="bg-accent hover:bg-orange-700 text-white text-sm font-medium"
             >
               {isPending && <Loader2 className="h-4 w-4 animate-spin ml-2" />}
               {isEditing ? "ذخیره تغییرات مقاله" : "ثبت و انتشار مقاله"}

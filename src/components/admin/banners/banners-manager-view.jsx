@@ -67,7 +67,7 @@ export function BannersManagerView() {
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-slate-600">
+        <p className="text-sm font-medium text-slate-600">
           اسلایدهای فعال به ترتیب از شماره کوچک‌تر به بزرگ‌تر در بنر اصلی صفحه اول نمایش
           داده می‌شوند.
         </p>
@@ -75,7 +75,7 @@ export function BannersManagerView() {
         <Button
           type="button"
           onClick={() => setDialogState({ open: true, item: null })}
-          className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-bold gap-1.5 shrink-0"
+          className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-medium gap-1.5 shrink-0"
         >
           <Plus className="h-4 w-4" />
           <span>افزودن بنر جدید</span>
@@ -127,7 +127,7 @@ export function BannersManagerView() {
                         <span />
                       )}
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-600">
+                        <span className="text-xs font-medium text-slate-600">
                           {banner.isActive !== false ? "فعال در سایت" : "پیش‌نویس / مخفی"}
                         </span>
                         <Switch
@@ -142,7 +142,7 @@ export function BannersManagerView() {
                       </div>
                     </div>
 
-                    <h3 className="text-base sm:text-lg font-black text-slate-900">
+                    <h3 className="text-base sm:text-lg font-semibold text-slate-900">
                       {banner.title}
                     </h3>
                     {banner.subtitle && (
@@ -167,7 +167,7 @@ export function BannersManagerView() {
                         variant="outline"
                         disabled={idx === 0 || updateBanner.isPending}
                         onClick={() => handleMove(idx, -1)}
-                        className="h-9 gap-1 text-xs font-bold"
+                        className="h-9 gap-1 text-xs font-medium"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
                         <span>بالاتر</span>
@@ -178,7 +178,7 @@ export function BannersManagerView() {
                         variant="outline"
                         disabled={idx === banners.length - 1 || updateBanner.isPending}
                         onClick={() => handleMove(idx, 1)}
-                        className="h-9 gap-1 text-xs font-bold"
+                        className="h-9 gap-1 text-xs font-medium"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
                         <span>پایین‌تر</span>
@@ -191,7 +191,7 @@ export function BannersManagerView() {
                         size="sm"
                         variant="outline"
                         onClick={() => setDialogState({ open: true, item: banner })}
-                        className="h-9 gap-1.5 text-xs sm:text-sm font-bold"
+                        className="h-9 gap-1.5 text-xs sm:text-sm font-medium"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
                         <span>ویرایش</span>

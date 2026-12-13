@@ -71,17 +71,17 @@ export function ActionInboxWidget({ kpis }) {
   const totalTasks = visibleItems.reduce((sum, item) => sum + item.count, 0);
 
   const toneClasses = {
-    orange: "bg-orange-50 text-accent border-orange-200",
-    sky: "bg-sky-50 text-sky-700 border-sky-200",
-    amber: "bg-amber-50 text-amber-700 border-amber-200",
-    red: "bg-red-50 text-red-700 border-red-200",
+    orange: "bg-orange-50 text-accent",
+    sky: "bg-sky-50 text-sky-700",
+    amber: "bg-amber-50 text-amber-700",
+    red: "bg-red-50 text-red-700",
   };
 
   return (
     <Card className="bg-white h-full flex flex-col justify-between">
       <CardHeader className="pb-3 flex flex-row items-center justify-between gap-2">
         <div>
-          <CardTitle className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+          <CardTitle className="text-base sm:text-lg font-semibold text-slate-900 flex items-center gap-2">
             <Inbox className="h-5 w-5 text-accent" />
             <span>صندوق کارهای امروز</span>
           </CardTitle>
@@ -92,7 +92,7 @@ export function ActionInboxWidget({ kpis }) {
 
         <Badge
           variant={totalTasks > 0 ? "warning" : "success"}
-          className="text-xs font-extrabold tabular-nums shrink-0"
+          className="text-xs font-semibold tabular-nums shrink-0"
         >
           {formatNumber(totalTasks)} مورد
         </Badge>
@@ -117,16 +117,16 @@ export function ActionInboxWidget({ kpis }) {
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={cn(
-                      "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
+                      "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
                       hasItems
                         ? toneClasses[item.tone]
-                        : "bg-slate-100 text-slate-400 border-slate-200"
+                        : "bg-slate-100 text-slate-400"
                     )}
                   >
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-slate-900 group-hover:text-accent transition-colors">
+                    <p className="truncate text-sm font-medium text-slate-900 group-hover:text-accent transition-colors">
                       {item.title}
                     </p>
                     <p className="truncate text-xs text-slate-500 mt-0.5">
@@ -138,7 +138,7 @@ export function ActionInboxWidget({ kpis }) {
                 <div className="flex items-center gap-2 shrink-0">
                   <span
                     className={cn(
-                      "rounded-full px-2.5 py-0.5 text-xs font-extrabold tabular-nums",
+                      "rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums",
                       hasItems
                         ? "bg-slate-900 text-white"
                         : "bg-slate-100 text-slate-500"
@@ -154,7 +154,7 @@ export function ActionInboxWidget({ kpis }) {
         </div>
 
         {totalTasks === 0 && (
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-bold text-emerald-800">
+          <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
             <span>تمام کارهای عملیاتی امروز رسیدگی شده‌اند.</span>
           </div>

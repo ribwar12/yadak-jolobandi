@@ -19,17 +19,17 @@ export function AdminPermissionGuard({ permission, children }) {
     return (
       <div className="py-12">
         <div className="mx-auto max-w-lg flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-amber-600 border border-amber-200">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-amber-600">
             <ShieldAlert className="h-7 w-7" />
           </div>
-          <h2 className="mb-2 text-lg font-black text-slate-900">
+          <h2 className="mb-2 text-lg font-semibold text-slate-900">
             دسترسی شما به این بخش محدود است
           </h2>
           <p className="mb-6 text-sm leading-relaxed text-slate-500">
             برای دسترسی به این صفحه، سطح دسترسی لازم برای حساب کاربری شما فعال
             نشده است. در صورت نیاز با مدیر ارشد هماهنگ کنید.
           </p>
-          <Button asChild variant="accent" className="font-bold text-sm">
+          <Button asChild variant="accent" className="font-medium text-sm">
             <Link href={fallbackHref}>
               {fallbackHref === "/" ? "بازگشت به فروشگاه" : "ورود به بخش مجاز"}
             </Link>

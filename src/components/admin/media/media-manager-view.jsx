@@ -121,8 +121,8 @@ export function MediaManagerView() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="bg-white p-4 flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500">تعداد کل فایل‌ها</p>
-            <p className="text-2xl font-black text-slate-900 mt-1 tabular-nums">
+            <p className="text-xs font-medium text-slate-500">تعداد کل فایل‌ها</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
               {formatNumber(folderCounts.all || 0)} تصویر
             </p>
           </div>
@@ -133,8 +133,8 @@ export function MediaManagerView() {
 
         <Card className="bg-white p-4 flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500">تصاویر محصولات</p>
-            <p className="text-2xl font-black text-slate-900 mt-1 tabular-nums">
+            <p className="text-xs font-medium text-slate-500">تصاویر محصولات</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
               {formatNumber(folderCounts.products || 0)} فایل
             </p>
           </div>
@@ -145,8 +145,8 @@ export function MediaManagerView() {
 
         <Card className="bg-white p-4 flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold text-slate-500">حجم کل کتابخانه</p>
-            <p className="text-2xl font-black text-slate-900 mt-1 tabular-nums">
+            <p className="text-xs font-medium text-slate-500">حجم کل کتابخانه</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
               {formatFileSize(totalSizeBytes)}
             </p>
           </div>
@@ -158,7 +158,7 @@ export function MediaManagerView() {
 
       <Card className="bg-white p-5">
         <div className="mb-4">
-          <h2 className="text-base font-black text-slate-900">آپلود تصویر جدید</h2>
+          <h2 className="text-base font-semibold text-slate-900">آپلود تصویر جدید</h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             تصاویر آپلودشده در کتابخانه ذخیره می‌شوند و بلافاصله در فرم افزودن یا ویرایش
             محصولات، بنرها و مقالات قابل انتخاب هستند.
@@ -182,9 +182,9 @@ export function MediaManagerView() {
                   type="button"
                   onClick={() => setFolderFilter(f.value)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors",
+                    "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs sm:text-sm font-medium transition-colors",
                     active
-                      ? "border-accent bg-orange-50 text-accent"
+                      ? "border-transparent bg-orange-50 text-accent"
                       : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                   )}
                 >
@@ -267,7 +267,7 @@ export function MediaManagerView() {
 
                   <div className="p-3 space-y-1">
                     <p
-                      className="text-sm font-bold text-slate-900 truncate"
+                      className="text-sm font-medium text-slate-900 truncate"
                       title={item.title}
                     >
                       {item.title}
@@ -296,7 +296,7 @@ export function MediaManagerView() {
                     variant="ghost"
                     size="sm"
                     onClick={() => handleCopyUrl(item.url)}
-                    className="h-8 px-2 text-xs font-semibold text-slate-600 hover:text-slate-900 gap-1"
+                    className="h-8 px-2 text-xs font-medium text-slate-600 hover:text-slate-900 gap-1"
                     title="کپی آدرس تصویر"
                   >
                     <Copy className="h-3.5 w-3.5" />
@@ -410,7 +410,7 @@ export function MediaManagerView() {
               <Button
                 type="submit"
                 disabled={updateMedia.isPending}
-                className="bg-accent hover:bg-orange-700 text-white font-bold"
+                className="bg-accent hover:bg-orange-700 text-white font-medium"
               >
                 {updateMedia.isPending && (
                   <Loader2 className="h-4 w-4 animate-spin ml-2" />
@@ -461,7 +461,7 @@ export function MediaManagerView() {
               variant="destructive"
               onClick={handleConfirmDelete}
               disabled={deleteMedia.isPending || (deleteTarget?.usageCount || 0) > 0}
-              className="font-bold"
+              className="font-medium"
             >
               {deleteMedia.isPending && <Loader2 className="h-4 w-4 animate-spin ml-2" />}
               حذف نهایی تصویر

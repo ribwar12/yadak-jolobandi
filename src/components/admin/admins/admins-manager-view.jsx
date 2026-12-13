@@ -97,8 +97,8 @@ export function AdminsManagerView() {
         <Card className="bg-white">
           <CardContent className="p-5 flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-bold text-slate-500">کل مدیران سیستم</p>
-              <p className="mt-1.5 text-2xl font-black text-slate-900 tabular-nums">
+              <p className="text-sm font-medium text-slate-500">کل مدیران سیستم</p>
+              <p className="mt-1.5 text-2xl font-bold text-slate-900 tabular-nums">
                 {formatNumber(summary.total)} نفر
               </p>
             </div>
@@ -111,12 +111,12 @@ export function AdminsManagerView() {
         <Card className="bg-white">
           <CardContent className="p-5 flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-bold text-slate-500">حساب‌های فعال</p>
-              <p className="mt-1.5 text-2xl font-black text-emerald-700 tabular-nums">
+              <p className="text-sm font-medium text-slate-500">حساب‌های فعال</p>
+              <p className="mt-1.5 text-2xl font-bold text-emerald-700 tabular-nums">
                 {formatNumber(summary.active)} نفر
               </p>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
               <CheckCircle2 className="h-5 w-5" />
             </div>
           </CardContent>
@@ -125,12 +125,12 @@ export function AdminsManagerView() {
         <Card className="bg-white">
           <CardContent className="p-5 flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-bold text-slate-500">مدیران ارشد (دسترسی کامل)</p>
-              <p className="mt-1.5 text-2xl font-black text-orange-600 tabular-nums">
+              <p className="text-sm font-medium text-slate-500">مدیران ارشد (دسترسی کامل)</p>
+              <p className="mt-1.5 text-2xl font-bold text-orange-600 tabular-nums">
                 {formatNumber(summary.superAdmins)} نفر
               </p>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-200 bg-orange-50 text-accent">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-accent">
               <ShieldCheck className="h-5 w-5" />
             </div>
           </CardContent>
@@ -168,7 +168,7 @@ export function AdminsManagerView() {
           <Button
             type="button"
             onClick={() => setDialogState({ open: true, item: null })}
-            className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-bold gap-2 shrink-0"
+            className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-medium gap-2 shrink-0"
           >
             <UserPlus className="h-4 w-4" />
             <span>افزودن مدیر جدید</span>
@@ -218,7 +218,7 @@ export function AdminsManagerView() {
                   <TableRow key={admin.id}>
                     <TableCell>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-bold text-slate-900">
+                        <span className="text-sm font-medium text-slate-900">
                           {admin.fullName || admin.username}
                         </span>
                         {isSelf && (

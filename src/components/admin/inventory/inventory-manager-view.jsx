@@ -335,24 +335,24 @@ export function InventoryManagerView() {
       label: "موجودی کافی (بیش از ۵)",
       count: inStockCount,
       icon: CheckCircle2,
-      activeClass: "border-emerald-500 ring-2 ring-emerald-100",
-      iconClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      activeClass: "border-slate-900 ring-1 ring-slate-900",
+      iconClass: "bg-emerald-50 text-emerald-700",
     },
     {
       key: "low",
       label: "رو به اتمام (۱ تا ۵ عدد)",
       count: lowOnlyCount,
       icon: AlertTriangle,
-      activeClass: "border-amber-500 ring-2 ring-amber-100",
-      iconClass: "bg-amber-50 text-amber-700 border-amber-200",
+      activeClass: "border-slate-900 ring-1 ring-slate-900",
+      iconClass: "bg-amber-50 text-amber-700",
     },
     {
       key: "out",
       label: "ناموجود (نیازمند شارژ)",
       count: outCount,
       icon: AlertCircle,
-      activeClass: "border-red-500 ring-2 ring-red-100",
-      iconClass: "bg-red-50 text-red-700 border-red-200",
+      activeClass: "border-slate-900 ring-1 ring-slate-900",
+      iconClass: "bg-red-50 text-red-700",
     },
   ];
 
@@ -377,16 +377,16 @@ export function InventoryManagerView() {
                 )}
               >
                 <div>
-                  <p className="text-xs sm:text-sm font-bold text-slate-500">
+                  <p className="text-xs sm:text-sm font-medium text-slate-500">
                     {card.label}
                   </p>
-                  <p className="mt-1.5 text-2xl font-black text-slate-900 tabular-nums">
+                  <p className="mt-1.5 text-2xl font-bold text-slate-900 tabular-nums">
                     {formatNumber(card.count)} قلم
                   </p>
                 </div>
                 <div
                   className={cn(
-                    "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border",
+                    "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
                     card.iconClass
                   )}
                 >
@@ -459,7 +459,7 @@ export function InventoryManagerView() {
             variant="outline"
             onClick={handleExportCsv}
             disabled={products.length === 0}
-            className="h-10 gap-1.5 text-sm font-bold shrink-0"
+            className="h-10 gap-1.5 text-sm font-medium shrink-0"
           >
             <Download className="h-4 w-4" />
             <span>خروجی انبار CSV</span>
@@ -478,7 +478,7 @@ export function InventoryManagerView() {
                   type="button"
                   onClick={() => setViewMode(mode.key)}
                   className={cn(
-                    "rounded-md px-3 py-1 text-xs font-bold transition-colors",
+                    "rounded-md px-3 py-1 text-xs font-medium transition-colors",
                     viewMode === mode.key
                       ? "bg-slate-900 text-white shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
@@ -494,7 +494,7 @@ export function InventoryManagerView() {
               variant="outline"
               size="sm"
               onClick={() => setShowBulkPricing((prev) => !prev)}
-              className="h-9 gap-1.5 text-xs font-bold"
+              className="h-9 gap-1.5 text-xs font-medium"
             >
               <TrendingUp className="h-3.5 w-3.5 text-accent" />
               <span>بروزرسانی گروهی قیمت</span>
@@ -507,14 +507,14 @@ export function InventoryManagerView() {
             </Button>
           </div>
 
-          <span className="text-xs sm:text-sm font-semibold text-slate-500 tabular-nums">
+          <span className="text-xs sm:text-sm font-medium text-slate-500 tabular-nums">
             نمایش {formatNumber(products.length)} کالا (مرتب‌شده از کمترین موجودی)
           </span>
         </div>
 
         {showBulkPricing && (
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <span className="text-xs sm:text-sm font-bold text-slate-700 ml-1">
+            <span className="text-xs sm:text-sm font-medium text-slate-700 ml-1">
               تغییر درصدی قیمت{" "}
               {selectedIds.length > 0
                 ? `(${formatNumber(selectedIds.length)} ردیف انتخاب‌شده)`
@@ -527,7 +527,7 @@ export function InventoryManagerView() {
               size="sm"
               variant="outline"
               onClick={() => applyPercentageChange(5)}
-              className="h-9 bg-white text-xs sm:text-sm font-bold"
+              className="h-9 bg-white text-xs sm:text-sm font-medium"
             >
               +۵٪ تورم
             </Button>
@@ -536,7 +536,7 @@ export function InventoryManagerView() {
               size="sm"
               variant="outline"
               onClick={() => applyPercentageChange(10)}
-              className="h-9 bg-white text-xs sm:text-sm font-bold"
+              className="h-9 bg-white text-xs sm:text-sm font-medium"
             >
               +۱۰٪ کارخانه
             </Button>
@@ -545,7 +545,7 @@ export function InventoryManagerView() {
               size="sm"
               variant="outline"
               onClick={() => applyPercentageChange(-5)}
-              className="h-9 bg-white text-xs sm:text-sm font-bold"
+              className="h-9 bg-white text-xs sm:text-sm font-medium"
             >
               -۵٪ تخفیف
             </Button>
@@ -563,7 +563,7 @@ export function InventoryManagerView() {
                 size="sm"
                 variant="secondary"
                 onClick={() => applyPercentageChange(customPercent)}
-                className="h-9 text-xs sm:text-sm font-bold"
+                className="h-9 text-xs sm:text-sm font-medium"
               >
                 اعمال
               </Button>
@@ -661,7 +661,7 @@ export function InventoryManagerView() {
                         />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <p className="text-sm font-bold text-slate-900 line-clamp-1">
+                            <p className="text-sm font-medium text-slate-900 line-clamp-1">
                               {product.title}
                             </p>
                             {isDirty && (
@@ -671,7 +671,7 @@ export function InventoryManagerView() {
                             )}
                           </div>
                           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                            <span className="font-mono font-semibold text-slate-700">
+                            <span className="font-mono font-medium text-slate-700">
                               {product.sku}
                             </span>
                             <span>•</span>
@@ -682,7 +682,7 @@ export function InventoryManagerView() {
                             </span>
                           </div>
                           {rowError && (
-                            <p className="mt-1 text-xs font-bold text-red-600">
+                            <p className="mt-1 text-xs font-medium text-red-600">
                               {rowError}
                             </p>
                           )}
@@ -713,7 +713,7 @@ export function InventoryManagerView() {
                             )
                           }
                           className={cn(
-                            "h-9 w-16 text-center font-mono text-sm font-bold tabular-nums",
+                            "h-9 w-16 text-center font-mono text-sm font-medium tabular-nums",
                             edits[product.id]?.stock !== undefined &&
                               "border-amber-400 bg-white"
                           )}
@@ -733,7 +733,7 @@ export function InventoryManagerView() {
                           variant="outline"
                           size="sm"
                           onClick={() => adjustStock(product, 5)}
-                          className="h-9 px-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50 shrink-0 tabular-nums"
+                          className="h-9 px-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50 shrink-0 tabular-nums"
                           title="افزودن ۵ عدد به موجودی"
                         >
                           +۵
@@ -743,7 +743,7 @@ export function InventoryManagerView() {
                           variant="outline"
                           size="sm"
                           onClick={() => adjustStock(product, 10)}
-                          className="h-9 px-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50 shrink-0 tabular-nums"
+                          className="h-9 px-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50 shrink-0 tabular-nums"
                           title="افزودن ۱۰ عدد به موجودی"
                         >
                           +۱۰
@@ -751,7 +751,7 @@ export function InventoryManagerView() {
                       </div>
                       <p
                         className={cn(
-                          "mt-1 text-xs font-bold",
+                          "mt-1 text-xs font-medium",
                           Number(vals.stock) <= 0
                             ? "text-red-600"
                             : Number(vals.stock) <= 5
@@ -779,7 +779,7 @@ export function InventoryManagerView() {
                           )
                         }
                         className={cn(
-                          "h-9 text-left font-mono text-sm font-bold tabular-nums",
+                          "h-9 text-left font-mono text-sm font-medium tabular-nums",
                           edits[product.id]?.price !== undefined &&
                             "border-amber-400 bg-white"
                         )}
@@ -814,13 +814,13 @@ export function InventoryManagerView() {
                             )
                           }
                           className={cn(
-                            "h-9 text-left font-mono text-sm font-bold tabular-nums",
+                            "h-9 text-left font-mono text-sm font-medium tabular-nums",
                             edits[product.id]?.discountPrice !== undefined &&
                               "border-amber-400 bg-white"
                           )}
                         />
                         {liveDiscountPercent > 0 && (
-                          <p className="mt-1 text-xs font-bold text-emerald-700 tabular-nums">
+                          <p className="mt-1 text-xs font-medium text-emerald-700 tabular-nums">
                             {formatNumber(liveDiscountPercent)}٪ تخفیف
                           </p>
                         )}
@@ -848,15 +848,15 @@ export function InventoryManagerView() {
         <div className="sticky bottom-4 z-40 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3.5 text-white shadow-2xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <Badge className="bg-amber-500 text-slate-950 text-xs font-black tabular-nums">
+              <Badge className="bg-amber-500 text-slate-950 text-xs font-semibold tabular-nums">
                 {formatNumber(dirtyCount)} کالا
               </Badge>
               <div className="text-sm">
-                <p className="font-extrabold">
+                <p className="font-semibold">
                   {formatNumber(dirtyCount)} کالا در جدول ویرایش شده و آماده ثبت است
                 </p>
                 {hasErrors && (
-                  <p className="text-xs text-red-300 font-semibold mt-0.5">
+                  <p className="text-xs text-red-300 font-medium mt-0.5">
                     لطفاً خطاهای قرمز رنگ جدول را پیش از ذخیره اصلاح کنید.
                   </p>
                 )}
@@ -878,7 +878,7 @@ export function InventoryManagerView() {
                 type="button"
                 onClick={handleSaveAll}
                 disabled={hasErrors || bulkMutation.isPending}
-                className="h-9 bg-accent hover:bg-orange-700 text-white gap-1.5 text-sm font-extrabold"
+                className="h-9 bg-accent hover:bg-orange-700 text-white gap-1.5 text-sm font-semibold"
               >
                 {bulkMutation.isPending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

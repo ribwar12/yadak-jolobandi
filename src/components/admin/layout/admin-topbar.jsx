@@ -73,10 +73,10 @@ export function AdminTopbar({
             </Button>
           )}
           <div className="min-w-0">
-            <h1 className="truncate text-lg sm:text-xl font-black text-slate-900">
+            <h1 className="truncate text-lg sm:text-xl font-bold text-slate-900">
               {currentNav.label}
             </h1>
-            <p className="hidden sm:block text-xs font-medium text-slate-500 mt-0.5">
+            <p className="hidden sm:block text-xs font-normal text-slate-500 mt-0.5">
               کنترل مرکزی قطعات جلوبندی، تعرفه‌ها و سفارش‌های مشتریان
             </p>
           </div>
@@ -98,7 +98,7 @@ export function AdminTopbar({
             variant="outline"
             size="sm"
             onClick={handleRefresh}
-            className="h-9 gap-1.5 text-sm font-bold text-slate-700"
+            className="h-9 gap-1.5 text-sm font-medium text-slate-700"
             title="بروزرسانی داده‌ها"
           >
             <RefreshCw className="h-4 w-4" />

@@ -204,7 +204,7 @@ export function SettingsFormView() {
           <TabsContent value="general" className="space-y-6">
             <Card className="bg-white">
               <CardHeader>
-                <CardTitle className="text-base sm:text-lg font-black">
+                <CardTitle className="text-base sm:text-lg font-semibold">
                   هویت فروشگاه و اطلاعات تماس
                 </CardTitle>
               </CardHeader>
@@ -276,7 +276,7 @@ export function SettingsFormView() {
 
             <Card className="bg-white">
               <CardHeader>
-                <CardTitle className="text-base sm:text-lg font-black">
+                <CardTitle className="text-base sm:text-lg font-semibold">
                   بنرهای اطلاع‌رسانی و صفحه اصلی
                 </CardTitle>
               </CardHeader>
@@ -312,7 +312,7 @@ export function SettingsFormView() {
 
             <Card className="bg-white">
               <CardHeader>
-                <CardTitle className="text-base sm:text-lg font-black">
+                <CardTitle className="text-base sm:text-lg font-semibold">
                   تنظیمات ارسال و تعرفه حمل‌ونقل
                 </CardTitle>
               </CardHeader>
@@ -339,13 +339,13 @@ export function SettingsFormView() {
                       className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-black text-slate-900">
+                        <span className="text-sm font-semibold text-slate-900">
                           روش ارسال ({field.id})
                         </span>
                       </div>
 
                       <div className="space-y-1">
-                        <Label className="text-xs font-bold">عنوان</Label>
+                        <Label className="text-xs font-medium">عنوان</Label>
                         <Input
                           {...register(`shippingMethods.${idx}.title`)}
                           className="text-sm bg-white"
@@ -353,7 +353,7 @@ export function SettingsFormView() {
                       </div>
 
                       <div className="space-y-1">
-                        <Label className="text-xs font-bold">هزینه پایه (تومان)</Label>
+                        <Label className="text-xs font-medium">هزینه پایه (تومان)</Label>
                         <Input
                           dir="ltr"
                           {...register(`shippingMethods.${idx}.baseCost`)}
@@ -362,7 +362,7 @@ export function SettingsFormView() {
                       </div>
 
                       <div className="space-y-1">
-                        <Label className="text-xs font-bold">برچسب کوتاه</Label>
+                        <Label className="text-xs font-medium">برچسب کوتاه</Label>
                         <Input
                           {...register(`shippingMethods.${idx}.badge`)}
                           className="text-sm bg-white"
@@ -370,7 +370,7 @@ export function SettingsFormView() {
                       </div>
 
                       <div className="space-y-1">
-                        <Label className="text-xs font-bold">توضیحات</Label>
+                        <Label className="text-xs font-medium">توضیحات</Label>
                         <Input
                           {...register(`shippingMethods.${idx}.description`)}
                           className="text-sm bg-white"
@@ -382,16 +382,16 @@ export function SettingsFormView() {
               </CardContent>
             </Card>
 
-            <Card className="bg-white border-amber-200">
+            <Card className="bg-white">
               <CardHeader>
-                <CardTitle className="text-base sm:text-lg font-black text-amber-900">
+                <CardTitle className="text-base sm:text-lg font-semibold text-amber-900">
                   وضعیت اضطراری نوسان بازار
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <label className="flex items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 p-4 cursor-pointer">
+                <label className="flex items-center justify-between gap-4 rounded-xl bg-amber-50 p-4 cursor-pointer">
                   <div>
-                    <p className="text-sm font-black text-amber-950">
+                    <p className="text-sm font-semibold text-amber-950">
                       فعال‌سازی حالت نوسان قیمت (توقف ثبت سفارش آنلاین)
                     </p>
                     <p className="text-xs sm:text-sm text-amber-800 mt-1">
@@ -429,14 +429,14 @@ export function SettingsFormView() {
           <TabsContent value="sms" className="space-y-6">
             <Card className="bg-white">
               <CardHeader>
-                <CardTitle className="text-base sm:text-lg font-black">
+                <CardTitle className="text-base sm:text-lg font-semibold">
                   تنظیمات درگاه پیامک و ارسال خودکار
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <label className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 cursor-pointer">
                   <div>
-                    <p className="text-sm font-black text-slate-900">
+                    <p className="text-sm font-semibold text-slate-900">
                       ارسال خودکار پیامک‌های وضعیت سفارش و هشدار انبار
                     </p>
                     <p className="text-xs text-slate-600 mt-1">
@@ -484,7 +484,7 @@ export function SettingsFormView() {
               {SMS_TEMPLATE_META.map((item) => (
                 <Card key={item.key} className="bg-white">
                   <CardHeader className="pb-3">
-                    <CardTitle className="text-base font-black text-slate-900">
+                    <CardTitle className="text-base font-semibold text-slate-900">
                       {item.title}
                     </CardTitle>
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
@@ -494,7 +494,7 @@ export function SettingsFormView() {
                           key={tok}
                           type="button"
                           onClick={() => appendToken(item.key, tok)}
-                          className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700 hover:bg-orange-50 hover:border-orange-200 hover:text-accent transition-colors"
+                          className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs font-medium text-slate-700 hover:bg-orange-50 hover:border-orange-200 hover:text-accent transition-colors"
                         >
                           {tok}
                         </button>
@@ -509,7 +509,7 @@ export function SettingsFormView() {
                     />
                     <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-bold text-slate-500">
+                        <span className="text-xs font-medium text-slate-500">
                           پیش‌نمایش پیامک ارسالی
                         </span>
                         <Badge variant="secondary" className="text-xs tabular-nums">
@@ -531,7 +531,7 @@ export function SettingsFormView() {
           <Button
             type="submit"
             disabled={updateSettings.isPending}
-            className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-bold gap-2 px-6"
+            className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-medium gap-2 px-6"
           >
             {updateSettings.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -546,7 +546,7 @@ export function SettingsFormView() {
       {USE_MOCK && (
         <Card className="bg-white border-slate-200">
           <CardHeader>
-            <CardTitle className="text-base font-black text-slate-900">
+            <CardTitle className="text-base font-semibold text-slate-900">
               ابزارهای دیتابیس آزمایشی (حالت ماک)
             </CardTitle>
           </CardHeader>
@@ -559,7 +559,7 @@ export function SettingsFormView() {
               type="button"
               variant="outline"
               onClick={() => setResetDialogOpen(true)}
-              className="h-10 gap-1.5 text-sm font-bold shrink-0 text-red-600 border-red-200 hover:bg-red-50"
+              className="h-10 gap-1.5 text-sm font-medium shrink-0 border-transparent bg-red-50 text-red-700 hover:bg-red-100"
             >
               <RotateCcw className="h-4 w-4" />
               <span>بازنشانی داده‌های آزمایشی</span>

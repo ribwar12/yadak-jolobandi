@@ -245,10 +245,10 @@ export function AdminSidebar({
 
       <div className="mx-3 mt-3 rounded-xl border border-slate-800 bg-slate-800/60 px-3.5 py-3">
         <div className="flex items-center justify-between gap-2">
-          <p className="truncate text-sm font-bold text-white min-w-0">
+          <p className="truncate text-sm font-semibold text-white min-w-0">
             {user?.fullName || user?.username || "مدیر فروشگاه"}
           </p>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-400 border border-emerald-500/25 shrink-0">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-400 shrink-0">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             آنلاین
           </span>
@@ -275,12 +275,12 @@ export function AdminSidebar({
                   type="button"
                   onClick={() => toggleGroup(group.key)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between px-3 pb-1.5 text-xs font-bold text-slate-400 hover:text-slate-200 transition-colors"
+                  className="flex w-full items-center justify-between px-3 pb-1.5 text-xs font-medium text-slate-400 hover:text-slate-200 transition-colors"
                 >
                   <span className="flex items-center gap-2">
                     <span>{group.label}</span>
                     {!isOpen && groupPendingCount > 0 && (
-                      <span className="rounded-full bg-amber-500/90 px-2 py-0.5 text-xs font-extrabold text-slate-950 tabular-nums">
+                      <span className="rounded-full bg-amber-500/90 px-2 py-0.5 text-xs font-medium text-slate-950 tabular-nums">
                         {formatNumber(groupPendingCount)}
                       </span>
                     )}
@@ -293,7 +293,7 @@ export function AdminSidebar({
                   />
                 </button>
               ) : (
-                <div className="px-3 pb-1.5 text-xs font-bold text-slate-400">
+                <div className="px-3 pb-1.5 text-xs font-medium text-slate-400">
                   {group.label}
                 </div>
               )}
@@ -310,17 +310,17 @@ export function AdminSidebar({
                         href={item.href}
                         onClick={onNavigate}
                         className={cn(
-                          "flex items-center justify-between gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors",
+                          "flex items-center justify-between gap-2 rounded-lg px-3.5 py-2 text-sm transition-colors",
                           isActive
-                            ? "bg-accent/15 text-orange-300 border-r-2 border-accent font-bold"
-                            : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                            ? "bg-slate-800 text-white font-medium"
+                            : "font-normal text-slate-300 hover:bg-slate-800 hover:text-white"
                         )}
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
                           <Icon
                             className={cn(
                               "h-4 w-4 shrink-0",
-                              isActive ? "text-orange-400" : "text-slate-400"
+                              isActive ? "text-white" : "text-slate-400"
                             )}
                           />
                           <span className="truncate">{item.label}</span>
@@ -329,7 +329,7 @@ export function AdminSidebar({
                         {item.badgeText && (
                           <span
                             className={cn(
-                              "rounded border px-2 py-0.5 text-xs font-bold shrink-0",
+                              "rounded border px-2 py-0.5 text-xs font-medium shrink-0",
                               item.badgeClass
                             )}
                           >
@@ -338,13 +338,13 @@ export function AdminSidebar({
                         )}
 
                         {item.showOrderCount && pendingOrdersCount > 0 && (
-                          <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-extrabold text-white tabular-nums shrink-0">
+                          <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-white tabular-nums shrink-0">
                             {formatNumber(pendingOrdersCount)}
                           </span>
                         )}
 
                         {item.showPendingReviewCount && pendingReviewsCount > 0 && (
-                          <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-extrabold text-slate-950 tabular-nums shrink-0">
+                          <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-medium text-slate-950 tabular-nums shrink-0">
                             {formatNumber(pendingReviewsCount)}
                           </span>
                         )}
@@ -362,7 +362,7 @@ export function AdminSidebar({
         <Link
           href="/"
           onClick={onNavigate}
-          className="flex items-center justify-between rounded-lg border border-slate-700/80 bg-slate-800/50 px-3.5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-slate-800 hover:text-white transition-colors"
+          className="flex items-center justify-between rounded-lg border border-slate-700/80 bg-slate-800/50 px-3.5 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition-colors"
         >
           <span>مشاهده نمای فروشگاه</span>
           <ExternalLink className="h-4 w-4 text-slate-400" />
@@ -371,7 +371,7 @@ export function AdminSidebar({
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-bold text-red-400 hover:bg-red-500/10 transition-colors"
+          className="flex w-full items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-red-400 hover:bg-red-500/10 transition-colors"
         >
           <LogOut className="h-4 w-4" />
           <span>خروج از حساب مدیر</span>

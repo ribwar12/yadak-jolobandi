@@ -32,10 +32,10 @@ export function VolatilitySwitch() {
     <>
       <div
         className={cn(
-          "flex items-center gap-2.5 rounded-lg border px-3.5 py-2 transition-colors",
+          "flex items-center gap-2.5 rounded-lg px-3.5 py-2 transition-colors",
           isVolatilityActive
-            ? "border-amber-300 bg-amber-50 text-amber-900"
-            : "border-emerald-200 bg-emerald-50/70 text-emerald-900"
+            ? "bg-amber-50 text-amber-900"
+            : "bg-emerald-50 text-emerald-900"
         )}
       >
         {isVolatilityActive ? (
@@ -45,10 +45,10 @@ export function VolatilitySwitch() {
         )}
 
         <div className="hidden md:flex flex-col leading-tight">
-          <span className="text-xs font-bold text-slate-600">
+          <span className="text-xs font-normal text-slate-500">
             کلید نوسان شدید بازار
           </span>
-          <span className="text-sm font-extrabold">
+          <span className="text-sm font-semibold">
             {isVolatilityActive ? "سفارش آنلاین متوقف است" : "فروشگاه باز (عادی)"}
           </span>
         </div>

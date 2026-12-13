@@ -137,7 +137,7 @@ export function BannerFormDialog({
                 className="font-mono text-left"
               />
               {errors.sortOrder && (
-                <p className="text-xs font-semibold text-red-600">
+                <p className="text-xs font-medium text-red-600">
                   {errors.sortOrder.message}
                 </p>
               )}
@@ -151,7 +151,7 @@ export function BannerFormDialog({
                 placeholder="مثلاً: پک‌های کامل تعمیر جلوبندی"
               />
               {errors.title && (
-                <p className="text-xs font-semibold text-red-600">
+                <p className="text-xs font-medium text-red-600">
                   {errors.title.message}
                 </p>
               )}
@@ -166,7 +166,7 @@ export function BannerFormDialog({
               <Label htmlFor="ban-cta">متن دکمه *</Label>
               <Input id="ban-cta" {...register("ctaLabel")} />
               {errors.ctaLabel && (
-                <p className="text-xs font-semibold text-red-600">
+                <p className="text-xs font-medium text-red-600">
                   {errors.ctaLabel.message}
                 </p>
               )}
@@ -182,7 +182,7 @@ export function BannerFormDialog({
                 placeholder="/products?onlyBundles=true"
               />
               {errors.href && (
-                <p className="text-xs font-semibold text-red-600">{errors.href.message}</p>
+                <p className="text-xs font-medium text-red-600">{errors.href.message}</p>
               )}
             </div>
 
@@ -194,7 +194,7 @@ export function BannerFormDialog({
                   variant="outline"
                   size="sm"
                   onClick={() => setMediaPickerOpen(true)}
-                  className="h-8 gap-1.5 text-xs font-bold"
+                  className="h-8 gap-1.5 text-xs font-medium"
                 >
                   <Images className="h-4 w-4 text-accent" />
                   <span>انتخاب / آپلود از کتابخانه رسانه</span>
@@ -242,7 +242,7 @@ export function BannerFormDialog({
                 />
               </div>
               {errors.image && (
-                <p className="text-xs font-semibold text-red-600">
+                <p className="text-xs font-medium text-red-600">
                   {errors.image.message}
                 </p>
               )}
@@ -250,7 +250,7 @@ export function BannerFormDialog({
           </div>
 
           <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <span className="text-sm font-bold text-slate-900">
+            <span className="text-sm font-medium text-slate-900">
               نمایش فعال در اسلایدر صفحه اصلی
             </span>
             <Controller
@@ -274,7 +274,7 @@ export function BannerFormDialog({
             <Button
               type="submit"
               disabled={isPending}
-              className="bg-accent hover:bg-orange-700 text-white text-sm font-bold"
+              className="bg-accent hover:bg-orange-700 text-white text-sm font-medium"
             >
               {isPending && <Loader2 className="h-4 w-4 animate-spin ml-2" />}
               {isEditing ? "ذخیره تغییرات بنر" : "ثبت بنر جدید"}

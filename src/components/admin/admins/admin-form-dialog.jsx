@@ -187,7 +187,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
                 placeholder="مثلاً: رضا کریمی"
               />
               {errors.fullName && (
-                <p className="text-xs font-semibold text-red-600">
+                <p className="text-xs font-medium text-red-600">
                   {errors.fullName.message}
                 </p>
               )}
@@ -203,7 +203,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
                 className="font-mono text-left"
               />
               {errors.username && (
-                <p className="text-xs font-semibold text-red-600">
+                <p className="text-xs font-medium text-red-600">
                   {errors.username.message}
                 </p>
               )}
@@ -219,7 +219,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
                 className="font-mono text-left"
               />
               {errors.phone && (
-                <p className="text-xs font-semibold text-red-600">
+                <p className="text-xs font-medium text-red-600">
                   {errors.phone.message}
                 </p>
               )}
@@ -252,7 +252,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
                 </button>
               </div>
               {errors.password && (
-                <p className="text-xs font-semibold text-red-600">
+                <p className="text-xs font-medium text-red-600">
                   {errors.password.message}
                 </p>
               )}
@@ -261,11 +261,11 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
 
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Label className="text-sm font-black text-slate-900">
+              <Label className="text-sm font-semibold text-slate-900">
                 انتخاب نقش مدیر
               </Label>
               {adminRole === "custom" && (
-                <Badge variant="secondary" className="text-xs font-bold">
+                <Badge variant="secondary" className="text-xs font-medium">
                   دسترسی سفارشی ({formatNumber(permissions.length)} از{" "}
                   {formatNumber(ADMIN_PERMISSIONS.length)})
                 </Badge>
@@ -288,7 +288,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
                     )}
                   >
                     <div className="flex items-start justify-between gap-2 w-full">
-                      <span className="text-sm font-black text-slate-900">
+                      <span className="text-sm font-semibold text-slate-900">
                         {preset.label}
                       </span>
                       <span
@@ -305,7 +305,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
                     <p className="mt-1.5 text-xs text-slate-500 leading-relaxed">
                       {preset.description}
                     </p>
-                    <div className="mt-2.5 pt-2 border-t border-slate-100 w-full flex items-center justify-between text-xs font-bold text-slate-600 tabular-nums">
+                    <div className="mt-2.5 pt-2 border-t border-slate-100 w-full flex items-center justify-between text-xs font-medium text-slate-600 tabular-nums">
                       <span>سطوح مجاز:</span>
                       <span>
                         {formatNumber(preset.permissions.length)} بخش
@@ -320,7 +320,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
               <button
                 type="button"
                 onClick={() => setShowAdvancedPerms((prev) => !prev)}
-                className="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-800 hover:bg-slate-50 transition-colors"
+                className="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-800 hover:bg-slate-50 transition-colors"
               >
                 <span className="flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4 text-accent" />
@@ -340,7 +340,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
               {showAdvancedPerms && (
                 <div className="mt-3 space-y-3">
                   {adminRole === "super_admin" && (
-                    <p className="text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200 rounded-lg px-3 py-2">
+                    <p className="text-xs font-medium text-orange-700 bg-orange-50 rounded-lg px-3 py-2">
                       مدیر ارشد به‌صورت پیش‌فرض به تمام بخش‌ها دسترسی کامل دارد. برای
                       محدود کردن دسترسی‌ها، نقش را به گزینه دیگری تغییر دهید یا تیک یکی
                       از بخش‌ها را بردارید.
@@ -352,7 +352,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
                       key={group.key}
                       className="rounded-xl border border-slate-200 bg-white p-3 space-y-2.5"
                     >
-                      <p className="text-xs font-black text-slate-700 border-b border-slate-100 pb-1.5">
+                      <p className="text-xs font-semibold text-slate-700 border-b border-slate-100 pb-1.5">
                         {group.label}
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -370,7 +370,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
                               className={cn(
                                 "flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-colors",
                                 checked
-                                  ? "border-orange-200 bg-orange-50/40"
+                                  ? "border-transparent bg-orange-50/60"
                                   : "border-slate-200 bg-white",
                                 locked
                                   ? "cursor-not-allowed opacity-80"
@@ -382,7 +382,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
                                 disabled={locked}
                                 onCheckedChange={() => handleTogglePermission(perm.key)}
                               />
-                              <span className="text-xs sm:text-sm font-semibold text-slate-800">
+                              <span className="text-xs sm:text-sm font-medium text-slate-800">
                                 {perm.label}
                               </span>
                             </label>
@@ -395,7 +395,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
               )}
 
               {errors.permissions && (
-                <p className="mt-2 text-xs font-semibold text-red-600">
+                <p className="mt-2 text-xs font-medium text-red-600">
                   {errors.permissions.message}
                 </p>
               )}
@@ -404,7 +404,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
 
           <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
             <div>
-              <p className="text-sm font-bold text-slate-900">وضعیت حساب مدیر</p>
+              <p className="text-sm font-medium text-slate-900">وضعیت حساب مدیر</p>
               <p className="text-xs text-slate-500 mt-0.5">
                 {isSelf
                   ? "امکان غیرفعال کردن حساب فعلی خودتان وجود ندارد."
@@ -436,7 +436,7 @@ export function AdminFormDialog({ open, onOpenChange, admin = null }) {
             <Button
               type="submit"
               disabled={isPending}
-              className="bg-accent hover:bg-orange-700 text-white text-sm font-bold"
+              className="bg-accent hover:bg-orange-700 text-white text-sm font-medium"
             >
               {isPending && <Loader2 className="h-4 w-4 animate-spin ml-2" />}
               {isEditing ? "ذخیره تغییرات مدیر" : "ایجاد حساب مدیر"}

@@ -70,7 +70,7 @@ export function BlogManagerView() {
                 type="button"
                 onClick={() => setStatus(tab.key)}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs sm:text-sm font-bold transition-colors",
+                  "inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors",
                   active
                     ? "border-slate-900 bg-slate-900 text-white"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
@@ -93,7 +93,7 @@ export function BlogManagerView() {
         <Button
           type="button"
           onClick={() => setDialogState({ open: true, item: null })}
-          className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-bold gap-1.5 shrink-0"
+          className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-medium gap-1.5 shrink-0"
         >
           <Plus className="h-4 w-4" />
           <span>مقاله فنی جدید</span>
@@ -144,7 +144,7 @@ export function BlogManagerView() {
               {posts.map((post) => (
                 <TableRow key={post.id}>
                   <TableCell>
-                    <div className="text-sm font-bold text-slate-900 max-w-md line-clamp-1">
+                    <div className="text-sm font-medium text-slate-900 max-w-md line-clamp-1">
                       {post.title}
                     </div>
                     <div className="text-xs font-mono text-slate-400 mt-0.5">
@@ -152,7 +152,7 @@ export function BlogManagerView() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-sm font-semibold text-slate-800">
+                    <div className="text-sm font-medium text-slate-800">
                       {post.category}
                     </div>
                     <div className="text-xs text-slate-500 mt-0.5">

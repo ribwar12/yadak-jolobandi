@@ -43,7 +43,7 @@ export function UrgentOrdersTable({ orders = [] }) {
     <Card className="bg-white h-full flex flex-col">
       <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
         <div>
-          <CardTitle className="text-base sm:text-lg font-black text-slate-900">
+          <CardTitle className="text-base sm:text-lg font-semibold text-slate-900">
             سفارش‌های نیازمند بررسی و ارسال
           </CardTitle>
           <p className="mt-1 text-xs sm:text-sm text-slate-500">
@@ -58,7 +58,7 @@ export function UrgentOrdersTable({ orders = [] }) {
               type="button"
               onClick={() => setFilter(f.key)}
               className={cn(
-                "rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-bold transition-colors",
+                "rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors",
                 filter === f.key
                   ? "bg-slate-900 text-white"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -101,14 +101,14 @@ export function UrgentOrdersTable({ orders = [] }) {
 
                 return (
                   <TableRow key={order.id}>
-                    <TableCell className="font-mono font-bold text-sm text-slate-900">
+                    <TableCell className="font-mono font-medium text-sm text-slate-900">
                       <div>{order.id}</div>
                       <div className="mt-0.5 font-sans text-xs font-normal text-slate-500">
                         {formatPersianDate(order.createdAt, false)}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="text-sm font-bold text-slate-900">
+                      <div className="text-sm font-medium text-slate-900">
                         {order.customer?.fullName || "—"}
                       </div>
                       <div
@@ -119,7 +119,7 @@ export function UrgentOrdersTable({ orders = [] }) {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="text-sm font-semibold text-slate-800 max-w-[230px] truncate">
+                      <div className="text-sm font-medium text-slate-800 max-w-[230px] truncate">
                         {order.items?.[0]?.title}
                       </div>
                       <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
@@ -134,17 +134,17 @@ export function UrgentOrdersTable({ orders = [] }) {
                     <TableCell className="whitespace-nowrap">
                       <span
                         className={cn(
-                          "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-bold",
+                          "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium",
                           isUrgentCourier
-                            ? "border-orange-200 bg-orange-50 text-orange-700"
-                            : "border-slate-200 bg-slate-50 text-slate-700"
+                            ? "bg-orange-50 text-orange-700"
+                            : "bg-slate-100 text-slate-700"
                         )}
                       >
                         {SHORT_SHIPPING_LABELS[order.shippingMethod] ||
                           order.shippingMethodTitle}
                       </span>
                     </TableCell>
-                    <TableCell className="text-sm font-extrabold text-slate-900 tabular-nums whitespace-nowrap">
+                    <TableCell className="text-sm font-semibold text-slate-900 tabular-nums whitespace-nowrap">
                       {formatPrice(order.payableAmount)}
                     </TableCell>
                     <TableCell>
@@ -153,7 +153,7 @@ export function UrgentOrdersTable({ orders = [] }) {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-left">
-                      <Button asChild size="sm" variant="outline" className="h-9 text-xs sm:text-sm font-bold gap-1.5">
+                      <Button asChild size="sm" variant="outline" className="h-9 text-xs sm:text-sm font-medium gap-1.5">
                         <Link href={`/admin/orders?orderId=${encodeURIComponent(order.id)}`}>
                           <Eye className="h-4 w-4" />
                           <span>بررسی</span>
@@ -170,7 +170,7 @@ export function UrgentOrdersTable({ orders = [] }) {
         <div className="flex justify-end border-t border-slate-100 px-5 py-3.5">
           <Link
             href="/admin/orders"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-accent hover:text-orange-700"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-orange-700"
           >
             <span>مشاهده همه سفارش‌ها</span>
             <ArrowLeft className="h-4 w-4" />

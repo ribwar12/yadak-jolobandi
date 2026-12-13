@@ -108,11 +108,11 @@ export function MediaPickerDialog({
           className="flex-1 min-h-0 flex flex-col"
         >
           <TabsList className="grid w-full grid-cols-2 h-10 bg-slate-100">
-            <TabsTrigger value="library" className="gap-1.5 text-xs sm:text-sm font-bold">
+            <TabsTrigger value="library" className="gap-1.5 text-xs sm:text-sm font-medium">
               <Images className="h-4 w-4" />
               <span>انتخاب از کتابخانه رسانه</span>
             </TabsTrigger>
-            <TabsTrigger value="upload" className="gap-1.5 text-xs sm:text-sm font-bold">
+            <TabsTrigger value="upload" className="gap-1.5 text-xs sm:text-sm font-medium">
               <UploadCloud className="h-4 w-4" />
               <span>آپلود تصویر جدید</span>
             </TabsTrigger>
@@ -132,9 +132,9 @@ export function MediaPickerDialog({
                       type="button"
                       onClick={() => setFolderFilter(f.value)}
                       className={cn(
-                        "rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors",
+                        "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
                         active
-                          ? "border-accent bg-orange-50 text-accent"
+                          ? "border-transparent bg-orange-50 text-accent"
                           : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                       )}
                     >
@@ -165,7 +165,7 @@ export function MediaPickerDialog({
               ) : items.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-60 text-center px-4">
                   <Images className="h-10 w-10 text-slate-300 mb-2" />
-                  <p className="text-sm font-bold text-slate-700">
+                  <p className="text-sm font-medium text-slate-700">
                     تصویری در این پوشه وجود ندارد
                   </p>
                   <Button
@@ -173,7 +173,7 @@ export function MediaPickerDialog({
                     variant="outline"
                     size="sm"
                     onClick={() => setActiveTab("upload")}
-                    className="mt-3 gap-1.5 text-xs font-bold"
+                    className="mt-3 gap-1.5 text-xs font-medium"
                   >
                     <UploadCloud className="h-4 w-4 text-accent" />
                     <span>آپلود تصویر جدید</span>
@@ -216,7 +216,7 @@ export function MediaPickerDialog({
                           />
 
                           {isSelected ? (
-                            <span className="absolute top-2 left-2 flex h-6 min-w-[24px] items-center justify-center rounded-full bg-accent px-1.5 text-xs font-black text-white shadow">
+                            <span className="absolute top-2 left-2 flex h-6 min-w-[24px] items-center justify-center rounded-full bg-accent px-1.5 text-xs font-semibold text-white shadow">
                               {mode === "multiple" ? (
                                 formatNumber(selectedIdx + 1)
                               ) : (
@@ -233,7 +233,7 @@ export function MediaPickerDialog({
                         </div>
 
                         <div className="p-2.5">
-                          <p className="text-xs font-bold text-slate-900 truncate">
+                          <p className="text-xs font-medium text-slate-900 truncate">
                             {item.title}
                           </p>
                           <p
@@ -263,7 +263,7 @@ export function MediaPickerDialog({
         </Tabs>
 
         <DialogFooter className="flex-row items-center justify-between gap-2 pt-3 border-t border-slate-100">
-          <div className="text-xs sm:text-sm font-bold text-slate-600 tabular-nums">
+          <div className="text-xs sm:text-sm font-medium text-slate-600 tabular-nums">
             {draftSelection.length > 0
               ? `${formatNumber(draftSelection.length)} تصویر انتخاب شده`
               : "تصویری انتخاب نشده است"}
@@ -281,7 +281,7 @@ export function MediaPickerDialog({
               type="button"
               onClick={handleConfirm}
               disabled={draftSelection.length === 0}
-              className="bg-accent hover:bg-orange-700 text-white font-bold"
+              className="bg-accent hover:bg-orange-700 text-white font-medium"
             >
               تایید و انتخاب
             </Button>

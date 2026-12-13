@@ -17,7 +17,8 @@ module.exports = {
     },
     extend: {
       fontFamily: {
-        sans: ["var(--font-vazirmatn)", "Vazirmatn", "system-ui", "sans-serif"],
+        sans: ["var(--font-estedad)", "Estedad", "system-ui", "sans-serif"],
+        mono: ["var(--font-latin-clean)", "var(--font-estedad)", "Estedad", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",

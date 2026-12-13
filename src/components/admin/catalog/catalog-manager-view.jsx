@@ -193,7 +193,7 @@ function CarFormDialog({ open, onOpenChange, families = [], car = null }) {
             <Button
               type="submit"
               disabled={isPending}
-              className="bg-accent hover:bg-orange-700 text-white font-bold"
+              className="bg-accent hover:bg-orange-700 text-white font-medium"
             >
               {isPending && <Loader2 className="h-4 w-4 animate-spin ml-2" />}
               {isEditing ? "ذخیره تغییرات" : "ثبت مدل خودرو"}
@@ -309,7 +309,7 @@ function CategoryFormDialog({ open, onOpenChange, category = null }) {
             <Button
               type="submit"
               disabled={isPending}
-              className="bg-accent hover:bg-orange-700 text-white font-bold"
+              className="bg-accent hover:bg-orange-700 text-white font-medium"
             >
               {isPending && <Loader2 className="h-4 w-4 animate-spin ml-2" />}
               {isEditing ? "ذخیره تغییرات" : "ایجاد دسته‌بندی"}
@@ -405,7 +405,7 @@ function BrandFormDialog({ open, onOpenChange, brand = null }) {
             )}
           </div>
 
-          <label className="flex items-center gap-2.5 text-sm font-bold text-slate-800 cursor-pointer">
+          <label className="flex items-center gap-2.5 text-sm font-medium text-slate-800 cursor-pointer">
             <Controller
               control={control}
               name="isOriginalCompany"
@@ -426,7 +426,7 @@ function BrandFormDialog({ open, onOpenChange, brand = null }) {
             <Button
               type="submit"
               disabled={isPending}
-              className="bg-accent hover:bg-orange-700 text-white font-bold"
+              className="bg-accent hover:bg-orange-700 text-white font-medium"
             >
               {isPending && <Loader2 className="h-4 w-4 animate-spin ml-2" />}
               {isEditing ? "ذخیره تغییرات" : "ثبت برند"}
@@ -496,7 +496,7 @@ export function CatalogManagerView() {
             <Button
               type="button"
               onClick={() => setCarDialog({ open: true, item: null })}
-              className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-bold gap-1.5"
+              className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-medium gap-1.5"
             >
               <Plus className="h-4 w-4" />
               <span>افزودن مدل خودرو</span>
@@ -511,7 +511,7 @@ export function CatalogManagerView() {
                 <Card key={fam.id} className="bg-white overflow-hidden">
                   <CardHeader className="flex flex-row items-center justify-between bg-slate-50 border-b border-slate-200 py-3.5 px-4">
                     <div>
-                      <CardTitle className="text-base font-black text-slate-900">
+                      <CardTitle className="text-base font-semibold text-slate-900">
                         {fam.name}
                       </CardTitle>
                       <p className="text-xs text-slate-500 mt-0.5">{fam.subtitle}</p>
@@ -534,7 +534,7 @@ export function CatalogManagerView() {
                       <TableBody>
                         {fam.models.map((car) => (
                           <TableRow key={car.id}>
-                            <TableCell className="text-sm font-bold text-slate-900">
+                            <TableCell className="text-sm font-medium text-slate-900">
                               <div>{car.name}</div>
                               <div className="text-xs font-mono font-normal text-slate-400 mt-0.5">
                                 {car.slug}
@@ -546,7 +546,7 @@ export function CatalogManagerView() {
                             <TableCell className="text-sm text-slate-600">
                               {car.years}
                             </TableCell>
-                            <TableCell className="text-sm font-bold tabular-nums">
+                            <TableCell className="text-sm font-medium tabular-nums">
                               {formatNumber(car.productCount || 0)} قطعه
                             </TableCell>
                             <TableCell className="text-left">
@@ -589,7 +589,7 @@ export function CatalogManagerView() {
             <Button
               type="button"
               onClick={() => setCatDialog({ open: true, item: null })}
-              className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-bold gap-1.5"
+              className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-medium gap-1.5"
             >
               <Plus className="h-4 w-4" />
               <span>افزودن دسته‌بندی جدید</span>
@@ -615,7 +615,7 @@ export function CatalogManagerView() {
                   {(categories || []).map((cat) => (
                     <TableRow key={cat.id}>
                       <TableCell>
-                        <div className="text-sm font-bold text-slate-900">{cat.name}</div>
+                        <div className="text-sm font-medium text-slate-900">{cat.name}</div>
                         <div className="text-xs font-mono text-slate-400 mt-0.5">
                           {cat.slug}
                         </div>
@@ -623,7 +623,7 @@ export function CatalogManagerView() {
                       <TableCell className="text-sm text-slate-600 max-w-md">
                         {cat.description || "—"}
                       </TableCell>
-                      <TableCell className="text-sm font-bold tabular-nums">
+                      <TableCell className="text-sm font-medium tabular-nums">
                         {formatNumber(cat.productCount || 0)} قطعه
                       </TableCell>
                       <TableCell className="text-left">
@@ -663,7 +663,7 @@ export function CatalogManagerView() {
             <Button
               type="button"
               onClick={() => setBrandDialog({ open: true, item: null })}
-              className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-bold gap-1.5"
+              className="h-10 bg-accent hover:bg-orange-700 text-white text-sm font-medium gap-1.5"
             >
               <Plus className="h-4 w-4" />
               <span>افزودن برند جدید</span>
@@ -690,7 +690,7 @@ export function CatalogManagerView() {
                   {(brands || []).map((brand) => (
                     <TableRow key={brand.id}>
                       <TableCell>
-                        <div className="text-sm font-bold text-slate-900">
+                        <div className="text-sm font-medium text-slate-900">
                           {brand.name}
                         </div>
                         <div className="text-xs font-mono text-slate-400 mt-0.5">
@@ -712,7 +712,7 @@ export function CatalogManagerView() {
                           </Badge>
                         )}
                       </TableCell>
-                      <TableCell className="text-sm font-bold tabular-nums">
+                      <TableCell className="text-sm font-medium tabular-nums">
                         {formatNumber(brand.productCount || 0)} قطعه
                       </TableCell>
                       <TableCell className="text-left">
