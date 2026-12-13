@@ -136,6 +136,7 @@ export const ordersHandlers = {
       orderId = `YDK-${String(Date.now()).slice(-4)}`;
     }
 
+    const createdAt = new Date().toISOString();
     const newOrder = {
       id: orderId,
       userId: user.id,
@@ -151,7 +152,19 @@ export const ordersHandlers = {
       paymentStatus: "pending",
       paymentRefId: null,
       postalTrackingCode: null,
-      createdAt: new Date().toISOString(),
+      createdAt,
+      updatedAt: createdAt,
+      statusHistory: [
+        {
+          id: `evt_${Date.now()}_created`,
+          status: "pending_payment",
+          stepKey: "created",
+          title: "ثبت سفارش",
+          note: "سفارش در سامانه ثبت شد و در انتظار پرداخت است.",
+          actor: "سیستم",
+          at: createdAt,
+        },
+      ],
     };
 
     orders.unshift(newOrder);
@@ -205,6 +218,20 @@ export const ordersHandlers = {
 
       const refDigits = Math.floor(10000000 + Math.random() * 90000000);
       const postDigits = Math.floor(10000 + Math.random() * 90000);
+      const nowIso = new Date().toISOString();
+      const baseHistory = Array.isArray(order.statusHistory)
+        ? order.statusHistory
+        : [
+            {
+              id: `evt_${order.id}_created`,
+              status: "pending_payment",
+              stepKey: "created",
+              title: "ثبت سفارش",
+              note: "سفارش در سامانه ثبت شد.",
+              actor: "سیستم",
+              at: order.createdAt || nowIso,
+            },
+          ];
 
       orders[idx] = {
         ...order,
@@ -212,13 +239,62 @@ export const ordersHandlers = {
         paymentStatus: "paid",
         paymentRefId: `SHP-${refDigits}`,
         postalTrackingCode: String(postDigits),
-        paidAt: new Date().toISOString(),
+        paidAt: nowIso,
+        updatedAt: nowIso,
+        statusHistory: [
+          ...baseHistory,
+          {
+            id: `evt_${Date.now()}_paid`,
+            status: "processing",
+            stepKey: "paid",
+            title: "تایید پرداخت آنلاین",
+            note: `تراکنش با کد مرجع SHP-${refDigits} تایید شد.`,
+            actor: "درگاه بانکی",
+            at: nowIso,
+          },
+          {
+            id: `evt_${Date.now() + 1}_processing`,
+            status: "processing",
+            stepKey: "processing",
+            title: "ارسال به صف آماده‌سازی انبار",
+            note: "اقلام سفارش برای برداشت از انبار و بسته‌بندی ثبت شدند.",
+            actor: "سیستم",
+            at: nowIso,
+          },
+        ],
       };
     } else {
+      const nowIso = new Date().toISOString();
+      const baseHistory = Array.isArray(order.statusHistory)
+        ? order.statusHistory
+        : [
+            {
+              id: `evt_${order.id}_created`,
+              status: "pending_payment",
+              stepKey: "created",
+              title: "ثبت سفارش",
+              note: "سفارش در سامانه ثبت شد.",
+              actor: "سیستم",
+              at: order.createdAt || nowIso,
+            },
+          ];
       orders[idx] = {
         ...order,
         status: "cancelled",
         paymentStatus: "failed",
+        updatedAt: nowIso,
+        statusHistory: [
+          ...baseHistory,
+          {
+            id: `evt_${Date.now()}_failed`,
+            status: "cancelled",
+            stepKey: "cancelled",
+            title: "پرداخت ناموفق / لغو سفارش",
+            note: "تراکنش بانکی تکمیل نشد و سفارش لغو گردید.",
+            actor: "درگاه بانکی",
+            at: nowIso,
+          },
+        ],
       };
     }
 

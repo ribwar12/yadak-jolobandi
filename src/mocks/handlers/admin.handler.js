@@ -4,7 +4,7 @@ import {
   getUserPermissions,
 } from "@/lib/admin-permissions";
 import { ApiError } from "@/lib/api-error";
-import { ORDER_STATUS_META } from "@/lib/order-status";
+import { getOrderStatusHistory, ORDER_STATUS_META } from "@/lib/order-status";
 import { toEnglishDigits } from "@/lib/utils";
 import { getCollection, setCollection } from "../storage";
 import { appendAuditLog } from "./audit.helper";
@@ -916,16 +916,78 @@ export const adminHandlers = {
       });
     }
 
+    const nowIso = new Date().toISOString();
+    const liveStatusNote = (body.liveStatusNote || "").toString().trim();
+    const actorName = admin.fullName || admin.username || "مدیر";
+    let nextPaymentStatus = current.paymentStatus;
+    let nextPaidAt = current.paidAt || null;
+    const nextHistory = [...getOrderStatusHistory(current)];
+
+    if (
+      nextStatus !== "pending_payment" &&
+      nextStatus !== "cancelled" &&
+      current.paymentStatus === "pending"
+    ) {
+      nextPaymentStatus = "paid";
+      nextPaidAt = nextPaidAt || nowIso;
+      if (!nextHistory.some((evt) => evt.stepKey === "paid")) {
+        nextHistory.push({
+          id: `evt_${Date.now()}_paid`,
+          status: nextStatus,
+          stepKey: "paid",
+          title: "تایید پرداخت سفارش",
+          note: "پرداخت سفارش توسط مدیریت تایید شد.",
+          actor: actorName,
+          at: nextPaidAt,
+        });
+      }
+    }
+
+    const statusChanged = nextStatus !== current.status;
+    const trackingChanged = nextTrackingCode !== current.postalTrackingCode;
+
+    if (statusChanged || trackingChanged || liveStatusNote) {
+      const nextMeta = ORDER_STATUS_META[nextStatus] || ORDER_STATUS_META.processing;
+      let eventTitle = nextMeta.label;
+      let eventNote = liveStatusNote;
+
+      if (!eventNote) {
+        if (statusChanged && trackingChanged && nextTrackingCode) {
+          eventNote = `${nextMeta.liveText} — کد رهگیری ${nextTrackingCode} ثبت شد.`;
+        } else if (statusChanged) {
+          eventNote = nextMeta.liveText;
+        } else if (trackingChanged && nextTrackingCode) {
+          eventTitle = "ثبت یا ویرایش کد رهگیری";
+          eventNote = `کد رهگیری مرسوله به ${nextTrackingCode} بروزرسانی شد.`;
+        }
+      } else if (!statusChanged) {
+        eventTitle = nextMeta.shortLabel || nextMeta.label;
+      }
+
+      nextHistory.push({
+        id: `evt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        status: nextStatus,
+        stepKey: nextStatus === "pending_payment" ? "created" : nextStatus,
+        title: eventTitle,
+        note: eventNote,
+        actor: actorName,
+        at: nowIso,
+      });
+    }
+
     const updatedOrder = {
       ...current,
       status: nextStatus,
+      paymentStatus: nextPaymentStatus,
+      ...(nextPaidAt ? { paidAt: nextPaidAt } : {}),
       postalTrackingCode: nextTrackingCode,
       adminNote:
         body.adminNote !== undefined
           ? (body.adminNote || "").toString().trim()
           : current.adminNote || "",
       stockRestored,
-      updatedAt: new Date().toISOString(),
+      statusHistory: nextHistory,
+      updatedAt: nowIso,
     };
 
     orders[idx] = updatedOrder;

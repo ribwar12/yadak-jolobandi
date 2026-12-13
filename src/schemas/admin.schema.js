@@ -79,6 +79,7 @@ export const adminOrderUpdateSchema = z.object({
       .refine((v) => v === "" || /^\d{5}$/.test(v), "کد رهگیری مرسوله باید دقیقاً ۵ رقم باشد")
   ),
   adminNote: z.string().trim().optional().default(""),
+  liveStatusNote: z.string().trim().optional().default(""),
   restoreStock: z.boolean().default(false),
 });
 

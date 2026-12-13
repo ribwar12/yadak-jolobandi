@@ -21,7 +21,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { OrderTimeline } from "@/components/storefront/order/order-timeline";
 import { useTrackOrder } from "@/hooks/queries/use-orders";
-import { formatPersianDate, ORDER_STATUS_META } from "@/lib/order-status";
+import {
+  formatPersianDate,
+  getOrderStatusHistory,
+  ORDER_STATUS_META,
+} from "@/lib/order-status";
 import { cn, formatNumber, formatPrice, toEnglishDigits } from "@/lib/utils";
 
 export function TrackOrderView() {
@@ -185,6 +189,52 @@ export function TrackOrderView() {
                 status={order.status}
                 paymentStatus={order.paymentStatus}
               />
+
+              {(() => {
+                const history = [...getOrderStatusHistory(order)].reverse();
+                if (history.length === 0) return null;
+                return (
+                  <div className="space-y-2">
+                    <h3 className="text-xs font-extrabold text-slate-700">
+                      گزارش لحظه‌ای مراحل سفارش:
+                    </h3>
+                    <ol className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                      {history.map((evt, idx) => {
+                        const evtMeta =
+                          ORDER_STATUS_META[evt.status] || ORDER_STATUS_META.processing;
+                        return (
+                          <li
+                            key={evt.id || `${evt.stepKey}_${idx}`}
+                            className="flex items-start gap-2.5 text-xs"
+                          >
+                            <span
+                              className={cn(
+                                "mt-1.5 h-2 w-2 rounded-full shrink-0",
+                                evtMeta.dotClass
+                              )}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-bold text-slate-900">
+                                  {evt.title}
+                                </span>
+                                <span className="text-[11px] text-slate-500 tabular-nums">
+                                  {formatPersianDate(evt.at)}
+                                </span>
+                              </div>
+                              {evt.note && (
+                                <p className="mt-0.5 text-slate-600 leading-relaxed">
+                                  {evt.note}
+                                </p>
+                              )}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
+                );
+              })()}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:text-sm">
                 <div className="space-y-1">

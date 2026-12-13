@@ -43,12 +43,13 @@ export function useAdminProducts(filters = {}) {
   });
 }
 
-export function useAdminOrders(filters = {}) {
+export function useAdminOrders(filters = {}, options = {}) {
   const { isAdmin, user } = useAdminAuthState();
   return useQuery({
     queryKey: queryKeys.admin.orders(filters),
     queryFn: () => adminService.getOrders(filters),
     enabled: isAdmin && hasAdminPermission(user, "orders:manage"),
+    ...options,
   });
 }
 

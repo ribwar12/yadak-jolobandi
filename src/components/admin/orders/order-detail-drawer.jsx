@@ -4,7 +4,16 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { AlertCircle, ExternalLink, Loader2, MapPin, Phone, Printer } from "lucide-react";
+import {
+  Activity,
+  AlertCircle,
+  ExternalLink,
+  Loader2,
+  MapPin,
+  Phone,
+  Printer,
+} from "lucide-react";
+import { OrderTimeline } from "@/components/storefront/order/order-timeline";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -25,9 +34,16 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useUpdateAdminOrder } from "@/hooks/queries/use-admin";
-import { formatPersianDate, ORDER_STATUS_META } from "@/lib/order-status";
+import {
+  formatPersianDate,
+  formatRelativeTimePersian,
+  getLatestOrderEvent,
+  ORDER_STATUS_META,
+  QUICK_STATUS_EVENTS,
+} from "@/lib/order-status";
 import { cn, formatNumber, formatPrice } from "@/lib/utils";
 import { adminOrderUpdateSchema } from "@/schemas/admin.schema";
+import { LivePulseDot, OrderStatusHistoryList } from "./order-live-tracker";
 
 export function OrderDetailDrawer({ order, open, onOpenChange }) {
   const updateOrder = useUpdateAdminOrder();
@@ -38,6 +54,7 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
     handleSubmit,
     watch,
     reset,
+    setValue,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(adminOrderUpdateSchema),
@@ -45,6 +62,7 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
       status: order?.status || "processing",
       postalTrackingCode: order?.postalTrackingCode || "",
       adminNote: order?.adminNote || "",
+      liveStatusNote: "",
       restoreStock: false,
     },
   });
@@ -55,10 +73,11 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
         status: order.status || "processing",
         postalTrackingCode: order.postalTrackingCode || "",
         adminNote: order.adminNote || "",
+        liveStatusNote: "",
         restoreStock: false,
       });
     }
-  }, [order, open, reset]);
+  }, [order?.id, order?.status, order?.postalTrackingCode, order?.adminNote, open, reset]);
 
   if (!order) return null;
 
@@ -69,13 +88,15 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
     !order.stockRestored;
 
   const statusMeta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.processing;
+  const latestEvent = getLatestOrderEvent(order);
+  const quickPresets = QUICK_STATUS_EVENTS[selectedStatus] || [];
 
   const onSubmit = async (values) => {
     await updateOrder.mutateAsync({
       id: order.id,
       payload: values,
     });
-    onOpenChange(false);
+    setValue("liveStatusNote", "");
   };
 
   return (
@@ -86,8 +107,9 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
             <SheetTitle className="font-mono text-lg font-black text-slate-900">
               سفارش {order.id}
             </SheetTitle>
-            <Badge className={cn("border text-xs", statusMeta.badgeClass)}>
-              {statusMeta.label}
+            <Badge className={cn("border text-xs gap-1.5", statusMeta.badgeClass)}>
+              <LivePulseDot status={order.status} />
+              <span>{statusMeta.label}</span>
             </Badge>
           </div>
           <SheetDescription className="text-xs sm:text-sm text-slate-500">
@@ -97,6 +119,37 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
         </SheetHeader>
 
         <div className="mt-5 space-y-5">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Activity className="h-4 w-4 text-accent shrink-0" />
+                <h3 className="text-sm sm:text-base font-black text-slate-900">
+                  وضعیت لحظه‌ای کالا و سفارش
+                </h3>
+              </div>
+              <span className="text-[11px] font-semibold text-slate-500 tabular-nums">
+                بروزرسانی: {formatRelativeTimePersian(latestEvent?.at || order.updatedAt || order.createdAt)}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800">
+              <LivePulseDot status={order.status} />
+              <span>{statusMeta.liveText}</span>
+            </div>
+
+            <OrderTimeline
+              status={order.status}
+              paymentStatus={order.paymentStatus}
+            />
+
+            <div className="pt-1">
+              <p className="text-xs font-extrabold text-slate-700 mb-2.5">
+                گزارش رویدادهای لحظه‌ای:
+              </p>
+              <OrderStatusHistoryList order={order} />
+            </div>
+          </div>
+
           {order.customer?.notes && (
             <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
               <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
@@ -131,8 +184,11 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
           </div>
 
           <div className="rounded-xl border border-slate-200 overflow-hidden">
-            <div className="bg-slate-100 px-4 py-3 text-sm font-black text-slate-800">
-              اقلام سفارش ({formatNumber(order.items?.length || 0)})
+            <div className="bg-slate-100 px-4 py-3 text-sm font-black text-slate-800 flex items-center justify-between gap-2">
+              <span>اقلام سفارش ({formatNumber(order.items?.length || 0)})</span>
+              <span className="text-xs font-bold text-slate-600">
+                وضعیت فعلی: {statusMeta.shortLabel || statusMeta.label}
+              </span>
             </div>
             <div className="divide-y divide-slate-100">
               {(order.items || []).map((item, idx) => (
@@ -140,12 +196,16 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
                   key={`${item.productId}_${idx}`}
                   className="flex items-center justify-between gap-3 p-3.5 text-sm"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 space-y-1">
                     <p className="font-bold text-slate-900">{item.title}</p>
-                    <p className="mt-1 text-xs font-mono text-slate-500">
+                    <p className="text-xs font-mono text-slate-500">
                       {item.sku} • {item.brandName} • {formatNumber(item.quantity)} عدد ×{" "}
                       {formatPrice(item.finalUnitPrice)}
                     </p>
+                    <Badge className={cn("border text-[11px] gap-1.5", statusMeta.badgeClass)}>
+                      <LivePulseDot status={order.status} className="h-2 w-2" />
+                      <span>{statusMeta.liveText}</span>
+                    </Badge>
                   </div>
                   <span className="font-extrabold text-slate-900 tabular-nums shrink-0">
                     {formatPrice(item.lineTotal)}
@@ -177,7 +237,7 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
             onSubmit={handleSubmit(onSubmit)}
             className="rounded-xl border border-slate-200 bg-white p-4 space-y-4"
           >
-            <h3 className="text-base font-black text-slate-900">بروزرسانی وضعیت و مرسوله</h3>
+            <h3 className="text-base font-black text-slate-900">بروزرسانی وضعیت و ثبت گزارش لحظه‌ای</h3>
 
             <div className="space-y-1.5">
               <Label>وضعیت سفارش</Label>
@@ -219,6 +279,31 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
                 <span>بازگرداندن موجودی اقلام این سفارش به انبار</span>
               </label>
             )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="order-live-note">گزارش لحظه‌ای وضعیت مرسوله (ثبت در تایم‌لاین)</Label>
+              <Input
+                id="order-live-note"
+                {...register("liveStatusNote")}
+                placeholder="مثلاً: قطعات بسته‌بندی و تحویل پیک آقای اسدی شد..."
+              />
+              {quickPresets.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {quickPresets.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() =>
+                        setValue("liveStatusNote", preset, { shouldDirty: true })
+                      }
+                      className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                    >
+                      + {preset}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="order-tracking">کد رهگیری پستی / بارنامه (۵ رقمی)</Label>
@@ -268,7 +353,7 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
                 {updateOrder.isPending && (
                   <Loader2 className="h-4 w-4 animate-spin ml-2" />
                 )}
-                ذخیره تغییرات سفارش
+                ثبت و بروزرسانی لحظه‌ای
               </Button>
             </div>
           </form>

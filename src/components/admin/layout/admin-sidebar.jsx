@@ -46,7 +46,7 @@ export const ADMIN_NAV_GROUPS = [
       },
       {
         href: "/admin/orders",
-        label: "سفارش‌ها و ارسال",
+        label: "مدیریت سفارش‌ها",
         icon: ShoppingBag,
         permission: "orders:manage",
         showOrderCount: true,

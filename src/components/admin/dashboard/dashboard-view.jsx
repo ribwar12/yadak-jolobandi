@@ -17,11 +17,9 @@ import { useAdminDashboard } from "@/hooks/queries/use-admin";
 import { hasAdminPermission } from "@/lib/admin-permissions";
 import { formatPersianDate } from "@/lib/order-status";
 import { useAuthStore } from "@/store/use-auth-store";
-import { ActionInboxWidget } from "./action-inbox-widget";
 import { InsightsTabsWidget } from "./insights-tabs-widget";
 import { KpiCards } from "./kpi-cards";
 import { SalesTrendWidget } from "./sales-trend-widget";
-import { UrgentOrdersTable } from "./urgent-orders-table";
 
 export function DashboardView() {
   const user = useAuthStore((s) => s.user);
@@ -67,10 +65,6 @@ export function DashboardView() {
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
           <Skeleton className="xl:col-span-8 h-80 rounded-xl" />
           <Skeleton className="xl:col-span-4 h-80 rounded-xl" />
-        </div>
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-          <Skeleton className="xl:col-span-8 h-96 rounded-xl" />
-          <Skeleton className="xl:col-span-4 h-96 rounded-xl" />
         </div>
       </div>
     );
@@ -144,20 +138,10 @@ export function DashboardView() {
       {/* ردیف دوم: شاخص‌های کلیدی کلیک‌پذیر */}
       <KpiCards kpis={data?.kpis} />
 
-      {/* ردیف سوم: نمودار روند فروش + صندوق کارهای فوری */}
+      {/* ردیف سوم: نمودار روند فروش + کارت تب‌دار کسری انبار / خودروها / لاگ‌ها */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
         <div className="xl:col-span-8">
           <SalesTrendWidget salesTrend={data?.salesTrend} />
-        </div>
-        <div className="xl:col-span-4">
-          <ActionInboxWidget kpis={data?.kpis} />
-        </div>
-      </div>
-
-      {/* ردیف چهارم: سفارش‌های نیازمند بررسی + کارت تب‌دار کسری انبار / خودروها / لاگ‌ها */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-        <div className="xl:col-span-8">
-          <UrgentOrdersTable orders={data?.urgentOrders || []} />
         </div>
         <div className="xl:col-span-4">
           <InsightsTabsWidget

@@ -4,7 +4,7 @@ import { OrdersManagerView } from "@/components/admin/orders/orders-manager-view
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata = {
-  title: "مدیریت سفارش‌ها و ارسال | پنل مدیریت یدک‌جلوبندی",
+  title: "مدیریت سفارش‌ها | پنل مدیریت یدک‌جلوبندی",
 };
 
 export default function AdminOrdersPage() {

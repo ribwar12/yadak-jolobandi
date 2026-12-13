@@ -21,7 +21,7 @@ export const ADMIN_PERMISSIONS = [
   },
   {
     key: "orders:manage",
-    label: "مدیریت سفارش‌ها و ارسال",
+    label: "مدیریت سفارش‌ها",
     description: "بررسی سفارش‌ها، تغییر وضعیت ارسال، ثبت کد رهگیری و بازگشت موجودی",
   },
   {

@@ -1,6 +1,6 @@
 import { IRAN_PROVINCES } from "./iran-locations";
 
-export const DB_VERSION = "2.7.0";
+export const DB_VERSION = "2.8.0";
 
 export const SEED_MANUFACTURERS = [
   { id: "ikco", name: "ایران‌خودرو (IKCO)", slug: "ikco" },
@@ -1340,6 +1340,45 @@ export const SEED_ORDERS = [
     paymentRefId: "SHP-77491028",
     postalTrackingCode: "45120",
     createdAt: "2026-02-10T18:42:00Z",
+    updatedAt: "2026-02-10T19:20:00Z",
+    statusHistory: [
+      {
+        id: "evt_9842_1",
+        status: "pending_payment",
+        stepKey: "created",
+        title: "ثبت سفارش",
+        note: "سفارش از طریق سبد خرید ثبت شد.",
+        actor: "سیستم",
+        at: "2026-02-10T18:42:00Z",
+      },
+      {
+        id: "evt_9842_2",
+        status: "processing",
+        stepKey: "paid",
+        title: "تایید پرداخت آنلاین",
+        note: "پرداخت موفق با کد مرجع SHP-77491028 ثبت شد.",
+        actor: "درگاه بانکی",
+        at: "2026-02-10T18:44:00Z",
+      },
+      {
+        id: "evt_9842_3",
+        status: "processing",
+        stepKey: "processing",
+        title: "برداشت قطعه و کنترل فنی",
+        note: "قطعات پک جلوبندی از قفسه انبار برداشت و کد فنی بررسی شد.",
+        actor: "مسئول انبار",
+        at: "2026-02-10T19:02:00Z",
+      },
+      {
+        id: "evt_9842_4",
+        status: "processing",
+        stepKey: "processing",
+        title: "بسته‌بندی و صف ارسال پیک",
+        note: "بسته‌بندی تکمیل و در نوبت تحویل به پیک فوری تهران قرار گرفت.",
+        actor: "مسئول انبار",
+        at: "2026-02-10T19:20:00Z",
+      },
+    ],
   },
   {
     id: "YDK-7104",
@@ -1390,6 +1429,54 @@ export const SEED_ORDERS = [
     paymentRefId: "SHP-66120934",
     postalTrackingCode: "34100",
     createdAt: "2026-01-25T11:15:00Z",
+    updatedAt: "2026-01-27T16:10:00Z",
+    statusHistory: [
+      {
+        id: "evt_7104_1",
+        status: "pending_payment",
+        stepKey: "created",
+        title: "ثبت سفارش",
+        note: "سفارش در سامانه ثبت شد.",
+        actor: "سیستم",
+        at: "2026-01-25T11:15:00Z",
+      },
+      {
+        id: "evt_7104_2",
+        status: "processing",
+        stepKey: "paid",
+        title: "تایید پرداخت آنلاین",
+        note: "تراکنش با کد مرجع SHP-66120934 تایید شد.",
+        actor: "درگاه بانکی",
+        at: "2026-01-25T11:17:00Z",
+      },
+      {
+        id: "evt_7104_3",
+        status: "processing",
+        stepKey: "processing",
+        title: "آماده‌سازی و بسته‌بندی انبار",
+        note: "هر ۲ قلم کالا کنترل فنی و بسته‌بندی شدند.",
+        actor: "انبار مرکزی",
+        at: "2026-01-25T13:40:00Z",
+      },
+      {
+        id: "evt_7104_4",
+        status: "shipped",
+        stepKey: "shipped",
+        title: "تحویل به پست پیشتاز",
+        note: "مرسوله با کد رهگیری 34100 به پست تحویل داده شد.",
+        actor: "واحد ارسال",
+        at: "2026-01-26T09:15:00Z",
+      },
+      {
+        id: "evt_7104_5",
+        status: "delivered",
+        stepKey: "delivered",
+        title: "تحویل مشتری شد",
+        note: "مرسوله سالم تحویل خریدار شد.",
+        actor: "پست پیشتاز",
+        at: "2026-01-27T16:10:00Z",
+      },
+    ],
   },
 ];
 
