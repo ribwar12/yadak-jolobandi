@@ -78,10 +78,10 @@ const SMS_TEMPLATE_META = [
 function renderSmsPreview(template = "") {
   return (template || "")
     .replaceAll("{{customerName}}", "علی رضایی")
-    .replaceAll("{{orderId}}", "YDK-984210")
+    .replaceAll("{{orderId}}", "YDK-9842")
     .replaceAll("{{amount}}", "۴,۴۹۰,۰۰۰ تومان")
     .replaceAll("{{shippingMethod}}", "پیک فوری تهران")
-    .replaceAll("{{trackingCode}}", "29845100984120045120")
+    .replaceAll("{{trackingCode}}", "45120")
     .replaceAll("{{productTitle}}", "پک کامل جلوبندی پژو ۲۰۶")
     .replaceAll("{{sku}}", "YDK-206-PACK-17")
     .replaceAll("{{stock}}", "۲");

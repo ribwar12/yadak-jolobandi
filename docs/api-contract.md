@@ -120,13 +120,13 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 * پاسخ:
   ```json
   {
-    "order": { "id": "YDK-984210", "status": "pending_payment", "payableAmount": 4490000, "..." : "..." },
-    "paymentUrl": "/payment/mock-gateway?orderId=YDK-984210"
+    "order": { "id": "YDK-9842", "status": "pending_payment", "payableAmount": 4490000, "..." : "..." },
+    "paymentUrl": "/payment/mock-gateway?orderId=YDK-9842"
   }
   ```
 
 #### `POST /payments/mock/callback` (نیازمند توکن)
-* بدنه: `{ "orderId": "YDK-984210", "success": true }`
+* بدنه: `{ "orderId": "YDK-9842", "success": true }`
 * در صورت موفقیت، وضعیت سفارش را به `processing` و `paymentStatus: "paid"` تغییر داده و موجودی انبار را کسر می‌کند.
 
 #### `GET /me/orders` (نیازمند توکن)

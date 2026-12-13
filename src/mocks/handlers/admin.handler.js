@@ -908,6 +908,14 @@ export const adminHandlers = {
         ? toEnglishDigits(body.postalTrackingCode || "").trim() || null
         : current.postalTrackingCode;
 
+    if (nextTrackingCode !== null && !/^\d{5}$/.test(nextTrackingCode)) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_TRACKING_CODE",
+        message: "کد رهگیری مرسوله باید دقیقاً ۵ رقم باشد",
+      });
+    }
+
     const updatedOrder = {
       ...current,
       status: nextStatus,

@@ -357,7 +357,7 @@ export function InventoryManagerView() {
   ];
 
   return (
-    <div className={cn("space-y-4", dirtyCount > 0 && "pb-24")}>
+    <div className="space-y-4">
       {/* کارت‌های فیلتر یک‌کلیکی وضعیت انبار */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {summaryCards.map((card) => {
@@ -845,7 +845,7 @@ export function InventoryManagerView() {
       </Card>
 
       {dirtyCount > 0 && (
-        <div className="fixed bottom-4 left-4 right-4 lg:right-[19rem] z-40 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3.5 text-white shadow-2xl">
+        <div className="sticky bottom-4 z-40 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3.5 text-white shadow-2xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <Badge className="bg-amber-500 text-slate-950 text-xs font-black tabular-nums">

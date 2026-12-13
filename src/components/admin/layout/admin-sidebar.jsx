@@ -16,6 +16,7 @@ import {
   LogOut,
   MessageSquareText,
   Package,
+  PanelRightClose,
   Settings,
   ShieldCheck,
   ShoppingBag,
@@ -25,7 +26,7 @@ import {
 import { toast } from "sonner";
 import { Logo } from "@/components/shared/logo";
 import { useAdminDashboard } from "@/hooks/queries/use-admin";
-import { getAdminRoleMeta, hasAdminPermission } from "@/lib/admin-permissions";
+import { hasAdminPermission } from "@/lib/admin-permissions";
 import { cn, formatNumber } from "@/lib/utils";
 import { useAuthStore } from "@/store/use-auth-store";
 
@@ -157,7 +158,10 @@ function isItemActive(pathname, item) {
   return item.exact ? pathname === item.href : Boolean(pathname?.startsWith(item.href));
 }
 
-export function AdminSidebar({ onNavigate = undefined }) {
+export function AdminSidebar({
+  onNavigate = undefined,
+  onCloseDesktop = undefined,
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
@@ -166,7 +170,6 @@ export function AdminSidebar({ onNavigate = undefined }) {
 
   const pendingOrdersCount = dashboard?.kpis?.pendingProcessingCount || 0;
   const pendingReviewsCount = dashboard?.kpis?.pendingReviewsCount || 0;
-  const roleMeta = getAdminRoleMeta(user?.adminRole || "super_admin");
 
   const visibleGroups = useMemo(
     () =>
@@ -225,31 +228,29 @@ export function AdminSidebar({ onNavigate = undefined }) {
 
   return (
     <div className="flex h-full flex-col bg-slate-900 text-slate-200 select-none">
-      <div className="border-b border-slate-800 px-5 py-4">
+      <div className="border-b border-slate-800 px-5 py-4 flex items-center justify-between gap-2">
         <Logo variant="dark" />
-        <p className="mt-2 text-xs font-medium text-slate-400">
-          پیشخوان مدیریت انبار، قیمت‌گذاری و سفارش‌ها
-        </p>
+        {onCloseDesktop && (
+          <button
+            type="button"
+            onClick={onCloseDesktop}
+            aria-label="بستن منوی کناری"
+            title="بستن منو"
+            className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition-colors shrink-0"
+          >
+            <PanelRightClose className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
       <div className="mx-3 mt-3 rounded-xl border border-slate-800 bg-slate-800/60 px-3.5 py-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-white">
-              {user?.fullName || user?.username || "مدیر فروشگاه"}
-            </p>
-            <p dir="ltr" className="text-xs font-mono text-slate-400 text-right mt-0.5">
-              {user?.phone}
-            </p>
-          </div>
+          <p className="truncate text-sm font-bold text-white min-w-0">
+            {user?.fullName || user?.username || "مدیر فروشگاه"}
+          </p>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-400 border border-emerald-500/25 shrink-0">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             آنلاین
-          </span>
-        </div>
-        <div className="mt-2 pt-2 border-t border-slate-700/70">
-          <span className="inline-block text-xs font-semibold text-orange-300">
-            {roleMeta.label}
           </span>
         </div>
       </div>

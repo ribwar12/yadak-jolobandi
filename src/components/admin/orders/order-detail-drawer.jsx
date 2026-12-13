@@ -221,14 +221,20 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="order-tracking">کد رهگیری پستی / بارنامه</Label>
+              <Label htmlFor="order-tracking">کد رهگیری پستی / بارنامه (۵ رقمی)</Label>
               <Input
                 id="order-tracking"
                 dir="ltr"
+                maxLength={5}
                 {...register("postalTrackingCode")}
-                placeholder="مثلاً: 29845100984120045120"
+                placeholder="مثلاً: 45120"
                 className="font-mono text-left"
               />
+              {errors.postalTrackingCode && (
+                <p className="text-xs text-red-600 font-semibold">
+                  {errors.postalTrackingCode.message}
+                </p>
+              )}
             </div>
 
             <div className="space-y-1.5">

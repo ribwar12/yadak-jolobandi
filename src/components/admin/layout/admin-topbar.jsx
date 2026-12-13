@@ -1,7 +1,13 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Menu, RefreshCw } from "lucide-react";
+import {
+  AlertTriangle,
+  Menu,
+  PanelRightClose,
+  PanelRightOpen,
+  RefreshCw,
+} from "lucide-react";
 import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +19,11 @@ import { useAuthStore } from "@/store/use-auth-store";
 import { ADMIN_NAV_ITEMS } from "./admin-sidebar";
 import { VolatilitySwitch } from "./volatility-switch";
 
-export function AdminTopbar({ onOpenMobileMenu }) {
+export function AdminTopbar({
+  onOpenMobileMenu,
+  desktopSidebarOpen = true,
+  onToggleDesktopSidebar = undefined,
+}) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
@@ -45,6 +55,23 @@ export function AdminTopbar({ onOpenMobileMenu }) {
           >
             <Menu className="h-5 w-5" />
           </Button>
+          {onToggleDesktopSidebar && (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={onToggleDesktopSidebar}
+              className="hidden lg:inline-flex shrink-0 text-slate-700"
+              aria-label={desktopSidebarOpen ? "بستن منوی کناری" : "باز کردن منوی کناری"}
+              title={desktopSidebarOpen ? "بستن منو" : "باز کردن منو"}
+            >
+              {desktopSidebarOpen ? (
+                <PanelRightClose className="h-5 w-5" />
+              ) : (
+                <PanelRightOpen className="h-5 w-5" />
+              )}
+            </Button>
+          )}
           <div className="min-w-0">
             <h1 className="truncate text-lg sm:text-xl font-black text-slate-900">
               {currentNav.label}

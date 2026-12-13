@@ -100,7 +100,7 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 | `brands` | `id`, `name`, `slug` (unique), `country`, `isOriginalCompany` (boolean) |
 | `products` | `id`, `title`, `slug` (unique), `sku` (unique), `categoryId` (FK), `brandId` (FK), `price` (int), `discountPrice` (nullable int < `price`), `stock` (int >= 0), `isBundle` (bool), `bundleItems` (jsonb string[]), `specifications` (jsonb `{label,value}[]`), `warranty`, `position`, `images` (jsonb string[]), `isFeatured`, `isActive`, `salesCount`, `createdAt`, `updatedAt` |
 | `product_cars` | جدول رابط M2M: `productId` (FK), `carId` (FK) |
-| `orders` | `id` (مثلاً `YDK-984210`), `userId` (FK), `customerSnapshot` (jsonb: `fullName, phone, province, city, address, postalCode, notes`), `shippingMethod`, `shippingMethodTitle`, `subtotal`, `discountTotal`, `shippingCost`, `payableAmount`, `status` (`pending_payment` \| `processing` \| `shipped` \| `delivered` \| `cancelled`), `paymentStatus` (`pending` \| `paid` \| `failed`), `paymentRefId`, `postalTrackingCode`, `adminNote`, `stockRestored` (bool), `paidAt`, `createdAt`, `updatedAt` |
+| `orders` | `id` (۴ رقمی، مثلاً `YDK-9842`), `userId` (FK), `customerSnapshot` (jsonb: `fullName, phone, province, city, address, postalCode, notes`), `shippingMethod`, `shippingMethodTitle`, `subtotal`, `discountTotal`, `shippingCost`, `payableAmount`, `status` (`pending_payment` \| `processing` \| `shipped` \| `delivered` \| `cancelled`), `paymentStatus` (`pending` \| `paid` \| `failed`), `paymentRefId`, `postalTrackingCode` (۵ رقمی), `adminNote`, `stockRestored` (bool), `paidAt`, `createdAt`, `updatedAt` |
 | `order_items` | `id`, `orderId` (FK), `productId` (FK), `title`, `sku`, `brandName`, `warranty`, `image`, `unitPrice`, `finalUnitPrice`, `quantity`, `lineTotal` |
 | `reviews` | `id`, `productId` (FK), `productTitle`, `productSlug`, `userId` (nullable FK), `authorName`, `userCar` (nullable), `rating` (1..5), `comment`, `status` (`pending` \| `approved` \| `rejected`), `adminReply` (nullable), `createdAt`, `updatedAt` |
 | `banners` | `id`, `badge`, `title`, `subtitle`, `ctaLabel`, `ctaHref`, `image` (nullable), `accentTone`, `sortOrder` (int), `isActive` (bool), `createdAt` |
@@ -144,7 +144,7 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
   ],
   "urgentOrders": [
     {
-      "id": "YDK-984210",
+      "id": "YDK-9842",
       "status": "processing",
       "shippingMethod": "courier",
       "shippingMethodTitle": "پیک موتوری / وانت فوری (ویژه شهر تهران)",
@@ -285,7 +285,7 @@ Query Params:
 ```json
 {
   "status": "shipped",
-  "postalTrackingCode": "29845100984120045120",
+  "postalTrackingCode": "45120",
   "adminNote": "تحویل پست شد",
   "restoreStock": false
 }

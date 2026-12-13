@@ -69,7 +69,15 @@ export const adminProductSchema = z
 
 export const adminOrderUpdateSchema = z.object({
   status: z.enum(["pending_payment", "processing", "shipped", "delivered", "cancelled"]),
-  postalTrackingCode: z.preprocess(cleanDigits, z.string().trim().optional().default("")),
+  postalTrackingCode: z.preprocess(
+    cleanDigits,
+    z
+      .string()
+      .trim()
+      .optional()
+      .default("")
+      .refine((v) => v === "" || /^\d{5}$/.test(v), "کد رهگیری مرسوله باید دقیقاً ۵ رقم باشد")
+  ),
   adminNote: z.string().trim().optional().default(""),
   restoreStock: z.boolean().default(false),
 });

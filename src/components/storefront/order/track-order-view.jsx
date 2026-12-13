@@ -55,7 +55,7 @@ export function TrackOrderView() {
 
   const fillSampleOrder = () => {
     setPhone("09123456789");
-    setOrderId("YDK-984210");
+    setOrderId("YDK-9842");
     setErrorMsg("");
   };
 
@@ -107,12 +107,12 @@ export function TrackOrderView() {
 
                 <div className="space-y-1.5">
                   <Label htmlFor="track-code" className="text-xs font-bold">
-                    کد سفارش (مثال: YDK-984210) *
+                    کد سفارش (مثال: YDK-9842) *
                   </Label>
                   <Input
                     id="track-code"
                     dir="ltr"
-                    placeholder="YDK-984210"
+                    placeholder="YDK-9842"
                     value={orderId}
                     onChange={(e) => {
                       setOrderId(toEnglishDigits(e.target.value).toUpperCase());
@@ -153,7 +153,7 @@ export function TrackOrderView() {
                   onClick={fillSampleOrder}
                   className="text-xs font-bold text-accent hover:underline text-right"
                 >
-                  تست سریع با سفارش نمونه (YDK-984210)
+                  تست سریع با سفارش نمونه (YDK-9842)
                 </button>
               </div>
             </form>

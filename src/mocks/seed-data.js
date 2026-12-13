@@ -1,6 +1,6 @@
 import { IRAN_PROVINCES } from "./iran-locations";
 
-export const DB_VERSION = "2.6.0";
+export const DB_VERSION = "2.7.0";
 
 export const SEED_MANUFACTURERS = [
   { id: "ikco", name: "ایران‌خودرو (IKCO)", slug: "ikco" },
@@ -1304,7 +1304,7 @@ export const SEED_USERS = [
 
 export const SEED_ORDERS = [
   {
-    id: "YDK-984210",
+    id: "YDK-9842",
     userId: "user_cust_1",
     customer: {
       fullName: "علی رضایی",
@@ -1338,11 +1338,11 @@ export const SEED_ORDERS = [
     status: "processing",
     paymentStatus: "paid",
     paymentRefId: "SHP-77491028",
-    postalTrackingCode: "29845100984120045120",
+    postalTrackingCode: "45120",
     createdAt: "2026-02-10T18:42:00Z",
   },
   {
-    id: "YDK-971045",
+    id: "YDK-7104",
     userId: "user_cust_1",
     customer: {
       fullName: "علی رضایی",
@@ -1388,7 +1388,7 @@ export const SEED_ORDERS = [
     status: "delivered",
     paymentStatus: "paid",
     paymentRefId: "SHP-66120934",
-    postalTrackingCode: "19482011458900234100",
+    postalTrackingCode: "34100",
     createdAt: "2026-01-25T11:15:00Z",
   },
 ];
@@ -1653,8 +1653,8 @@ export const SEED_AUDIT_LOGS = [
     adminRole: "warehouse_operator",
     action: "update",
     entity: "order",
-    entityId: "YDK-984210",
-    summary: "تایید پرداخت و ثبت کد رهگیری پستی برای سفارش YDK-984210",
+    entityId: "YDK-9842",
+    summary: "تایید پرداخت و ثبت کد رهگیری پستی برای سفارش YDK-9842",
     details: { status: "processing" },
     createdAt: "2026-02-15T14:20:00Z",
   },

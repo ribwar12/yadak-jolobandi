@@ -123,8 +123,18 @@ export const ordersHandlers = {
       }
     }
 
-    const randomDigits = Math.floor(100000 + Math.random() * 900000);
-    const orderId = `YDK-${randomDigits}`;
+    const orders = getCollection("orders") || [];
+    let orderId = "";
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const candidate = `YDK-${Math.floor(1000 + Math.random() * 9000)}`;
+      if (!orders.some((o) => o.id === candidate)) {
+        orderId = candidate;
+        break;
+      }
+    }
+    if (!orderId) {
+      orderId = `YDK-${String(Date.now()).slice(-4)}`;
+    }
 
     const newOrder = {
       id: orderId,
@@ -144,7 +154,6 @@ export const ordersHandlers = {
       createdAt: new Date().toISOString(),
     };
 
-    const orders = getCollection("orders") || [];
     orders.unshift(newOrder);
     setCollection("orders", orders);
 
@@ -195,14 +204,14 @@ export const ordersHandlers = {
       setCollection("products", products);
 
       const refDigits = Math.floor(10000000 + Math.random() * 90000000);
-      const postDigits = Math.floor(1000000000 + Math.random() * 9000000000);
+      const postDigits = Math.floor(10000 + Math.random() * 90000);
 
       orders[idx] = {
         ...order,
         status: "processing",
         paymentStatus: "paid",
         paymentRefId: `SHP-${refDigits}`,
-        postalTrackingCode: `2984510098${postDigits}`,
+        postalTrackingCode: String(postDigits),
         paidAt: new Date().toISOString(),
       };
     } else {
@@ -252,7 +261,8 @@ export const ordersHandlers = {
 
   trackOrder(body = {}) {
     const phone = toEnglishDigits(body.phone || "").trim();
-    const orderId = toEnglishDigits(body.orderId || "").trim().toUpperCase();
+    const rawOrderId = toEnglishDigits(body.orderId || "").trim().toUpperCase();
+    const orderId = /^\d{4}$/.test(rawOrderId) ? `YDK-${rawOrderId}` : rawOrderId;
 
     if (!/^09\d{9}$/.test(phone) || !orderId) {
       throw new ApiError({
