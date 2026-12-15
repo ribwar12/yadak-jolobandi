@@ -276,7 +276,14 @@ export function OrderReceiptView({ orderId }) {
                     {formatNumber(idx + 1)}
                   </td>
                   <td className="px-3 py-3">
-                    <p className="font-bold text-slate-900">{item.title}</p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <p className="font-bold text-slate-900">{item.title}</p>
+                      {item.selectedSize && (
+                        <span className="rounded border border-orange-200 bg-orange-50 px-1.5 py-0.5 text-[10px] font-extrabold text-accent">
+                          سایز {formatNumber(Number(item.selectedSize)) || item.selectedSize}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-[11px] text-slate-500 font-mono mt-0.5">
                       {item.sku} • {item.brandName}
                     </p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   BadgeCheck,
@@ -10,10 +10,12 @@ import {
   PackageCheck,
   PackageSearch,
   PhoneCall,
+  Ruler,
   ShieldCheck,
   ShoppingCart,
   Truck,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -58,6 +60,15 @@ function ProductDetailSkeleton() {
 export function ProductDetailView({ slug }) {
   const hydrated = useHydrated();
   const [qty, setQty] = useState(1);
+  const [selectedSize, setSelectedSize] = useState("");
+  const [sizeError, setSizeError] = useState(false);
+  const sizeSelectorRef = useRef(null);
+
+  useEffect(() => {
+    setQty(1);
+    setSelectedSize("");
+    setSizeError(false);
+  }, [slug]);
 
   const { data, isLoading, isError } = useProductDetail(slug);
   const { data: settings } = useSiteSettings();
@@ -91,15 +102,38 @@ export function ProductDetailView({ slug }) {
   const isOutOfStock = stockCount <= 0;
   const clampedQty = Math.min(Math.max(1, qty), Math.max(1, stockCount));
 
-  const inCartItem = hydrated
-    ? cartItems.find((item) => item.productId === product.id)
-    : null;
+  const sizeOptions = Array.isArray(product.sizeOptions) ? product.sizeOptions : [];
+  const hasSizes = sizeOptions.length > 0;
+
+  const matchingCartLines = hydrated
+    ? cartItems.filter((item) => item.productId === product.id)
+    : [];
+  const inCartItem = hasSizes
+    ? selectedSize
+      ? matchingCartLines.find((item) => item.selectedSize === selectedSize) || null
+      : null
+    : matchingCartLines[0] || null;
+  const totalProductQtyInCart = matchingCartLines.reduce(
+    (sum, item) => sum + (item.quantity || 0),
+    0
+  );
   const isWishlisted =
     hydrated && wishlistItems.some((item) => item.productId === product.id);
 
   const handleAddToCart = () => {
     if (isOutOfStock || isPriceUpdateMode) return;
-    addItem(product, clampedQty);
+    if (hasSizes && !selectedSize) {
+      setSizeError(true);
+      toast.error("لطفاً ابتدا سایز فنر را انتخاب کنید");
+      sizeSelectorRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+      return;
+    }
+    addItem(product, clampedQty, {
+      selectedSize: hasSizes ? selectedSize : null,
+    });
   };
 
   return (
@@ -210,6 +244,80 @@ export function ProductDetailView({ slug }) {
 
           {/* کارت خرید و قیمت */}
           <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-4">
+            {hasSizes && !isPriceUpdateMode && (
+              <div
+                ref={sizeSelectorRef}
+                className={cn(
+                  "rounded-xl border p-3.5 space-y-3 transition-colors",
+                  sizeError
+                    ? "border-red-300 bg-red-50/70"
+                    : "border-slate-200 bg-slate-50/70"
+                )}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black text-slate-900">
+                    <Ruler className="h-4 w-4 text-accent shrink-0" />
+                    <span>انتخاب سایز فنر اسپرت:</span>
+                  </div>
+                  {selectedSize ? (
+                    <span className="rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-extrabold text-accent">
+                      سایز {formatNumber(Number(selectedSize)) || selectedSize}
+                    </span>
+                  ) : (
+                    <span
+                      className={cn(
+                        "rounded-lg border px-2 py-0.5 text-[11px] font-bold",
+                        sizeError
+                          ? "border-red-300 bg-red-100 text-red-700"
+                          : "border-slate-200 bg-white text-slate-500"
+                      )}
+                    >
+                      انتخاب الزامی
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                  {sizeOptions.map((size) => {
+                    const isSelected = selectedSize === size;
+                    const displaySize = /^\d+$/.test(String(size))
+                      ? formatNumber(Number(size))
+                      : size;
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        disabled={isOutOfStock}
+                        aria-pressed={isSelected}
+                        onClick={() => {
+                          setSelectedSize(size);
+                          setSizeError(false);
+                        }}
+                        className={cn(
+                          "h-10 rounded-lg border px-2 text-xs transition-all disabled:opacity-50",
+                          isSelected
+                            ? "border-accent bg-orange-50 text-accent ring-1 ring-accent font-black shadow-sm"
+                            : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 font-bold"
+                        )}
+                      >
+                        سایز {displaySize}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <p className="text-[11px] text-slate-500 leading-relaxed">
+                  عدد کمتر یعنی کاهش ارتفاع بیشتر (سایز ۲۶ کوتاه‌ترین و سایز ۳۶ نزدیک‌ترین به ارتفاع فابریک).
+                </p>
+
+                {sizeError && (
+                  <p role="alert" className="text-xs font-bold text-red-600">
+                    لطفاً پیش از افزودن به سبد خرید، سایز فنر را انتخاب کنید.
+                  </p>
+                )}
+              </div>
+            )}
+
             {isPriceUpdateMode ? (
               <div className="space-y-3">
                 <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs sm:text-sm text-amber-900 font-semibold leading-relaxed">
@@ -273,15 +381,37 @@ export function ProductDetailView({ slug }) {
               </div>
             )}
 
-            {inCartItem && (
+            {(inCartItem || (hasSizes && totalProductQtyInCart > 0)) && (
               <div className="rounded-lg bg-orange-50 border border-orange-200 px-3 py-2 text-xs font-bold text-slate-800 flex items-center justify-between gap-2">
-                <span>
-                  هم‌اکنون{" "}
-                  <strong className="text-accent tabular-nums">
-                    {formatNumber(inCartItem.quantity)} عدد
-                  </strong>{" "}
-                  از این کالا در سبد خرید شماست.
-                </span>
+                {inCartItem ? (
+                  <span>
+                    هم‌اکنون{" "}
+                    <strong className="text-accent tabular-nums">
+                      {formatNumber(inCartItem.quantity)} عدد
+                    </strong>{" "}
+                    {hasSizes && selectedSize
+                      ? `از سایز ${formatNumber(Number(selectedSize)) || selectedSize} این کالا `
+                      : "از این کالا "}
+                    در سبد خرید شماست.
+                  </span>
+                ) : (
+                  <span>
+                    هم‌اکنون{" "}
+                    <strong className="text-accent tabular-nums">
+                      {formatNumber(totalProductQtyInCart)} عدد
+                    </strong>{" "}
+                    از این کالا (
+                    {matchingCartLines
+                      .map((l) =>
+                        l.selectedSize
+                          ? `سایز ${formatNumber(Number(l.selectedSize)) || l.selectedSize}`
+                          : null
+                      )
+                      .filter(Boolean)
+                      .join("، ")}
+                    ) در سبد خرید شماست.
+                  </span>
+                )}
               </div>
             )}
 
@@ -367,7 +497,11 @@ export function ProductDetailView({ slug }) {
                 className="h-10 gap-1.5 px-4 text-xs font-extrabold shrink-0"
               >
                 <ShoppingCart className="h-4 w-4" />
-                {isOutOfStock ? "ناموجود" : "افزودن به سبد"}
+                {isOutOfStock
+                  ? "ناموجود"
+                  : hasSizes && !selectedSize
+                    ? "انتخاب سایز"
+                    : "افزودن به سبد"}
               </Button>
               <PriceTag
                 price={product.price}

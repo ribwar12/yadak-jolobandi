@@ -157,12 +157,13 @@ export function CartDrawer() {
             {/* لیست اقلام سبد خرید */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {items.map((item) => {
+                const lineKey = item.itemKey || item.productId;
                 const linePrice =
                   (item.effectivePrice || item.price) * item.quantity;
 
                 return (
                   <div
-                    key={item.productId}
+                    key={lineKey}
                     className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm space-y-3"
                   >
                     <div className="flex items-start gap-3">
@@ -191,7 +192,7 @@ export function CartDrawer() {
                           </Link>
                           <button
                             type="button"
-                            onClick={() => removeItem(item.productId)}
+                            onClick={() => removeItem(lineKey)}
                             aria-label="حذف کالا"
                             className="text-slate-400 hover:text-red-600 p-0.5 shrink-0"
                           >
@@ -200,6 +201,11 @@ export function CartDrawer() {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1.5">
+                          {item.selectedSize && (
+                            <span className="inline-flex items-center rounded border border-orange-200 bg-orange-50 px-2 py-0.5 text-[10px] font-extrabold text-accent">
+                              سایز {formatNumber(Number(item.selectedSize)) || item.selectedSize}
+                            </span>
+                          )}
                           <CompatibilityBadge
                             compatibleCarIds={item.compatibleCarIds}
                             showFallback={false}
@@ -217,8 +223,8 @@ export function CartDrawer() {
                         size="sm"
                         value={item.quantity}
                         max={item.stock || 99}
-                        onChange={(qty) => updateQuantity(item.productId, qty)}
-                        onRemove={() => removeItem(item.productId)}
+                        onChange={(qty) => updateQuantity(lineKey, qty)}
+                        onRemove={() => removeItem(lineKey)}
                       />
 
                       <div className="text-left tabular-nums">

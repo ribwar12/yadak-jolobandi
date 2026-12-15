@@ -31,6 +31,7 @@ export const useWishlistStore = create(
           brandName: product.brand?.name || "شرکتی",
           warranty: product.warranty || "۱۲ ماه ضمانت تعویض",
           position: product.position || "",
+          sizeOptions: Array.isArray(product.sizeOptions) ? product.sizeOptions : [],
           compatibleCarIds: product.compatibleCarIds || [],
         };
 

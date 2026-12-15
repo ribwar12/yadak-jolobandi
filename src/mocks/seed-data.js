@@ -1,6 +1,6 @@
 import { IRAN_PROVINCES } from "./iran-locations";
 
-export const DB_VERSION = "2.8.0";
+export const DB_VERSION = "2.9.0";
 
 export const SEED_MANUFACTURERS = [
   { id: "ikco", name: "ایران‌خودرو (IKCO)", slug: "ikco" },
@@ -575,6 +575,7 @@ export const SEED_PRODUCTS = [
     bundleItems: [],
     warranty: "۱۲ ماه ضمانت عدم شکستگی و تغییر ارتفاع",
     position: "محور جلو",
+    sizeOptions: ["26", "28", "30", "32", "34", "36"],
     images: ["/images/products/shock-absorber.svg"],
     specifications: [
       { label: "سایزهای موجود", value: "سایز ۲۶، ۲۸، ۳۰، ۳۲، ۳۴ و ۳۶ (کاهش ارتفاع استاندارد)" },
@@ -733,6 +734,7 @@ export const SEED_PRODUCTS = [
     bundleItems: [],
     warranty: "۱۲ ماه ضمانت عدم افت و شکستگی",
     position: "محور جلو",
+    sizeOptions: ["26", "28", "30", "32", "34", "36"],
     images: ["/images/products/shock-absorber.svg"],
     specifications: [
       { label: "سایزهای موجود", value: "سایز ۲۶، ۲۸، ۳۰، ۳۲، ۳۴ و ۳۶" },
@@ -1403,6 +1405,7 @@ export const SEED_ORDERS = [
         unitPrice: 2590000,
         finalUnitPrice: 2340000,
         quantity: 1,
+        selectedSize: "30",
         lineTotal: 2340000,
       },
       {

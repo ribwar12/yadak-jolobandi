@@ -315,7 +315,14 @@ export function OrderLiveTrackingCard({
               className="flex items-center justify-between gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
             >
               <div className="min-w-0">
-                <p className="font-medium text-slate-900 truncate">{item.title}</p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <p className="font-medium text-slate-900 truncate">{item.title}</p>
+                  {item.selectedSize && (
+                    <span className="rounded border border-orange-200 bg-orange-50 px-1.5 py-0.5 text-[10px] font-bold text-accent shrink-0">
+                      سایز {formatNumber(Number(item.selectedSize)) || item.selectedSize}
+                    </span>
+                  )}
+                </div>
                 <p className="text-[11px] font-mono text-slate-500 mt-0.5">
                   {item.sku} • {formatNumber(item.quantity)} عدد
                 </p>

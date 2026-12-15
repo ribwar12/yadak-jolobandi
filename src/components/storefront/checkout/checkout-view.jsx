@@ -186,6 +186,7 @@ export function CheckoutView() {
       const currentItems = useCartStore.getState().items;
 
       const changedNotices = [];
+      const qtyByProductId = new Map();
       for (const item of currentItems) {
         const fresh = freshProducts.find((p) => p.id === item.productId);
         if (!fresh) {
@@ -193,7 +194,10 @@ export function CheckoutView() {
           setIsValidatingPrices(false);
           return;
         }
-        if (fresh.stock < item.quantity) {
+        const totalRequested =
+          (qtyByProductId.get(item.productId) || 0) + (item.quantity || 1);
+        qtyByProductId.set(item.productId, totalRequested);
+        if (fresh.stock < totalRequested) {
           toast.error(
             `موجودی انبار برای «${item.title}» تغییر کرده است (موجودی فعلی: ${formatNumber(
               fresh.stock
@@ -226,6 +230,7 @@ export function CheckoutView() {
         items: useCartStore.getState().items.map((item) => ({
           productId: item.productId,
           quantity: item.quantity,
+          ...(item.selectedSize ? { selectedSize: item.selectedSize } : {}),
         })),
       };
 
@@ -558,7 +563,7 @@ export function CheckoutView() {
           <div className="space-y-2.5 max-h-60 overflow-y-auto pl-1">
             {items.map((item) => (
               <div
-                key={item.productId}
+                key={item.itemKey || item.productId}
                 className="flex items-center gap-2.5 rounded-lg border border-slate-100 bg-slate-50/70 p-2"
               >
                 <div className="relative h-12 w-12 shrink-0 rounded-md border border-slate-200 bg-white overflow-hidden">
@@ -574,10 +579,17 @@ export function CheckoutView() {
                   <p className="text-xs font-bold text-slate-800 line-clamp-1">
                     {item.title}
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
-                    {formatNumber(item.quantity)} عدد ×{" "}
-                    {formatPrice(item.effectivePrice)}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                    {item.selectedSize && (
+                      <span className="rounded border border-orange-200 bg-orange-50 px-1.5 py-0.5 text-[10px] font-extrabold text-accent">
+                        سایز {formatNumber(Number(item.selectedSize)) || item.selectedSize}
+                      </span>
+                    )}
+                    <p className="text-[11px] text-slate-500 tabular-nums">
+                      {formatNumber(item.quantity)} عدد ×{" "}
+                      {formatPrice(item.effectivePrice)}
+                    </p>
+                  </div>
                 </div>
               </div>
             ))}

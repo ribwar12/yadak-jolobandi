@@ -10,6 +10,16 @@ import { getCollection, setCollection } from "../storage";
 import { appendAuditLog } from "./audit.helper";
 import { requireAdminPermission, requireAnyAdminPermission } from "./auth.handler";
 
+function normalizeSizeOptions(input) {
+  if (!Array.isArray(input)) return [];
+  const unique = new Set();
+  for (const item of input) {
+    const clean = toEnglishDigits((item || "").toString()).trim();
+    if (clean) unique.add(clean);
+  }
+  return Array.from(unique);
+}
+
 function enrichProduct(product, { categories, brands, cars }) {
   const category = categories.find((c) => c.id === product.categoryId) || null;
   const brand = brands.find((b) => b.id === product.brandId) || null;
@@ -452,6 +462,7 @@ export const adminHandlers = {
       Array.isArray(body.images) && body.images.length > 0
         ? body.images.map((i) => i.toString().trim()).filter(Boolean)
         : ["/images/products/suspension-pack.svg"];
+    const sizeOptions = normalizeSizeOptions(body.sizeOptions);
 
     const newProduct = {
       id: `prod_${Date.now()}`,
@@ -468,6 +479,7 @@ export const adminHandlers = {
       bundleItems,
       warranty: (body.warranty || "۱۲ ماه ضمانت کتبی تعویض").toString().trim(),
       position: (body.position || "محور جلو").toString().trim(),
+      sizeOptions,
       images,
       specifications,
       isFeatured: Boolean(body.isFeatured),
@@ -639,6 +651,11 @@ export const adminHandlers = {
           : current.images
         : current.images;
 
+    const nextSizeOptions =
+      body.sizeOptions !== undefined
+        ? normalizeSizeOptions(body.sizeOptions)
+        : current.sizeOptions || [];
+
     const updated = {
       ...current,
       title: nextTitle,
@@ -656,6 +673,7 @@ export const adminHandlers = {
         body.warranty !== undefined ? body.warranty.toString().trim() : current.warranty,
       position:
         body.position !== undefined ? body.position.toString().trim() : current.position,
+      sizeOptions: nextSizeOptions,
       images: nextImages,
       specifications: nextSpecifications,
       isFeatured:

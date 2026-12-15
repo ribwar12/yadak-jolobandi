@@ -280,10 +280,17 @@ export function TrackOrderView() {
                       key={`${item.productId}-${idx}`}
                       className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
                     >
-                      <span className="font-semibold text-slate-800 line-clamp-1">
-                        {item.title}
-                      </span>
-                      <span className="text-slate-500 whitespace-nowrap tabular-nums">
+                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                        <span className="font-semibold text-slate-800 line-clamp-1">
+                          {item.title}
+                        </span>
+                        {item.selectedSize && (
+                          <span className="rounded border border-orange-200 bg-orange-50 px-1.5 py-0.5 text-[10px] font-extrabold text-accent shrink-0">
+                            سایز {formatNumber(Number(item.selectedSize)) || item.selectedSize}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-slate-500 whitespace-nowrap tabular-nums shrink-0">
                         {formatNumber(item.quantity)} عدد •{" "}
                         <strong className="text-slate-900">
                           {formatPrice(item.lineTotal)}

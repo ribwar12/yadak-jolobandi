@@ -51,10 +51,11 @@ export function CartSection() {
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           <div className="xl:col-span-8 space-y-3">
             {items.map((item) => {
+              const lineKey = item.itemKey || item.productId;
               const isSvg = (item.image || "").endsWith(".svg");
               return (
                 <div
-                  key={item.productId}
+                  key={lineKey}
                   className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -81,9 +82,16 @@ export function CartSection() {
                       >
                         {item.title}
                       </Link>
-                      <p className="text-xs text-slate-500 tabular-nums">
-                        قیمت واحد: {formatPrice(item.effectivePrice)}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {item.selectedSize && (
+                          <span className="inline-flex items-center rounded border border-orange-200 bg-orange-50 px-2 py-0.5 text-[11px] font-extrabold text-accent">
+                            سایز {formatNumber(Number(item.selectedSize)) || item.selectedSize}
+                          </span>
+                        )}
+                        <p className="text-xs text-slate-500 tabular-nums">
+                          قیمت واحد: {formatPrice(item.effectivePrice)}
+                        </p>
+                      </div>
                     </div>
                   </div>
 
@@ -93,8 +101,8 @@ export function CartSection() {
                       min={1}
                       max={item.stock || 99}
                       size="sm"
-                      onChange={(next) => updateQuantity(item.productId, next)}
-                      onRemove={() => removeItem(item.productId)}
+                      onChange={(next) => updateQuantity(lineKey, next)}
+                      onRemove={() => removeItem(lineKey)}
                     />
 
                     <div className="text-left min-w-[96px] tabular-nums">
@@ -105,7 +113,7 @@ export function CartSection() {
 
                     <button
                       type="button"
-                      onClick={() => removeItem(item.productId)}
+                      onClick={() => removeItem(lineKey)}
                       aria-label="حذف از سبد"
                       className="text-slate-400 hover:text-red-600 p-1"
                     >

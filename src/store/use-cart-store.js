@@ -3,13 +3,32 @@ import { persist } from "zustand/middleware";
 import { toast } from "sonner";
 import { useUiStore } from "./use-ui-store";
 
+export function getCartItemKey(productId, selectedSize = null) {
+  const normalizedSize = selectedSize ? String(selectedSize).trim() : "";
+  return normalizedSize ? `${productId}__size_${normalizedSize}` : productId;
+}
+
 export const useCartStore = create(
   persist(
     (set, get) => ({
       items: [],
 
-      addItem: (product, quantity = 1, { openDrawer = true } = {}) => {
+      addItem: (
+        product,
+        quantity = 1,
+        { openDrawer = true, selectedSize = null } = {}
+      ) => {
         if (!product || !product.id) return;
+
+        const normalizedSize = selectedSize ? String(selectedSize).trim() : null;
+        if (
+          Array.isArray(product.sizeOptions) &&
+          product.sizeOptions.length > 0 &&
+          !normalizedSize
+        ) {
+          toast.error("لطفاً ابتدا سایز قطعه را انتخاب کنید");
+          return;
+        }
 
         const maxStock = typeof product.stock === "number" ? product.stock : 99;
         if (maxStock <= 0) {
@@ -17,10 +36,27 @@ export const useCartStore = create(
           return;
         }
 
+        const itemKey = getCartItemKey(product.id, normalizedSize);
         const currentItems = get().items;
         const existingIndex = currentItems.findIndex(
-          (item) => item.productId === product.id
+          (item) => (item.itemKey || item.productId) === itemKey
         );
+
+        const otherSizesQty = currentItems.reduce((sum, item) => {
+          const currentKey = item.itemKey || item.productId;
+          if (item.productId === product.id && currentKey !== itemKey) {
+            return sum + (item.quantity || 0);
+          }
+          return sum;
+        }, 0);
+        const availableForLine = Math.max(0, maxStock - otherSizesQty);
+
+        if (availableForLine <= 0) {
+          toast.warning(
+            `حداکثر موجودی قابل سفارش (${maxStock} عدد) در سبد شما قرار دارد`
+          );
+          return;
+        }
 
         const unitPrice = Number(product.price) || 0;
         const effectivePrice =
@@ -30,15 +66,19 @@ export const useCartStore = create(
 
         if (existingIndex > -1) {
           const existing = currentItems[existingIndex];
-          const nextQty = Math.min(maxStock, existing.quantity + quantity);
+          const nextQty = Math.min(availableForLine, existing.quantity + quantity);
           if (nextQty === existing.quantity) {
-            toast.warning(`حداکثر موجودی قابل سفارش (${maxStock} عدد) در سبد شما قرار دارد`);
+            toast.warning(
+              `حداکثر موجودی قابل سفارش (${maxStock} عدد) در سبد شما قرار دارد`
+            );
             return;
           }
 
           const updated = [...currentItems];
           updated[existingIndex] = {
             ...existing,
+            itemKey,
+            selectedSize: normalizedSize,
             quantity: nextQty,
             price: unitPrice,
             discountPrice: product.discountPrice || null,
@@ -47,8 +87,9 @@ export const useCartStore = create(
           };
           set({ items: updated });
         } else {
-          const initialQty = Math.min(maxStock, Math.max(1, quantity));
+          const initialQty = Math.min(availableForLine, Math.max(1, quantity));
           const snapshot = {
+            itemKey,
             productId: product.id,
             slug: product.slug,
             title: product.title,
@@ -57,6 +98,7 @@ export const useCartStore = create(
             brandName: product.brand?.name || "شرکتی",
             warranty: product.warranty || "۱۲ ماه ضمانت تعویض",
             position: product.position || "",
+            selectedSize: normalizedSize,
             compatibleCarIds: product.compatibleCarIds || [],
             isBundle: Boolean(product.isBundle),
             price: unitPrice,
@@ -69,7 +111,9 @@ export const useCartStore = create(
         }
 
         toast.success("قطعه به سبد خرید اضافه شد", {
-          description: product.title,
+          description: normalizedSize
+            ? `${product.title} — سایز ${normalizedSize}`
+            : product.title,
         });
 
         if (openDrawer) {
@@ -77,34 +121,54 @@ export const useCartStore = create(
         }
       },
 
-      updateQuantity: (productId, nextQuantity) => {
+      updateQuantity: (itemKeyOrProductId, nextQuantity) => {
         const currentItems = get().items;
-        const target = currentItems.find((i) => i.productId === productId);
+        const target = currentItems.find(
+          (i) => (i.itemKey || i.productId) === itemKeyOrProductId
+        );
         if (!target) return;
 
         if (nextQuantity <= 0) {
-          set({ items: currentItems.filter((i) => i.productId !== productId) });
+          set({
+            items: currentItems.filter(
+              (i) => (i.itemKey || i.productId) !== itemKeyOrProductId
+            ),
+          });
           return;
         }
 
         const maxStock = typeof target.stock === "number" ? target.stock : 99;
-        if (nextQuantity > maxStock) {
+        const otherSizesQty = currentItems.reduce((sum, item) => {
+          const currentKey = item.itemKey || item.productId;
+          if (
+            item.productId === target.productId &&
+            currentKey !== itemKeyOrProductId
+          ) {
+            return sum + (item.quantity || 0);
+          }
+          return sum;
+        }, 0);
+        const availableForLine = Math.max(0, maxStock - otherSizesQty);
+
+        if (nextQuantity > availableForLine) {
           toast.warning(`حداکثر موجودی انبار برای این قطعه ${maxStock} عدد است`);
           return;
         }
 
         set({
           items: currentItems.map((item) =>
-            item.productId === productId
+            (item.itemKey || item.productId) === itemKeyOrProductId
               ? { ...item, quantity: nextQuantity }
               : item
           ),
         });
       },
 
-      removeItem: (productId) => {
+      removeItem: (itemKeyOrProductId) => {
         set({
-          items: get().items.filter((item) => item.productId !== productId),
+          items: get().items.filter(
+            (item) => (item.itemKey || item.productId) !== itemKeyOrProductId
+          ),
         });
       },
 

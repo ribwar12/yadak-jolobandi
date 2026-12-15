@@ -33,6 +33,7 @@ export const ordersHandlers = {
     let subtotal = 0;
     let payableItemsTotal = 0;
     const orderItems = [];
+    const qtyByProductId = new Map();
 
     for (const reqItem of requestedItems) {
       const qty = Math.max(1, Number(reqItem.quantity) || 1);
@@ -48,11 +49,32 @@ export const ordersHandlers = {
         });
       }
 
-      if (product.stock < qty) {
+      const totalRequestedForProduct =
+        (qtyByProductId.get(product.id) || 0) + qty;
+      qtyByProductId.set(product.id, totalRequestedForProduct);
+
+      if (product.stock < totalRequestedForProduct) {
         throw new ApiError({
           status: 400,
           code: "INSUFFICIENT_STOCK",
           message: `موجودی انبار برای «${product.title}» کافی نیست (موجودی فعلی: ${product.stock} عدد)`,
+        });
+      }
+
+      const hasSizeOptions =
+        Array.isArray(product.sizeOptions) && product.sizeOptions.length > 0;
+      const selectedSize = reqItem.selectedSize
+        ? String(reqItem.selectedSize).trim()
+        : null;
+
+      if (
+        hasSizeOptions &&
+        (!selectedSize || !product.sizeOptions.includes(selectedSize))
+      ) {
+        throw new ApiError({
+          status: 400,
+          code: "INVALID_SIZE",
+          message: `لطفاً سایز معتبر برای «${product.title}» انتخاب کنید`,
         });
       }
 
@@ -72,6 +94,7 @@ export const ordersHandlers = {
         sku: product.sku,
         brandName: brand ? brand.name : "شرکتی",
         warranty: product.warranty,
+        selectedSize,
         image: product.images?.[0] || "/images/products/suspension-pack.svg",
         unitPrice,
         finalUnitPrice,

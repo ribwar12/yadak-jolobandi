@@ -25,6 +25,7 @@ export function ProductCard({ product, className, horizontalOnMobile = false }) 
     hydrated && wishlistItems.some((item) => item.productId === product.id);
   const isPriceUpdateMode = Boolean(settings?.priceUpdateMode);
   const isOutOfStock = Number(product.stock) <= 0;
+  const hasSizes = Array.isArray(product.sizeOptions) && product.sizeOptions.length > 0;
   const imageSrc = product.images?.[0] || "/images/products/suspension-pack.svg";
   const isSvgImage = imageSrc.endsWith(".svg");
 
@@ -165,28 +166,41 @@ export function ProductCard({ product, className, horizontalOnMobile = false }) 
             </Button>
           ) : (
             <>
-              <Button
-                type="button"
-                variant={isOutOfStock ? "secondary" : "accent"}
-                size="sm"
-                disabled={isOutOfStock}
-                onClick={() => addItem(product, 1)}
-                className="h-8 gap-1 px-2 sm:px-2.5 text-[11px] sm:text-xs font-bold shrink-0"
-              >
-                <ShoppingCart className="h-3.5 w-3.5" />
-                {horizontalOnMobile ? (
-                  <>
-                    <span className="sm:hidden">
-                      {isOutOfStock ? "ناموجود" : "افزودن"}
-                    </span>
-                    <span className="hidden sm:inline">
-                      {isOutOfStock ? "ناموجود" : "افزودن به سبد"}
-                    </span>
-                  </>
-                ) : (
-                  <span>{isOutOfStock ? "ناموجود" : "افزودن به سبد"}</span>
-                )}
-              </Button>
+              {hasSizes && !isOutOfStock ? (
+                <Button
+                  variant="accent"
+                  size="sm"
+                  asChild
+                  className="h-8 gap-1 px-2 sm:px-2.5 text-[11px] sm:text-xs font-bold shrink-0"
+                >
+                  <Link href={`/products/${product.slug}`}>
+                    <span>انتخاب سایز</span>
+                  </Link>
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant={isOutOfStock ? "secondary" : "accent"}
+                  size="sm"
+                  disabled={isOutOfStock}
+                  onClick={() => addItem(product, 1)}
+                  className="h-8 gap-1 px-2 sm:px-2.5 text-[11px] sm:text-xs font-bold shrink-0"
+                >
+                  <ShoppingCart className="h-3.5 w-3.5" />
+                  {horizontalOnMobile ? (
+                    <>
+                      <span className="sm:hidden">
+                        {isOutOfStock ? "ناموجود" : "افزودن"}
+                      </span>
+                      <span className="hidden sm:inline">
+                        {isOutOfStock ? "ناموجود" : "افزودن به سبد"}
+                      </span>
+                    </>
+                  ) : (
+                    <span>{isOutOfStock ? "ناموجود" : "افزودن به سبد"}</span>
+                  )}
+                </Button>
+              )}
 
               <PriceTag
                 price={product.price}

@@ -98,6 +98,19 @@ export function WishlistSection() {
                           استعلام قیمت
                         </a>
                       </Button>
+                    ) : Array.isArray(item.sizeOptions) &&
+                      item.sizeOptions.length > 0 &&
+                      !isOutOfStock ? (
+                      <Button
+                        variant="accent"
+                        size="sm"
+                        asChild
+                        className="h-8 gap-1 px-2.5 text-xs font-bold shrink-0"
+                      >
+                        <Link href={`/products/${item.slug}`}>
+                          <span>انتخاب سایز</span>
+                        </Link>
+                      </Button>
                     ) : (
                       <Button
                         type="button"
@@ -118,6 +131,7 @@ export function WishlistSection() {
                               brand: { name: item.brandName },
                               warranty: item.warranty,
                               position: item.position,
+                              sizeOptions: item.sizeOptions || [],
                               compatibleCarIds: item.compatibleCarIds,
                             },
                             1

@@ -197,7 +197,14 @@ export function OrderDetailDrawer({ order, open, onOpenChange }) {
                   className="flex items-center justify-between gap-3 p-3.5 text-sm"
                 >
                   <div className="min-w-0 space-y-1">
-                    <p className="font-medium text-slate-900">{item.title}</p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <p className="font-medium text-slate-900">{item.title}</p>
+                      {item.selectedSize && (
+                        <span className="rounded border border-orange-200 bg-orange-50 px-1.5 py-0.5 text-[10px] font-bold text-accent">
+                          سایز {formatNumber(Number(item.selectedSize)) || item.selectedSize}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs font-mono text-slate-500">
                       {item.sku} • {item.brandName} • {formatNumber(item.quantity)} عدد ×{" "}
                       {formatPrice(item.finalUnitPrice)}
