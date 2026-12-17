@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export const metadata = {
   title: "پروفایل کاربری و سفارش‌های من | یدک‌جلوبندی",
   description: "مدیریت مشخصات حساب، نشانی ارسال و مشاهده سوابق سفارش‌های ثبت‌شده.",
+  robots: { index: false, follow: false },
 };
 
 export default function ProfilePage() {

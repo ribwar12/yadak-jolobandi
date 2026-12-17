@@ -23,7 +23,11 @@ export function proxy(request) {
       return NextResponse.next();
     }
 
-    if (pathname.startsWith("/order-success/")) {
+    if (
+      pathname === "/robots.txt" ||
+      pathname === "/sitemap.xml" ||
+      pathname.startsWith("/order-success/")
+    ) {
       return withNoIndex(NextResponse.next());
     }
 

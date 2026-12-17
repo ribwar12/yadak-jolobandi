@@ -4,6 +4,7 @@ import { OrderReceiptView } from "@/components/storefront/order/order-receipt-vi
 export const metadata = {
   title: "رسید و فاکتور سفارش | یدک‌جلوبندی",
   description: "مشاهده وضعیت سفارش، تایم‌لاین ارسال و فاکتور رسمی قابل چاپ.",
+  robots: { index: false, follow: false },
 };
 
 export default async function OrderSuccessPage({ params }) {

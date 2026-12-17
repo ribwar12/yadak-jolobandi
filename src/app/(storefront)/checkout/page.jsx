@@ -5,6 +5,7 @@ export const metadata = {
   title: "تسویه‌حساب و ثبت سفارش | یدک‌جلوبندی",
   description:
     "تکمیل نشانی تحویل‌گیرنده، انتخاب روش ارسال و پرداخت امن سفارش قطعات جلوبندی.",
+  robots: { index: false, follow: false },
 };
 
 export default function CheckoutPage() {

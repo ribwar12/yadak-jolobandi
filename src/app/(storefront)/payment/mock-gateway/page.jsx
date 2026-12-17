@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export const metadata = {
   title: "شبیه‌ساز درگاه پرداخت | یدک‌جلوبندی",
   description: "درگاه آزمایشی شبیه‌سازی تراکنش بانکی جهت تکمیل تست خرید.",
+  robots: { index: false, follow: false },
 };
 
 export default function MockGatewayPage() {

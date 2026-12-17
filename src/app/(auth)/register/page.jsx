@@ -6,6 +6,7 @@ export const metadata = {
   title: "ثبت‌نام در فروشگاه | یدک‌جلوبندی",
   description:
     "ایجاد حساب کاربری جدید در فروشگاه تخصصی قطعات جلوبندی یدک‌جلوبندی.",
+  robots: { index: false, follow: false },
 };
 
 export default function RegisterPage() {

@@ -6,6 +6,7 @@ export const metadata = {
   title: "ورود و ثبت‌نام | یدک‌جلوبندی",
   description:
     "ورود سریع با شماره موبایل و کد یک‌بار مصرف پیامکی به فروشگاه تخصصی یدک‌جلوبندی.",
+  robots: { index: false, follow: false },
 };
 
 export default function LoginPage() {
