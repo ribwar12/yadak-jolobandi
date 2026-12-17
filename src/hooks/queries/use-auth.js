@@ -43,6 +43,24 @@ export function useLogin() {
   });
 }
 
+export function useAdminLogin() {
+  const setAuth = useAuthStore((s) => s.setAuth);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload) => authService.adminLogin(payload),
+    onSuccess: (data) => {
+      setAuth(data.user, data.token);
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.profile });
+      toast.success("خوش آمدید! وارد پنل مدیریت شدید.");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "ورود به پنل مدیریت ناموفق بود");
+    },
+  });
+}
+
 export function useRequestOtp() {
   const setPendingOtp = useAuthStore((s) => s.setPendingOtp);
 

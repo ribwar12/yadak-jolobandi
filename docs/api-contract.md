@@ -104,6 +104,9 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 
 | متد | مسیر | بدنه درخواست | پاسخ |
 | :--- | :--- | :--- | :--- |
+| `POST` | `/auth/register` | `{ "username", "phone", "password", "confirmPassword" }` | `{ "token", "user" }` (`role: "customer"` قفل‌شده سمت سرور) |
+| `POST` | `/auth/login` | `{ "username", "phone", "password" }` | `{ "token", "user" }` |
+| `POST` | `/admin/auth/login` | `{ "username", "phone", "password" }` | `{ "token", "user" }` (فقط برای `role === "admin"` و `isActive === true` روی دامنه پنل؛ در غیر این صورت `403 ADMIN_ONLY`) |
 | `POST` | `/auth/otp/request` | `{ "phone": "09123456789" }` | `{ "phone": "09123456789", "expiresIn": 120, "message": "..." }` |
 | `POST` | `/auth/otp/verify` | `{ "phone": "09123456789", "code": "12345" }` | `{ "token": "...", "user": { "id", "fullName", "phone", "role", "province", "city", "address", "postalCode" } }` |
 | `GET` | `/me` | — (نیازمند توکن) | شیء کامل `user` |

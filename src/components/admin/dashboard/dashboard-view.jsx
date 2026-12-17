@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminDashboard } from "@/hooks/queries/use-admin";
+import { useAdminHref } from "@/hooks/use-admin-host";
 import { hasAdminPermission } from "@/lib/admin-permissions";
 import { formatPersianDate } from "@/lib/order-status";
 import { useAuthStore } from "@/store/use-auth-store";
@@ -24,6 +25,7 @@ import { SalesTrendWidget } from "./sales-trend-widget";
 export function DashboardView() {
   const user = useAuthStore((s) => s.user);
   const { data, isLoading } = useAdminDashboard();
+  const adminHref = useAdminHref();
 
   const quickActions = [
     {
@@ -117,7 +119,7 @@ export function DashboardView() {
                         : "h-9 text-xs sm:text-sm font-medium gap-1.5 bg-white"
                     }
                   >
-                    <Link href={action.href}>
+                    <Link href={adminHref(action.href)}>
                       <Icon
                         className={
                           action.primary

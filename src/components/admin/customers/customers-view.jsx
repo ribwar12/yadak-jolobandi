@@ -32,10 +32,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAdminCustomers } from "@/hooks/queries/use-admin";
+import { useAdminHref } from "@/hooks/use-admin-host";
 import { formatPersianDate, ORDER_STATUS_META } from "@/lib/order-status";
 import { cn, formatNumber, formatPrice } from "@/lib/utils";
 
 export function CustomersView() {
+  const adminHref = useAdminHref();
   const [q, setQ] = useState("");
   const [role, setRole] = useState("all");
   const [selectedCustomer, setSelectedCustomer] = useState(null);
@@ -236,7 +238,7 @@ export function CustomersView() {
                         return (
                           <Link
                             key={order.id}
-                            href={`/admin/orders?orderId=${encodeURIComponent(order.id)}`}
+                            href={adminHref(`/admin/orders?orderId=${encodeURIComponent(order.id)}`)}
                             className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 p-3.5 hover:bg-slate-50 transition-colors"
                           >
                             <div>

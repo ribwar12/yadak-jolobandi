@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BarChart3, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAdminHref } from "@/hooks/use-admin-host";
 import { hasAdminPermission } from "@/lib/admin-permissions";
 import { cn, formatNumber, formatPrice } from "@/lib/utils";
 import { useAuthStore } from "@/store/use-auth-store";
 
 export function SalesTrendWidget({ salesTrend }) {
   const user = useAuthStore((s) => s.user);
+  const adminHref = useAdminHref();
   const canViewReports = hasAdminPermission(user, "reports:view");
 
   const [period, setPeriod] = useState("days30");
@@ -73,7 +75,7 @@ export function SalesTrendWidget({ salesTrend }) {
 
             {canViewReports && (
               <Link
-                href="/admin/reports"
+                href={adminHref("/admin/reports")}
                 className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
               >
                 <BarChart3 className="h-3.5 w-3.5 text-accent" />

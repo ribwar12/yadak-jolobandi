@@ -124,6 +124,9 @@ export const mockRouter = {
     }
 
     // 6. Admin endpoints
+    if (upperMethod === "POST" && cleanPath === "/admin/auth/login") {
+      return authHandlers.adminLogin(body);
+    }
     if (upperMethod === "GET" && cleanPath === "/admin/dashboard") {
       return adminHandlers.getDashboard(token);
     }

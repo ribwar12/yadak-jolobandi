@@ -26,7 +26,14 @@ import {
 import { toast } from "sonner";
 import { Logo } from "@/components/shared/logo";
 import { useAdminDashboard } from "@/hooks/queries/use-admin";
+import { useIsDedicatedAdminHost } from "@/hooks/use-admin-host";
 import { hasAdminPermission } from "@/lib/admin-permissions";
+import {
+  getStorefrontUrl,
+  isExternalUrl,
+  toAdminHref,
+  toInternalAdminPath,
+} from "@/lib/admin-routes";
 import { cn, formatNumber } from "@/lib/utils";
 import { useAuthStore } from "@/store/use-auth-store";
 
@@ -155,7 +162,8 @@ export const ADMIN_NAV_GROUPS = [
 export const ADMIN_NAV_ITEMS = ADMIN_NAV_GROUPS.flatMap((group) => group.items);
 
 function isItemActive(pathname, item) {
-  return item.exact ? pathname === item.href : Boolean(pathname?.startsWith(item.href));
+  const normalized = toInternalAdminPath(pathname);
+  return item.exact ? normalized === item.href : Boolean(normalized?.startsWith(item.href));
 }
 
 export function AdminSidebar({
@@ -164,9 +172,11 @@ export function AdminSidebar({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const isDedicatedAdminHost = useIsDedicatedAdminHost();
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const { data: dashboard } = useAdminDashboard();
+  const storefrontHome = getStorefrontUrl("/");
 
   const pendingOrdersCount = dashboard?.kpis?.pendingProcessingCount || 0;
   const pendingReviewsCount = dashboard?.kpis?.pendingReviewsCount || 0;
@@ -223,7 +233,7 @@ export function AdminSidebar({
     logout();
     toast.info("از پنل مدیریت خارج شدید");
     if (onNavigate) onNavigate();
-    router.push("/");
+    router.push(toAdminHref("/admin-login", isDedicatedAdminHost));
   };
 
   return (
@@ -307,7 +317,7 @@ export function AdminSidebar({
                     return (
                       <Link
                         key={item.href}
-                        href={item.href}
+                        href={toAdminHref(item.href, isDedicatedAdminHost)}
                         onClick={onNavigate}
                         className={cn(
                           "flex items-center justify-between gap-2 rounded-lg px-3.5 py-2 text-sm transition-colors",
@@ -359,14 +369,27 @@ export function AdminSidebar({
       </nav>
 
       <div className="border-t border-slate-800 p-3 space-y-1.5">
-        <Link
-          href="/"
-          onClick={onNavigate}
-          className="flex items-center justify-between rounded-lg border border-slate-700/80 bg-slate-800/50 px-3.5 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition-colors"
-        >
-          <span>مشاهده نمای فروشگاه</span>
-          <ExternalLink className="h-4 w-4 text-slate-400" />
-        </Link>
+        {isExternalUrl(storefrontHome) ? (
+          <a
+            href={storefrontHome}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onNavigate}
+            className="flex items-center justify-between rounded-lg border border-slate-700/80 bg-slate-800/50 px-3.5 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition-colors"
+          >
+            <span>مشاهده نمای فروشگاه</span>
+            <ExternalLink className="h-4 w-4 text-slate-400" />
+          </a>
+        ) : (
+          <Link
+            href={storefrontHome}
+            onClick={onNavigate}
+            className="flex items-center justify-between rounded-lg border border-slate-700/80 bg-slate-800/50 px-3.5 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition-colors"
+          >
+            <span>مشاهده نمای فروشگاه</span>
+            <ExternalLink className="h-4 w-4 text-slate-400" />
+          </Link>
+        )}
 
         <button
           type="button"

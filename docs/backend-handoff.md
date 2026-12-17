@@ -69,9 +69,76 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 - یک Middleware سراسری روی **تمامی** مسیرهای `/admin/*` و `PATCH /settings` (و `PUT /settings`) قرار بگیرد:
   1. نشست/توکن کاربر را سمت سرور اعتبارسنجی کند (در صورت نامعتبر یا منقضی بودن: `401 UNAUTHORIZED`).
   2. نقش کاربر را از دیتابیس/کش سشن بخواند (نه از ورودی کلاینت)؛ اگر `role !== "admin"` بود، بلافاصله `403 FORBIDDEN` برگرداند.
-- به‌عنوان لایه محافظتی اضافه در Next.js پروداکشن، یک `middleware.js` سمت سرور Next.js نیز مسیرهای `/admin/:path*` را پیش از رندر شدن چک کند تا حتی HTML اولیه پنل برای کاربر غیرمجاز ارسال نشود.
+- **گارد سشن و تفکیک دامنه پنل در Next.js 16 (`src/proxy.js`):**
+  - وقتی `NEXT_PUBLIC_ADMIN_HOST` تنظیم شود (مثلاً `panel.yourdomain.ir` روی سرور یا `yadak-panel.vercel.app` در Vercel)، تمام مسیرهای `/admin/*` و `/admin-login` روی دامنه فروشگاه `404` برمی‌گردانند، لینک پنل از منوی فروشگاه حذف می‌شود و ساب‌دامین پنل آدرس‌های تمیز (`/login`، `/`، `/orders`، `/inventory` و ...) را همراه با هدر `X-Robots-Tag: noindex, nofollow` سرو می‌کند.
 
-### ۲.۴. سخت‌گیری‌های تکمیلی پنل مدیریت
+### ۲.۴. جداسازی کامل دامنه پنل، FastAPI + PostgreSQL و تنظیمات Nginx
+
+در استقرار واقعی، کل پروژه (فروشگاه + پنل) روی یک VPS واحد همراه با **FastAPI** و **PostgreSQL** اجرا می‌شود اما **دو دامنه مجزا** به یک سرور اشاره می‌کنند:
+
+1. **متغیرهای محیطی فرانت‌اند:**
+   - **تست روی Vercel (دو پروژه مجزا از همین یک مخزن):**
+     - پروژه فروشگاه و پروژه دوم (`yadak-panel.vercel.app`) هر دو دارای:
+       `NEXT_PUBLIC_ADMIN_HOST=yadak-panel.vercel.app` و `NEXT_PUBLIC_STOREFRONT_URL=https://<storefront>.vercel.app`
+   - **لانچ نهایی روی سرور با دامنه `.ir` (تک‌پروژه + تک‌سرور):**
+     - `NEXT_PUBLIC_ADMIN_HOST=panel.yourdomain.ir`
+     - `NEXT_PUBLIC_STOREFRONT_URL=https://yourdomain.ir`
+
+2. **احراز هویت و کوکی ایزوله در FastAPI:**
+   - ورود مشتری از `POST /auth/login` و ورود مدیر فقط از `POST /admin/auth/login` انجام شود (`role === "admin"` و `isActive === true` الزامی است).
+   - کوکی مشتری (`customer_session` با `SameSite=Lax`) و کوکی مدیر (`admin_session` با `HttpOnly; Secure; SameSite=Strict; Path=/` **بدون** اشتراک‌گذاری `Domain=.yourdomain.ir`) جداگانه صادر شوند تا حتی در صورت XSS روی فروشگاه، نشست مدیر در دسترس نباشد.
+   - برای محافظت Endpointهای مدیریت در FastAPI از یک Dependency استاندارد (`Depends(require_admin_permission("orders:manage"))`) استفاده شود و در محیط تولید `/docs` و `/openapi.json` روی FastAPI غیرفعال شوند (`docs_url=None, redoc_url=None`).
+   - در **PostgreSQL** برای `PATCH /admin/products/bulk-pricing` و کسر/بازگشت موجودی سفارش‌ها از تراکنش و قفل ردیف (`SELECT ... FOR UPDATE`) استفاده شود و فیلدهای `size_options`، `status_history`، `specifications`، `bundle_items` و `sms_settings` به‌صورت `JSONB` نگهداری شوند.
+
+3. **کانفیگ پیشنهادی Nginx روی یک VPS (Next.js `:3000` + FastAPI `:8000`):**
+   ```nginx
+   # ۱) دامنه اصلی فروشگاه — مسدودسازی کامل مسیرهای پنل و API ادمین
+   server {
+       listen 443 ssl http2;
+       server_name yourdomain.ir www.yourdomain.ir;
+
+       location ~ ^/api/admin(/|$) {
+           return 404;
+       }
+       location ~ ^/(admin|admin-login)(/|$) {
+           return 404;
+       }
+       location /api/ {
+           proxy_pass http://127.0.0.1:8000/;
+           proxy_set_header Host $host;
+           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+           proxy_set_header X-Forwarded-Proto $scheme;
+       }
+       location / {
+           proxy_pass http://127.0.0.1:3000;
+           proxy_set_header Host $host;
+           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+           proxy_set_header X-Forwarded-Proto $scheme;
+       }
+   }
+
+   # ۲) ساب‌دامین اختصاصی پنل مدیریت
+   server {
+       listen 443 ssl http2;
+       server_name panel.yourdomain.ir;
+       add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
+
+       location /api/ {
+           proxy_pass http://127.0.0.1:8000/;
+           proxy_set_header Host $host;
+           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+           proxy_set_header X-Forwarded-Proto $scheme;
+       }
+       location / {
+           proxy_pass http://127.0.0.1:3000;
+           proxy_set_header Host $host;
+           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+           proxy_set_header X-Forwarded-Proto $scheme;
+       }
+   }
+   ```
+
+### ۲.۵. سخت‌گیری‌های تکمیلی پنل مدیریت
 - **Rate Limiting:** محدودیت تعداد درخواست بر اساس IP و شماره موبایل روی مسیرهای `/auth/login`، `/auth/otp/request` و `/auth/otp/verify` (مثلاً حداکثر ۵ تلاش ناموفق در ۱۰ دقیقه).
 - **ورود دومرحله‌ای (2FA) برای مدیر:** پیشنهاد می‌شود برای نقش `admin` علاوه بر نام کاربری/رمز عبور، تایید کد OTP پیامکی هم اجباری شود.
 - **ثبت لاگ عملیات حساس (`AuditLog`):** تمام عملیات مدیریتی زیر باید در جدول `audit_logs` ثبت شوند (`adminId`, `action`, `entity`, `entityId`, `before`, `after`, `ip`, `createdAt`):
@@ -80,7 +147,7 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
   - تغییر کلید نوسان بازار یا تنظیمات ارسال (`PATCH /settings`)
   - ایجاد/ویرایش/حذف محصول و آیتم‌های کاتالوگ
 
-### ۲.۵. امنیت منطق کسب‌وکار در سفارش‌ها و پرداخت
+### ۲.۶. امنیت منطق کسب‌وکار در سفارش‌ها و پرداخت
 - در `POST /orders` **هرگز** به قیمت، تخفیف یا هزینه ارسال ارسالی از فرانت‌اند اعتماد نشود؛ سرور باید قیمت هر کالا، تخفیف، موجودی (`stock >= qty`)، سقف ارسال رایگان (`freeShippingThreshold`) و هزینه ارسال را دوباره از دیتابیس محاسبه کند.
 - اگر `site_settings.priceUpdateMode === true` بود، ثبت سفارش با خطای `409 PRICE_UPDATE_MODE_ACTIVE` متوقف شود.
 - کسر موجودی انبار در زمان تایید پرداخت باید **داخل Transaction دیتابیس** و به‌صورت Idempotent انجام شود (تا فراخوانی تکراری Callback درگاه، دو بار موجودی را کم نکند).

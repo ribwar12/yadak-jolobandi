@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAdminHref } from "@/hooks/use-admin-host";
 import { hasAdminPermission } from "@/lib/admin-permissions";
 import { formatPersianDate } from "@/lib/order-status";
 import { cn, formatNumber } from "@/lib/utils";
@@ -24,6 +25,7 @@ export function InsightsTabsWidget({
   recentAuditLogs = [],
 }) {
   const user = useAuthStore((s) => s.user);
+  const adminHref = useAdminHref();
   const canViewAudit = hasAdminPermission(user, "audit:view");
   const canManagePricing = hasAdminPermission(user, "pricing:manage");
 
@@ -113,7 +115,7 @@ export function InsightsTabsWidget({
                 variant="outline"
                 className="w-full h-10 gap-1.5 text-sm font-medium"
               >
-                <Link href="/admin/inventory?stockStatus=critical">
+                <Link href={adminHref("/admin/inventory?stockStatus=critical")}>
                   <span>مدیریت موجودی در بخش انبار</span>
                   <ArrowLeft className="h-4 w-4" />
                 </Link>
@@ -181,7 +183,7 @@ export function InsightsTabsWidget({
                 variant="outline"
                 className="w-full h-10 gap-1.5 text-sm font-medium"
               >
-                <Link href="/admin/audit-logs">
+                <Link href={adminHref("/admin/audit-logs")}>
                   <span>مشاهده کامل لاگ فعالیت‌ها</span>
                   <ArrowLeft className="h-4 w-4" />
                 </Link>

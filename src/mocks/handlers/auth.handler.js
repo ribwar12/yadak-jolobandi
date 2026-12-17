@@ -231,6 +231,18 @@ export const authHandlers = {
     };
   },
 
+  adminLogin(body = {}) {
+    const result = this.login(body);
+    if (result.user?.role !== "admin") {
+      throw new ApiError({
+        status: 403,
+        code: "ADMIN_ONLY",
+        message: "این حساب دسترسی ورود به پنل مدیریت را ندارد",
+      });
+    }
+    return result;
+  },
+
   requestOtp(body = {}) {
     const phone = toEnglishDigits(body.phone || "").trim();
     if (!/^09\d{9}$/.test(phone)) {

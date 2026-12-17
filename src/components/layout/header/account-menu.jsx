@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { getFirstAllowedAdminRoute } from "@/lib/admin-permissions";
+import { isAdminHostSeparationEnabled } from "@/lib/admin-routes";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/use-auth-store";
 
@@ -28,6 +29,7 @@ export function AccountMenu() {
 
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
+  const showAdminShortcut = !isAdminHostSeparationEnabled();
 
   useEffect(() => {
     const handleOutside = (e) => {
@@ -96,7 +98,7 @@ export function AccountMenu() {
               <p className="text-xs font-extrabold text-slate-900 truncate">
                 {user?.fullName || user?.username || "کاربر گرامی"}
               </p>
-              {user?.role === "admin" && (
+              {showAdminShortcut && user?.role === "admin" && (
                 <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-accent shrink-0">
                   مدیر
                 </span>
@@ -110,7 +112,7 @@ export function AccountMenu() {
             </p>
           </div>
 
-          {user?.role === "admin" && (
+          {showAdminShortcut && user?.role === "admin" && (
             <Link
               href={getFirstAllowedAdminRoute(user)}
               role="menuitem"

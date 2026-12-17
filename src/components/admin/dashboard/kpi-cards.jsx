@@ -9,12 +9,14 @@ import {
   Truck,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { useAdminHref } from "@/hooks/use-admin-host";
 import { hasAdminPermission } from "@/lib/admin-permissions";
 import { cn, formatNumber, formatPrice } from "@/lib/utils";
 import { useAuthStore } from "@/store/use-auth-store";
 
 export function KpiCards({ kpis }) {
   const user = useAuthStore((s) => s.user);
+  const adminHref = useAdminHref();
 
   const cards = [
     {
@@ -122,7 +124,7 @@ export function KpiCards({ kpis }) {
         );
 
         return canNavigate ? (
-          <Link key={card.title} href={card.href} className="block h-full">
+          <Link key={card.title} href={adminHref(card.href)} className="block h-full">
             {content}
           </Link>
         ) : (

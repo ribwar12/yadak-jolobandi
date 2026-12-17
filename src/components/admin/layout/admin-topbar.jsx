@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useSiteSettings } from "@/hooks/queries/use-settings";
 import { hasAdminPermission } from "@/lib/admin-permissions";
+import { toInternalAdminPath } from "@/lib/admin-routes";
 import { queryKeys } from "@/lib/query-keys";
 import { useAuthStore } from "@/store/use-auth-store";
 import { ADMIN_NAV_ITEMS } from "./admin-sidebar";
@@ -30,9 +31,10 @@ export function AdminTopbar({
   const { data: settings } = useSiteSettings();
   const canManageSettings = hasAdminPermission(user, "settings:manage");
 
+  const normalizedPath = toInternalAdminPath(pathname);
   const currentNav =
     ADMIN_NAV_ITEMS.find((item) =>
-      item.exact ? pathname === item.href : pathname?.startsWith(item.href)
+      item.exact ? normalizedPath === item.href : normalizedPath?.startsWith(item.href)
     ) || ADMIN_NAV_ITEMS[0];
 
   const handleRefresh = () => {

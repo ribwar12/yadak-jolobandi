@@ -6,8 +6,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { Loader2, LogIn, LogOut, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useLogin } from "@/hooks/queries/use-auth";
+import { useAdminLogin } from "@/hooks/queries/use-auth";
+import { useIsDedicatedAdminHost } from "@/hooks/use-admin-host";
 import { useHydrated } from "@/hooks/use-hydrated";
+import {
+  getStorefrontUrl,
+  isExternalUrl,
+  toAdminHref,
+} from "@/lib/admin-routes";
 import { useAuthStore } from "@/store/use-auth-store";
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
@@ -26,11 +32,17 @@ export function AuthGuard({ children, requiredRole = null, fallback = null }) {
   const router = useRouter();
   const pathname = usePathname();
   const hydrated = useHydrated();
+  const isDedicatedAdminHost = useIsDedicatedAdminHost();
 
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
-  const login = useLogin();
+  const adminLogin = useAdminLogin();
+
+  const isAdminGuard = requiredRole === "admin";
+  const loginBasePath = isAdminGuard
+    ? toAdminHref("/admin-login", isDedicatedAdminHost)
+    : "/login";
 
   useEffect(() => {
     if (!hydrated || isAuthenticated) return;
@@ -38,8 +50,21 @@ export function AuthGuard({ children, requiredRole = null, fallback = null }) {
     const search =
       typeof window !== "undefined" ? window.location.search || "" : "";
     const fullPath = `${pathname || "/"}${search}`;
-    router.replace(`/login?redirect=${encodeURIComponent(fullPath)}`);
-  }, [hydrated, isAuthenticated, pathname, router]);
+    const shouldIncludeRedirect =
+      !isAdminGuard || (pathname !== "/" && pathname !== "/admin");
+    const targetLogin = shouldIncludeRedirect
+      ? `${loginBasePath}?redirect=${encodeURIComponent(fullPath)}`
+      : loginBasePath;
+
+    router.replace(targetLogin);
+  }, [
+    hydrated,
+    isAuthenticated,
+    isAdminGuard,
+    loginBasePath,
+    pathname,
+    router,
+  ]);
 
   if (!hydrated || !isAuthenticated) {
     return fallback || <DefaultGuardSkeleton />;
@@ -51,8 +76,10 @@ export function AuthGuard({ children, requiredRole = null, fallback = null }) {
     user?.role === "admin";
 
   if (!hasAccess) {
+    const storefrontHome = getStorefrontUrl("/");
+
     const handleQuickAdminLogin = () => {
-      login.mutate({
+      adminLogin.mutate({
         username: "admin",
         phone: "09120000000",
         password: "123456",
@@ -60,18 +87,18 @@ export function AuthGuard({ children, requiredRole = null, fallback = null }) {
     };
 
     const handleSwitchAccount = () => {
-      const target = pathname || "/admin";
+      const target = pathname || toAdminHref("/admin", isDedicatedAdminHost);
       logout();
-      router.replace(`/login?redirect=${encodeURIComponent(target)}`);
+      router.replace(`${loginBasePath}?redirect=${encodeURIComponent(target)}`);
     };
 
     return (
       <div className="container mx-auto px-4 py-12">
         <div className="mx-auto max-w-lg flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-amber-600 border border-amber-200">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-amber-600">
             <ShieldAlert className="h-7 w-7" />
           </div>
-          <h2 className="mb-2 text-lg font-black text-slate-900">
+          <h2 className="mb-2 text-lg font-semibold text-slate-900">
             دسترسی محدود به این صفحه
           </h2>
           <p className="mb-6 text-xs sm:text-sm leading-relaxed text-slate-500">
@@ -83,15 +110,15 @@ export function AuthGuard({ children, requiredRole = null, fallback = null }) {
           </p>
 
           <div className="flex w-full flex-col gap-2.5">
-            {requiredRole === "admin" && USE_MOCK && (
+            {isAdminGuard && USE_MOCK && (
               <Button
                 type="button"
                 variant="accent"
                 onClick={handleQuickAdminLogin}
-                disabled={login.isPending}
-                className="w-full gap-2 font-extrabold"
+                disabled={adminLogin.isPending}
+                className="w-full gap-2 font-medium"
               >
-                {login.isPending ? (
+                {adminLogin.isPending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <LogIn className="h-4 w-4" />
@@ -104,15 +131,19 @@ export function AuthGuard({ children, requiredRole = null, fallback = null }) {
               type="button"
               variant="outline"
               onClick={handleSwitchAccount}
-              disabled={login.isPending}
-              className="w-full gap-2 font-bold"
+              disabled={adminLogin.isPending}
+              className="w-full gap-2 font-medium"
             >
               <LogOut className="h-4 w-4" />
               <span>خروج و ورود با حساب دیگر</span>
             </Button>
 
-            <Button variant="ghost" asChild className="w-full font-semibold text-slate-600">
-              <Link href="/">بازگشت به فروشگاه</Link>
+            <Button variant="ghost" asChild className="w-full font-medium text-slate-600">
+              {isExternalUrl(storefrontHome) ? (
+                <a href={storefrontHome}>بازگشت به فروشگاه</a>
+              ) : (
+                <Link href={storefrontHome}>بازگشت به فروشگاه</Link>
+              )}
             </Button>
           </div>
         </div>

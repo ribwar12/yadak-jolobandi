@@ -3,18 +3,29 @@
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useIsDedicatedAdminHost } from "@/hooks/use-admin-host";
 import {
   getFirstAllowedAdminRoute,
   hasAdminPermission,
 } from "@/lib/admin-permissions";
+import {
+  getStorefrontUrl,
+  isExternalUrl,
+  toAdminHref,
+} from "@/lib/admin-routes";
 import { useAuthStore } from "@/store/use-auth-store";
 
 export function AdminPermissionGuard({ permission, children }) {
   const user = useAuthStore((s) => s.user);
+  const isDedicatedAdminHost = useIsDedicatedAdminHost();
   const allowed = hasAdminPermission(user, permission);
 
   if (!allowed) {
-    const fallbackHref = getFirstAllowedAdminRoute(user);
+    const rawFallback = getFirstAllowedAdminRoute(user);
+    const isStorefrontFallback = rawFallback === "/";
+    const targetHref = isStorefrontFallback
+      ? getStorefrontUrl("/")
+      : toAdminHref(rawFallback, isDedicatedAdminHost);
 
     return (
       <div className="py-12">
@@ -30,9 +41,15 @@ export function AdminPermissionGuard({ permission, children }) {
             نشده است. در صورت نیاز با مدیر ارشد هماهنگ کنید.
           </p>
           <Button asChild variant="accent" className="font-medium text-sm">
-            <Link href={fallbackHref}>
-              {fallbackHref === "/" ? "بازگشت به فروشگاه" : "ورود به بخش مجاز"}
-            </Link>
+            {isExternalUrl(targetHref) ? (
+              <a href={targetHref}>
+                {isStorefrontFallback ? "بازگشت به فروشگاه" : "ورود به بخش مجاز"}
+              </a>
+            ) : (
+              <Link href={targetHref}>
+                {isStorefrontFallback ? "بازگشت به فروشگاه" : "ورود به بخش مجاز"}
+              </Link>
+            )}
           </Button>
         </div>
       </div>
