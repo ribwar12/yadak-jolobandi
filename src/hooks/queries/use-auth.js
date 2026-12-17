@@ -43,6 +43,30 @@ export function useLogin() {
   });
 }
 
+export function useAdminRequestOtp() {
+  return useMutation({
+    mutationFn: (payload) => authService.adminRequestOtp(payload),
+    onSuccess: (data) => {
+      toast.success(data?.message || "کد تایید به شماره موبایل مدیر ارسال شد");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "ارسال کد تایید مدیر ناموفق بود");
+    },
+  });
+}
+
+export function useAdminVerifyOtp() {
+  return useMutation({
+    mutationFn: (payload) => authService.adminVerifyOtp(payload),
+    onSuccess: () => {
+      toast.success("کد تایید شد. نام کاربری و رمز عبور را وارد کنید.");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "کد تایید نامعتبر است");
+    },
+  });
+}
+
 export function useAdminLogin() {
   const setAuth = useAuthStore((s) => s.setAuth);
   const queryClient = useQueryClient();

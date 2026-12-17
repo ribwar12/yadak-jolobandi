@@ -73,6 +73,7 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
       "bundleItems": ["..."],
       "warranty": "۱۲ ماه ضمانت کتبی تعویض بی‌قیدوشرط",
       "position": "محور جلو - هر دو سمت (راننده و شاگرد)",
+      "sizeOptions": [],
       "images": ["/images/products/suspension-pack.svg"],
       "category": { "id": "cat_pack", "name": "پک کامل جلوبندی", "slug": "full-suspension-packs" },
       "brand": { "id": "brand_amirnia", "name": "امیرنیا (Amirnia)", "slug": "amirnia", "isOriginalCompany": true },
@@ -96,7 +97,7 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 * `POST`: ثبت نظر جدید (`{ rating, authorName, comment, userCar? }`) که به‌صورت پیش‌فرض با وضعیت `pending` ذخیره می‌شود تا پس از تایید مدیر نمایش داده شود.
 
 #### `GET /blog` و `GET /blog/:slug`
-* دریافت فهرست مقاله‌های فنی و راهنمای خرید منتشرشده (`isPublished === true`) با فیلتر اختیاری `q` و `category` و دریافت متن کامل مقاله بر اساس `slug` (خطای `404 POST_NOT_FOUND` در صورت نبود مقاله).
+* دریافت فهرست مقاله‌های فنی و راهنمای خرید منتشرشده (`status === "published"`) با فیلتر اختیاری `q` و `category` و دریافت متن کامل مقاله بر اساس `slug` (خطای `404 POST_NOT_FOUND` در صورت نبود مقاله).
 
 ---
 
@@ -106,7 +107,9 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 | :--- | :--- | :--- | :--- |
 | `POST` | `/auth/register` | `{ "username", "phone", "password", "confirmPassword" }` | `{ "token", "user" }` (`role: "customer"` قفل‌شده سمت سرور) |
 | `POST` | `/auth/login` | `{ "username", "phone", "password" }` | `{ "token", "user" }` |
-| `POST` | `/admin/auth/login` | `{ "username", "phone", "password" }` | `{ "token", "user" }` (فقط برای `role === "admin"` و `isActive === true` روی دامنه پنل؛ در غیر این صورت `403 ADMIN_ONLY`) |
+| `POST` | `/admin/auth/otp/request` | `{ "phone" }` | `{ "phone", "expiresIn", "message" }` (ارسال کد ۵ رقمی فقط برای حساب‌های فعال با `role: "admin"`؛ در غیر این صورت `403 ADMIN_ONLY` یا `403 ACCOUNT_DISABLED`) |
+| `POST` | `/admin/auth/otp/verify` | `{ "phone", "code" }` | `{ "verified": true, "phone", "otpVerificationToken", "expiresIn" }` (`400 INVALID_OTP` در صورت خطا) |
+| `POST` | `/admin/auth/login` | `{ "phone", "otpVerificationToken", "username", "password" }` | `{ "token", "user" }` (الزام تایید قبلی OTP با `otpVerificationToken` معتبر و `role === "admin"` و `isActive === true` روی دامنه پنل) |
 | `POST` | `/auth/otp/request` | `{ "phone": "09123456789" }` | `{ "phone": "09123456789", "expiresIn": 120, "message": "..." }` |
 | `POST` | `/auth/otp/verify` | `{ "phone": "09123456789", "code": "12345" }` | `{ "token": "...", "user": { "id", "fullName", "phone", "role", "province", "city", "address", "postalCode" } }` |
 | `GET` | `/me` | — (نیازمند توکن) | شیء کامل `user` |
@@ -137,6 +140,11 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 
 #### `GET /orders/:id` (نیازمند توکن)
 * دریافت جزئیات کامل سفارش (فقط برای صاحب سفارش یا نقش `admin` مجاز است).
+
+#### `POST /orders/track` (عمومی - بدون نیاز به توکن)
+* **بدنه:** `{ "orderId": "YDK-9842" | "9842", "phone": "0912..." }`
+* پیگیری وضعیت لحظه‌ای سفارش با شماره سفارش (۴ رقم یا فرمت `YDK-XXXX`) و شماره موبایل خریدار.
+* **خروجی:** آبجکت سفارش شامل `status`، `postalTrackingCode`، `statusHistory` و اقلام سفارش؛ در صورت نامعتبر بودن ورودی `400 INVALID_TRACK_INPUT` و در صورت عدم تطابق `404 ORDER_NOT_FOUND`.
 
 ---
 

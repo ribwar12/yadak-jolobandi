@@ -16,6 +16,8 @@
 ```env
 NEXT_PUBLIC_USE_MOCK=false
 NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
+NEXT_PUBLIC_ADMIN_HOST=admin.yourdomain.ir
+NEXT_PUBLIC_STOREFRONT_URL=https://yourdomain.ir
 ```
 
 با تغییر `NEXT_PUBLIC_USE_MOCK=false`:
@@ -41,8 +43,8 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 
 ### ۱.۳. دو نقطه تکمیلی در زمان اتصال نهایی
 1. **درگاه پرداخت واقعی:** در ماک، `POST /orders` مقدار `paymentUrl: "/payment/mock-gateway?orderId=..."` برمی‌گرداند. در بک‌اند واقعی باید آدرس واقعی درگاه بانکی (شاپرک/زرین‌پال/زیبال) در `paymentUrl` برگردانده شود و نتیجه تراکنش در Callback سمت سرور تایید گردد.
-2. **آپلود تصویر کالا:** در حال حاضر فرم محصول مسیر عکس را به‌صورت URL/Preset می‌گیرد. برای محیط واقعی، Endpoint زیر اضافه شود و آدرس فایل آپلودشده روی Object Storage (مثل آروان/S3) برگردانده شود:
-   - `POST /admin/upload` (`multipart/form-data`, فیلد `file`) ← خروجی: `{ "url": "https://cdn.yourdomain.ir/products/..." }`.
+2. **آپلود تصویر کالا و رسانه:** در محیط واقعی، فایل‌های تصویری از طریق Endpoint زیر آپلود شده و آدرس فایل آپلودشده روی Object Storage (مثل آروان/S3) در کتابخانه رسانه ثبت و برگردانده شود:
+   - `POST /admin/media` (`multipart/form-data`, فیلدهای `file`، `title`، `alt` و `folder`) ← خروجی: رکورد فایل در `media_files` شامل `{ id, title, fileName, url, mimeType, size, width, height, folder, alt, createdAt }`.
 
 ---
 
@@ -84,8 +86,12 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
      - `NEXT_PUBLIC_ADMIN_HOST=panel.yourdomain.ir`
      - `NEXT_PUBLIC_STOREFRONT_URL=https://yourdomain.ir`
 
-2. **احراز هویت و کوکی ایزوله در FastAPI:**
-   - ورود مشتری از `POST /auth/login` و ورود مدیر فقط از `POST /admin/auth/login` انجام شود (`role === "admin"` و `isActive === true` الزامی است).
+2. **احراز هویت سه‌مرحله‌ای مدیر و کوکی ایزوله در FastAPI:**
+   - ورود مشتری از `POST /auth/login` (یا OTP مشتری `/auth/otp/request` و `/auth/otp/verify`) انجام می‌شود.
+   - ورود مدیر **فقط** با فرایند سه‌مرحله‌ای روی پنل جداگانه انجام می‌شود (`role === "admin"` و `isActive === true` در تمام مراحل الزامی است؛ در غیر این صورت `403 ADMIN_ONLY` یا `403 ACCOUNT_DISABLED`):
+     1. `POST /admin/auth/otp/request` با `{ phone }` ← ارسال کد ۵ رقمی یک‌بارمصرف (`expiresIn: 120` ثانیه).
+     2. `POST /admin/auth/otp/verify` با `{ phone, code }` ← تایید کد و صدور توکن یک‌بارمصرف کوتاه‌مدت `otpVerificationToken` (`expiresIn: 300` ثانیه) مقید به `phone` و شناسه مدیر.
+     3. `POST /admin/auth/login` با `{ phone, otpVerificationToken, username, password }` ← بررسی تطابق `otpVerificationToken` و نام کاربری/رمز عبور هش‌شده (Argon2/bcrypt) و صدور نشست مدیر.
    - کوکی مشتری (`customer_session` با `SameSite=Lax`) و کوکی مدیر (`admin_session` با `HttpOnly; Secure; SameSite=Strict; Path=/` **بدون** اشتراک‌گذاری `Domain=.yourdomain.ir`) جداگانه صادر شوند تا حتی در صورت XSS روی فروشگاه، نشست مدیر در دسترس نباشد.
    - برای محافظت Endpointهای مدیریت در FastAPI از یک Dependency استاندارد (`Depends(require_admin_permission("orders:manage"))`) استفاده شود و در محیط تولید `/docs` و `/openapi.json` روی FastAPI غیرفعال شوند (`docs_url=None, redoc_url=None`).
    - در **PostgreSQL** برای `PATCH /admin/products/bulk-pricing` و کسر/بازگشت موجودی سفارش‌ها از تراکنش و قفل ردیف (`SELECT ... FOR UPDATE`) استفاده شود و فیلدهای `size_options`، `status_history`، `specifications`، `bundle_items` و `sms_settings` به‌صورت `JSONB` نگهداری شوند.
@@ -139,7 +145,7 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
    ```
 
 ### ۲.۵. سخت‌گیری‌های تکمیلی پنل مدیریت
-- **Rate Limiting:** محدودیت تعداد درخواست بر اساس IP و شماره موبایل روی مسیرهای `/auth/login`، `/auth/otp/request` و `/auth/otp/verify` (مثلاً حداکثر ۵ تلاش ناموفق در ۱۰ دقیقه).
+- **Rate Limiting:** محدودیت تعداد درخواست بر اساس IP و شماره موبایل روی مسیرهای `/auth/login`، `/auth/otp/request`، `/auth/otp/verify`، `/admin/auth/otp/request`، `/admin/auth/otp/verify` و `/admin/auth/login` (مثلاً حداکثر ۵ تلاش ناموفق در ۱۰ دقیقه + قفل موقت دریافت OTP مدیر).
 - **ورود دومرحله‌ای (2FA) برای مدیر:** پیشنهاد می‌شود برای نقش `admin` علاوه بر نام کاربری/رمز عبور، تایید کد OTP پیامکی هم اجباری شود.
 - **ثبت لاگ عملیات حساس (`AuditLog`):** تمام عملیات مدیریتی زیر باید در جدول `audit_logs` ثبت شوند (`adminId`, `action`, `entity`, `entityId`, `before`, `after`, `ip`, `createdAt`):
   - ویرایش گروهی قیمت و موجودی (`PATCH /admin/products/bulk-pricing`)
@@ -165,15 +171,15 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 | `cars` | `id`, `familyId` (FK), `name`, `slug` (unique), `engine`, `years` |
 | `categories` | `id`, `name`, `slug` (unique), `iconName`, `description` |
 | `brands` | `id`, `name`, `slug` (unique), `country`, `isOriginalCompany` (boolean) |
-| `products` | `id`, `title`, `slug` (unique), `sku` (unique), `categoryId` (FK), `brandId` (FK), `price` (int), `discountPrice` (nullable int < `price`), `stock` (int >= 0), `isBundle` (bool), `bundleItems` (jsonb string[]), `specifications` (jsonb `{label,value}[]`), `warranty`, `position`, `images` (jsonb string[]), `isFeatured`, `isActive`, `salesCount`, `createdAt`, `updatedAt` |
+| `products` | `id`, `title`, `slug` (unique), `sku` (unique), `categoryId` (FK), `brandId` (FK), `price` (int), `discountPrice` (nullable int < `price`), `stock` (int >= 0), `isBundle` (bool), `bundleItems` (jsonb string[]), `sizeOptions` (jsonb string[]), `specifications` (jsonb `{label,value}[]`), `warranty`, `position`, `images` (jsonb string[]), `isFeatured`, `isActive`, `salesCount`, `createdAt`, `updatedAt` |
 | `product_cars` | جدول رابط M2M: `productId` (FK), `carId` (FK) |
-| `orders` | `id` (۴ رقمی، مثلاً `YDK-9842`), `userId` (FK), `customerSnapshot` (jsonb: `fullName, phone, province, city, address, postalCode, notes`), `shippingMethod`, `shippingMethodTitle`, `subtotal`, `discountTotal`, `shippingCost`, `payableAmount`, `status` (`pending_payment` \| `processing` \| `shipped` \| `delivered` \| `cancelled`), `paymentStatus` (`pending` \| `paid` \| `failed`), `paymentRefId`, `postalTrackingCode` (۵ رقمی), `adminNote`, `stockRestored` (bool), `paidAt`, `createdAt`, `updatedAt` |
-| `order_items` | `id`, `orderId` (FK), `productId` (FK), `title`, `sku`, `brandName`, `warranty`, `image`, `unitPrice`, `finalUnitPrice`, `quantity`, `lineTotal` |
+| `orders` | `id` (۴ رقمی، مثلاً `YDK-9842`), `userId` (FK), `customerSnapshot` (jsonb: `fullName, phone, province, city, address, postalCode, notes`), `shippingMethod`, `shippingMethodTitle`, `subtotal`, `discountTotal`, `shippingCost`, `payableAmount`, `status` (`pending_payment` \| `processing` \| `shipped` \| `delivered` \| `cancelled`), `paymentStatus` (`pending` \| `paid` \| `failed`), `paymentRefId`, `postalTrackingCode` (۵ رقمی), `adminNote`, `statusHistory` (jsonb `{status,title,note,at,actor}[]`), `stockRestored` (bool), `paidAt`, `createdAt`, `updatedAt` |
+| `order_items` | `id`, `orderId` (FK), `productId` (FK), `title`, `sku`, `brandName`, `warranty`, `image`, `selectedSize` (nullable), `unitPrice`, `finalUnitPrice`, `quantity`, `lineTotal` |
 | `reviews` | `id`, `productId` (FK), `productTitle`, `productSlug`, `userId` (nullable FK), `authorName`, `userCar` (nullable), `rating` (1..5), `comment`, `status` (`pending` \| `approved` \| `rejected`), `adminReply` (nullable), `createdAt`, `updatedAt` |
-| `banners` | `id`, `badge`, `title`, `subtitle`, `ctaLabel`, `ctaHref`, `image` (nullable), `accentTone`, `sortOrder` (int), `isActive` (bool), `createdAt` |
-| `posts` | `id`, `title`, `slug` (unique), `category`, `excerpt`, `content`, `coverImage`, `readTimeMinutes` (int), `isPublished` (bool), `publishedAt`, `createdAt`, `updatedAt` |
+| `banners` | `id`, `tag`, `title`, `subtitle`, `ctaLabel`, `href`, `image` (nullable), `imageAlt` (nullable), `accentTone`, `sortOrder` (int), `isActive` (bool), `createdAt` |
+| `posts` | `id`, `title`, `slug` (unique), `category`, `excerpt`, `content`, `coverImage`, `authorName`, `readingMinutes` (int), `metaTitle`, `metaDescription`, `status` (`published` \| `draft`), `publishedAt`, `createdAt`, `updatedAt` |
 | `media_files` | `id`, `title`, `fileName`, `url`, `mimeType`, `size` (bytes), `width` (int), `height` (int), `folder` (`products` \| `banners` \| `blog` \| `general`), `alt`, `createdAt` |
-| `site_settings` | رکورد تکی تنظیمات: `storeName`, `storeSubtitle`, `supportPhone`, `supportPhoneRaw`, `whatsappPhone`, `address`, `workingHours`, `topAnnouncementText`, `heroBannerTitle`, `heroBannerSubtitle`, `freeShippingThreshold`, `shippingMethods` (jsonb), `priceUpdateMode` (bool), `priceUpdateMessage`, `smsSettings` (jsonb: `enabled`, `providerLabel`, `senderNumber`, `templates`) |
+| `site_settings` | رکورد تکی تنظیمات: `storeName`, `storeSubtitle`, `supportPhone`, `supportPhoneRaw`, `whatsappPhone`, `address`, `workingHours`, `topAnnouncementText`, `heroBannerTitle`, `heroBannerSubtitle`, `freeShippingThreshold`, `shippingMethods` (jsonb), `priceUpdateMode` (bool), `priceUpdateMessage`, `smsSettings` (jsonb: `enabled`, `providerName`, `senderNumber`, `adminAlertPhone`, `templates`) |
 | `audit_logs` | `id`, `actorId` (`adminId` FK), `actorName`, `action`, `entity`, `entityId`, `summary`, `details` (jsonb), `ip`, `createdAt` |
 
 ---
@@ -454,7 +460,7 @@ Query Params: `q` (نام، نام کاربری، موبایل)، `adminRole` (`
 قوانین امنیتی اجباری سمت سرور:
 1. مدیر نمی‌تواند حساب فعال خودش را غیرفعال (`400 CANNOT_DISABLE_SELF`) یا حذف (`400 CANNOT_DELETE_SELF`) کند و نمی‌تواند دسترسی `admins:manage` را از خودش بگیرد (`400 CANNOT_REVOKE_OWN_ADMIN_ACCESS`).
 2. اگر تغییر نقش، غیرفعال‌سازی یا حذف باعث شود هیچ `super_admin` فعالی در سیستم باقی نماند، عملیات با خطای `409 LAST_SUPER_ADMIN` رد شود.
-3. هنگام ورود (`POST /auth/login` و `POST /auth/otp/verify`) و در Middleware احراز هویت، اگر `isActive === false` بود خطای `403 ACCOUNT_DISABLED` برگردانده شود.
+3. هنگام ورود (`POST /auth/login`، `POST /auth/otp/verify`، `POST /admin/auth/otp/request`، `POST /admin/auth/otp/verify` و `POST /admin/auth/login`) و در Middleware احراز هویت، اگر `isActive === false` بود خطای `403 ACCOUNT_DISABLED` برگردانده شود.
 
 ---
 
@@ -464,7 +470,7 @@ Query Params: `q` (نام، نام کاربری، موبایل)، `adminRole` (`
 
 ### ۴.۸. بنرهای اسلایدر صفحه اصلی و بلاگ فنی (نیازمند `banners:manage` و `blog:manage`)
 - بنرها: `GET /admin/banners`, `POST /admin/banners`, `PATCH /admin/banners/:id`, `DELETE /admin/banners/:id` و خروجی عمومی `GET /catalog/banners` (فقط بنرهای `isActive === true` به ترتیب `sortOrder`).
-- بلاگ فنی: `GET /admin/blog`, `POST /admin/blog`, `PATCH /admin/blog/:id`, `DELETE /admin/blog/:id` و خروجی عمومی `GET /blog` و `GET /blog/:slug` (فقط مقاله‌های با `isPublished === true`).
+- بلاگ فنی: `GET /admin/blog`, `POST /admin/blog`, `PATCH /admin/blog/:id`, `DELETE /admin/blog/:id` و خروجی عمومی `GET /blog` و `GET /blog/:slug` (فقط مقاله‌های با `status === "published"`).
 
 ### ۴.۹. گزارش‌های مالی و لاگ وقایع
 - **گزارش فروش (`GET /admin/reports?range=30d`، نیازمند `reports:view`):** خروجی `{ range, kpis, timeline, salesByProvince, topProducts, topBrands, orders }` بر اساس سفارش‌های پرداخت‌شده و لغونشده در بازه انتخابی.

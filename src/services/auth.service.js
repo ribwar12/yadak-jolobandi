@@ -3,6 +3,8 @@ import { apiClient } from "./api-client";
 export const authService = {
   register: (payload) => apiClient.post("/auth/register", payload),
   login: (payload) => apiClient.post("/auth/login", payload),
+  adminRequestOtp: (payload) => apiClient.post("/admin/auth/otp/request", payload),
+  adminVerifyOtp: (payload) => apiClient.post("/admin/auth/otp/verify", payload),
   adminLogin: (payload) => apiClient.post("/admin/auth/login", payload),
   requestOtp: (payload) => apiClient.post("/auth/otp/request", payload),
   verifyOtp: (payload) => apiClient.post("/auth/otp/verify", payload),

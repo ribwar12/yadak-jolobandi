@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Loader2, LogIn, LogOut, ShieldAlert } from "lucide-react";
@@ -14,6 +14,7 @@ import {
   isExternalUrl,
   toAdminHref,
 } from "@/lib/admin-routes";
+import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/store/use-auth-store";
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
@@ -38,6 +39,7 @@ export function AuthGuard({ children, requiredRole = null, fallback = null }) {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const adminLogin = useAdminLogin();
+  const [quickLoginLoading, setQuickLoginLoading] = useState(false);
 
   const isAdminGuard = requiredRole === "admin";
   const loginBasePath = isAdminGuard
@@ -77,13 +79,30 @@ export function AuthGuard({ children, requiredRole = null, fallback = null }) {
 
   if (!hasAccess) {
     const storefrontHome = getStorefrontUrl("/");
+    const isQuickPending = quickLoginLoading || adminLogin.isPending;
 
-    const handleQuickAdminLogin = () => {
-      adminLogin.mutate({
-        username: "admin",
-        phone: "09120000000",
-        password: "123456",
-      });
+    const handleQuickAdminLogin = async () => {
+      if (isQuickPending) return;
+      setQuickLoginLoading(true);
+      try {
+        const otpRes = await authService.adminRequestOtp({
+          phone: "09120000000",
+        });
+        const verifyRes = await authService.adminVerifyOtp({
+          phone: "09120000000",
+          code: otpRes?.mockOtpCode || "12345",
+        });
+        await adminLogin.mutateAsync({
+          username: "admin",
+          phone: "09120000000",
+          password: "123456",
+          otpVerificationToken: verifyRes?.otpVerificationToken,
+        });
+      } catch {
+        // Login mutation surfaces its own error toast on failure
+      } finally {
+        setQuickLoginLoading(false);
+      }
     };
 
     const handleSwitchAccount = () => {
@@ -115,10 +134,10 @@ export function AuthGuard({ children, requiredRole = null, fallback = null }) {
                 type="button"
                 variant="accent"
                 onClick={handleQuickAdminLogin}
-                disabled={adminLogin.isPending}
+                disabled={isQuickPending}
                 className="w-full gap-2 font-medium"
               >
-                {adminLogin.isPending ? (
+                {isQuickPending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <LogIn className="h-4 w-4" />
@@ -131,7 +150,7 @@ export function AuthGuard({ children, requiredRole = null, fallback = null }) {
               type="button"
               variant="outline"
               onClick={handleSwitchAccount}
-              disabled={adminLogin.isPending}
+              disabled={isQuickPending}
               className="w-full gap-2 font-medium"
             >
               <LogOut className="h-4 w-4" />

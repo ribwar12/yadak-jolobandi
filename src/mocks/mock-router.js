@@ -124,6 +124,12 @@ export const mockRouter = {
     }
 
     // 6. Admin endpoints
+    if (upperMethod === "POST" && cleanPath === "/admin/auth/otp/request") {
+      return authHandlers.adminRequestOtp(body);
+    }
+    if (upperMethod === "POST" && cleanPath === "/admin/auth/otp/verify") {
+      return authHandlers.adminVerifyOtp(body);
+    }
     if (upperMethod === "POST" && cleanPath === "/admin/auth/login") {
       return authHandlers.adminLogin(body);
     }

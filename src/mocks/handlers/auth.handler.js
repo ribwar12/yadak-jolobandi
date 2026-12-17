@@ -231,7 +231,83 @@ export const authHandlers = {
     };
   },
 
+  findActiveAdminByPhone(phone) {
+    if (!/^09\d{9}$/.test(phone)) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_PHONE",
+        message: "شماره موبایل واردشده معتبر نیست",
+      });
+    }
+
+    const users = getCollection("users") || [];
+    const matched = users.find((u) => u.phone === phone);
+
+    if (!matched || matched.role !== "admin") {
+      throw new ApiError({
+        status: 403,
+        code: "ADMIN_ONLY",
+        message: "حساب مدیریتی فعالی با این شماره موبایل یافت نشد",
+      });
+    }
+
+    if (matched.isActive === false) {
+      throw new ApiError({
+        status: 403,
+        code: "ACCOUNT_DISABLED",
+        message: "این حساب مدیریتی غیرفعال شده است؛ با مدیر ارشد تماس بگیرید",
+      });
+    }
+
+    return matched;
+  },
+
+  adminRequestOtp(body = {}) {
+    const phone = toEnglishDigits(body.phone || "").trim();
+    this.findActiveAdminByPhone(phone);
+
+    return {
+      phone,
+      expiresIn: 120,
+      mockOtpCode: "12345",
+      message: "کد تایید ۵ رقمی به شماره موبایل مدیر ارسال شد",
+    };
+  },
+
+  adminVerifyOtp(body = {}) {
+    const phone = toEnglishDigits(body.phone || "").trim();
+    const code = toEnglishDigits(body.code || "").trim();
+    const admin = this.findActiveAdminByPhone(phone);
+
+    if (code !== "12345") {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_OTP",
+        message: "کد تایید واردشده نادرست است (کد آزمایشی: ۱۲۳۴۵)",
+      });
+    }
+
+    return {
+      verified: true,
+      phone,
+      otpVerificationToken: `mock_admin_otp_${admin.id}_${phone}`,
+      expiresIn: 300,
+      message: "کد تایید با موفقیت تایید شد",
+    };
+  },
+
   adminLogin(body = {}) {
+    const phone = toEnglishDigits(body.phone || "").trim();
+    const otpToken = (body.otpVerificationToken || "").toString().trim();
+
+    if (!otpToken) {
+      throw new ApiError({
+        status: 401,
+        code: "OTP_VERIFICATION_REQUIRED",
+        message: "ابتدا احراز هویت پیامکی را تکمیل کنید",
+      });
+    }
+
     const result = this.login(body);
     if (result.user?.role !== "admin") {
       throw new ApiError({
@@ -240,6 +316,15 @@ export const authHandlers = {
         message: "این حساب دسترسی ورود به پنل مدیریت را ندارد",
       });
     }
+
+    if (otpToken !== `mock_admin_otp_${result.user.id}_${phone}`) {
+      throw new ApiError({
+        status: 401,
+        code: "INVALID_OTP_TOKEN",
+        message: "توکن تایید پیامکی با شماره یا حساب مدیر همخوانی ندارد؛ لطفاً مجدداً کد بگیرید",
+      });
+    }
+
     return result;
   },
 
