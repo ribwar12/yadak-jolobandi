@@ -115,8 +115,8 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 
 #### `POST /orders` (نیازمند توکن)
 * بررسی می‌کند که `settings.priceUpdateMode` فعال نباشد (در صورت فعال بودن: خطای `409 PRICE_UPDATE_MODE_ACTIVE`).
-* قیمت، تخفیف محصول (`discountPrice`) و موجودی تک‌تک اقلام را سمت سرور مجدداً محاسبه و اعتبارسنجی می‌کند.
-* در صورت فعال بودن `saveAddressToProfile`، آدرس مشتری را در پروفایل او ذخیره می‌کند.
+* قیمت، تخفیف محصول (`discountPrice`)، سایز انتخاب‌شده اقلام سایزدار (`items[].selectedSize` مطابق `product.sizeOptions`) و موجودی تک‌تک اقلام را سمت سرور مجدداً محاسبه و اعتبارسنجی می‌کند.
+* تاریخچه وضعیت سفارش (`statusHistory`) را با رویداد اولیه `created` مقداردهی می‌کند و در صورت فعال بودن `saveAddressToProfile`، آدرس مشتری را در پروفایل او ذخیره می‌کند.
 * پاسخ:
   ```json
   {
@@ -150,14 +150,14 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 
 | متد | مسیر | توضیح | خروجی |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/admin/dashboard` | شاخص‌های کلیدی فروش و انبار، سفارش‌های در صف ارسال، کسری انبار و سهم فروش خانواده خودروها | `{ kpis, urgentOrders, lowStockProducts, salesByCarFamily }` |
+| `GET` | `/admin/dashboard` | شاخص‌های کلیدی فروش و انبار، روند فروش، کسری انبار، سهم خانواده خودروها و آخرین لاگ فعالیت مدیران | `{ kpis, salesTrend, lowStockProducts, salesByCarFamily, recentAuditLogs }` |
 | `GET` | `/admin/products` | فهرست کامل محصولات (شامل غیرفعال‌ها) با فیلترهای `q`, `car`, `category`, `brand`, `onlyBundles`, `stockStatus`, `isActive`, `sort`, `page`, `pageSize` | `{ items, total, page, pageSize, totalPages }` |
-| `POST` | `/admin/products` | ایجاد قطعه یا پک جلوبندی جدید (اعتبارسنجی یکتایی `sku` و `slug`) | شیء محصول غنی‌شده |
+| `POST` | `/admin/products` | ایجاد قطعه یا پک جلوبندی جدید (اعتبارسنجی یکتایی `sku` و `slug`، پشتیبانی اختیاری از `sizeOptions`) | شیء محصول غنی‌شده |
 | `PATCH` | `/admin/products/bulk-pricing` | بروزرسانی اتمیک و دسته‌جمعی قیمت، قیمت تخفیف محصول (`discountPrice`)، موجودی و وضعیت فعال بودن (`{ items: [{ id, price, discountPrice, stock, isActive }] }`) | `{ updatedCount, items }` |
-| `PATCH` | `/admin/products/:id` | ویرایش کامل مشخصات یک قطعه یا پک | شیء محصول بروزرسانی‌شده |
+| `PATCH` | `/admin/products/:id` | ویرایش کامل مشخصات یک قطعه یا پک (از جمله `sizeOptions`) | شیء محصول بروزرسانی‌شده |
 | `DELETE` | `/admin/products/:id` | حذف قطعه از کاتالوگ | `{ deletedId }` |
 | `GET` | `/admin/orders` | فهرست تمام سفارش‌ها با فیلتر `status`, `shippingMethod`, `q`, `page`, `pageSize` | `{ items, counts, total, page, pageSize, totalPages }` |
-| `PATCH` | `/admin/orders/:id` | تغییر وضعیت سفارش، ثبت کد رهگیری پستی، یادداشت مدیر و بازگشت اختیاری موجودی انبار (`restoreStock`) | شیء سفارش بروزرسانی‌شده |
+| `PATCH` | `/admin/orders/:id` | تغییر وضعیت سفارش، ثبت گزارش لحظه‌ای (`liveStatusNote` در `statusHistory`)، کد رهگیری ۵ رقمی، یادداشت مدیر و بازگشت اختیاری موجودی (`restoreStock`) | شیء سفارش بروزرسانی‌شده |
 | `POST / PATCH / DELETE` | `/admin/catalog/cars` (`/:id`) | افزودن، ویرایش و حذف مدل‌های خودرو با همگام‌سازی خودکار خانواده خودرو (خطای `409 IN_USE` در صورت وجود محصول متصل) | شیء خودرو یا `{ deletedId }` |
 | `POST / PATCH / DELETE` | `/admin/catalog/categories` (`/:id`) | مدیریت دسته‌بندی قطعات | شیء دسته‌بندی یا `{ deletedId }` |
 | `POST / PATCH / DELETE` | `/admin/catalog/brands` (`/:id`) | مدیریت برندهای تولیدکننده | شیء برند یا `{ deletedId }` |

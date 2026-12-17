@@ -63,6 +63,7 @@ function getDefaultValues(product, duplicateFrom, categories, brands) {
       stock: source.stock ?? 0,
       position: source.position || "محور جلو",
       warranty: source.warranty || "۱۲ ماه ضمانت کتبی تعویض",
+      sizeOptions: Array.isArray(source.sizeOptions) ? [...source.sizeOptions] : [],
       images: productImages,
       compatibleCarIds: source.compatibleCarIds || [],
       isBundle: Boolean(source.isBundle),
@@ -86,6 +87,7 @@ function getDefaultValues(product, duplicateFrom, categories, brands) {
     stock: 10,
     position: "محور جلو - هر دو سمت",
     warranty: "۱۲ ماه ضمانت کتبی تعویض",
+    sizeOptions: [],
     images: ["/images/products/suspension-pack.svg"],
     compatibleCarIds: [],
     isBundle: false,
@@ -107,7 +109,13 @@ const BASIC_ERROR_FIELDS = [
   "stock",
 ];
 const MEDIA_ERROR_FIELDS = ["images", "compatibleCarIds"];
-const SPECS_ERROR_FIELDS = ["position", "warranty", "bundleItems", "specifications"];
+const SPECS_ERROR_FIELDS = [
+  "position",
+  "warranty",
+  "sizeOptions",
+  "bundleItems",
+  "specifications",
+];
 
 export function ProductFormDialog({
   open,
@@ -123,6 +131,7 @@ export function ProductFormDialog({
   const [carSearch, setCarSearch] = useState("");
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
   const [manualImageUrl, setManualImageUrl] = useState("");
+  const [newSizeInput, setNewSizeInput] = useState("");
 
   const createMutation = useCreateProduct();
   const updateMutation = useUpdateProduct();
@@ -150,6 +159,7 @@ export function ProductFormDialog({
       setActiveTab("basic");
       setCarSearch("");
       setManualImageUrl("");
+      setNewSizeInput("");
     }
   }, [open, product, duplicateFrom, categories, brands, reset]);
 
@@ -164,6 +174,32 @@ export function ProductFormDialog({
   const compatibleCarIds = watch("compatibleCarIds") || [];
   const skuValue = watch("sku");
   const images = watch("images") || [];
+  const sizeOptions = watch("sizeOptions") || [];
+
+  const handleAddSizeOptions = (rawInput) => {
+    const parts = toEnglishDigits(rawInput || "")
+      .split(/[\s,،]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length === 0) return;
+    const merged = Array.from(new Set([...sizeOptions, ...parts]));
+    setValue("sizeOptions", merged, { shouldValidate: true, shouldDirty: true });
+    setNewSizeInput("");
+  };
+
+  const handleRemoveSizeOption = (val) => {
+    setValue(
+      "sizeOptions",
+      sizeOptions.filter((s) => s !== val),
+      { shouldValidate: true, shouldDirty: true }
+    );
+  };
+
+  const handleApplySportSpringSizes = () => {
+    const presets = ["26", "28", "30", "32", "34", "36"];
+    const merged = Array.from(new Set([...sizeOptions, ...presets]));
+    setValue("sizeOptions", merged, { shouldValidate: true, shouldDirty: true });
+  };
 
   const filteredCarFamilies = useMemo(() => {
     const query = carSearch.trim().toLowerCase();
@@ -235,6 +271,7 @@ export function ProductFormDialog({
       stock: values.stock,
       position: values.position,
       warranty: values.warranty,
+      sizeOptions: values.sizeOptions || [],
       images: values.images.filter(Boolean),
       compatibleCarIds: values.compatibleCarIds,
       isBundle: values.isBundle,
@@ -727,6 +764,98 @@ export function ProductFormDialog({
                     </p>
                   )}
                 </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <Label
+                      htmlFor="prod-size-input"
+                      className="text-base font-semibold text-slate-900"
+                    >
+                      سایزهای قابل انتخاب (اختیاری — مخصوص فنر اسپرت و قطعات سایزدار)
+                    </Label>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                      در صورت تعریف سایز، خریدار پیش از افزودن به سبد خرید باید یکی از
+                      سایزها را انتخاب کند.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={handleApplySportSpringSizes}
+                      className="h-8 text-xs font-medium"
+                    >
+                      سایزهای رایج فنر اسپرت (۲۶ تا ۳۶)
+                    </Button>
+                    {sizeOptions.length > 0 && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() =>
+                          setValue("sizeOptions", [], {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                          })
+                        }
+                        className="h-8 text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50"
+                      >
+                        پاک کردن همه
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="prod-size-input"
+                    dir="ltr"
+                    value={newSizeInput}
+                    onChange={(e) => setNewSizeInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAddSizeOptions(newSizeInput);
+                      }
+                    }}
+                    placeholder="مثلاً: 26 یا 28, 30, 32"
+                    className="font-mono text-left text-sm"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleAddSizeOptions(newSizeInput)}
+                    className="h-10 px-4 text-xs sm:text-sm font-medium gap-1 shrink-0"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>افزودن</span>
+                  </Button>
+                </div>
+
+                {sizeOptions.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {sizeOptions.map((size) => (
+                      <span
+                        key={size}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-medium text-orange-700"
+                      >
+                        <span>سایز {formatNumber(Number(size)) || size}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSizeOption(size)}
+                          aria-label={`حذف سایز ${size}`}
+                          className="rounded p-0.5 hover:bg-orange-100 text-orange-700 transition-colors"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="rounded-xl border border-slate-200 p-4 space-y-3">

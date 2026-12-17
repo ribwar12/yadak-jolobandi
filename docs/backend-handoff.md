@@ -180,7 +180,7 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 
 ---
 
-### ۴.۲. مدیریت محصولات و میز ویرایش سریع قیمت
+### ۴.۲. مدیریت محصولات و انبار (`/admin/inventory`)
 
 #### `GET /admin/products`
 Query Params:
@@ -215,6 +215,7 @@ Query Params:
   "specifications": [{ "label": "ضمانت", "value": "۱۲ ماه" }],
   "warranty": "۱۲ ماه ضمانت کتبی تعویض",
   "position": "محور جلو - هر دو سمت",
+  "sizeOptions": ["26", "28", "30", "32", "34", "36"],
   "images": ["/images/products/pack-206.jpg"],
   "isFeatured": false,
   "isActive": true
@@ -224,6 +225,7 @@ Query Params:
 - یکتایی `sku` (`409 DUPLICATE_SKU`) و `slug` (`409 DUPLICATE_SLUG`).
 - `price > 0`، `stock >= 0`، و اگر `discountPrice !== null` باشد باید `0 < discountPrice < price`.
 - `compatibleCarIds` حداقل ۱ شناسه معتبر داشته باشد.
+- در محصولات سایزدار (`sizeOptions` غیرخالی، مثل فنر اسپرت)، در `POST /orders` وجود و اعتبار `items[].selectedSize` بررسی و روی آیتم سفارش ذخیره شود.
 
 #### `PATCH /admin/products/:id`
 ویرایش جزئی یا کامل فیلدهای محصول با همان قوانین اعتبارسنجی (در صورت نبود محصول: `404 PRODUCT_NOT_FOUND`).
@@ -286,11 +288,14 @@ Query Params:
 {
   "status": "shipped",
   "postalTrackingCode": "45120",
-  "adminNote": "تحویل پست شد",
+  "liveStatusNote": "بسته‌بندی تکمیل و تحویل پیک شد",
+  "adminNote": "یادداشت داخلی انباردار",
   "restoreStock": false
 }
 ```
 قوانین مهم:
+- `postalTrackingCode` در صورت ارسال باید دقیقاً ۵ رقم انگلیسی باشد (`400 INVALID_TRACKING_CODE`).
+- هر تغییر وضعیت، کد رهگیری یا ثبت `liveStatusNote` باید یک رویداد جدید به آرایه `statusHistory` سفارش اضافه کند: `{ id, status, stepKey, title, note, actor, at }`. توجه: `statusHistory` برای خریدار در صفحه `/track-order` نمایش داده می‌شود اما `adminNote` فقط برای پنل مدیریت و داخلی است.
 - اگر `status === "cancelled"` و `restoreStock === true` و سفارش قبلاً پرداخت شده باشد (`paymentStatus === "paid"`) و `stockRestored === false` باشد، موجودی تک‌تک اقلام سفارش داخل Transaction به `products.stock` برگردانده شود و `stockRestored = true` ثبت گردد تا بازگشت موجودی دو بار اتفاق نیفتد.
 - خروجی: شیء کامل سفارش بروزرسانی‌شده.
 

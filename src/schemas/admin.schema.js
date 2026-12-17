@@ -38,6 +38,9 @@ export const adminProductSchema = z
     ),
     position: z.string().trim().min(2, "موقعیت نصب قطعه الزامی است"),
     warranty: z.string().trim().min(2, "توضیح گارانتی الزامی است"),
+    sizeOptions: z
+      .array(z.preprocess(cleanDigits, z.string().trim().min(1)))
+      .default([]),
     images: z
       .array(z.string().trim().min(1))
       .min(1, "حداقل یک تصویر برای محصول انتخاب کنید"),
