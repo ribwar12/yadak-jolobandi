@@ -72,7 +72,7 @@ export function TrackOrderView() {
       <div className="max-w-2xl mx-auto space-y-6">
         <Card className="border-slate-200 bg-white shadow-sm">
           <CardHeader className="space-y-1.5">
-            <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 border border-orange-200 text-accent mb-1">
+            <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-orange-50 text-accent mb-1">
               <PackageSearch className="h-5 w-5" />
             </div>
             <CardTitle className="text-xl font-black text-slate-900">
@@ -285,7 +285,7 @@ export function TrackOrderView() {
                           {item.title}
                         </span>
                         {item.selectedSize && (
-                          <span className="rounded border border-orange-200 bg-orange-50 px-1.5 py-0.5 text-[10px] font-extrabold text-accent shrink-0">
+                          <span className="rounded bg-orange-50 px-1.5 py-0.5 text-[10px] font-extrabold text-accent shrink-0">
                             سایز {formatNumber(Number(item.selectedSize)) || item.selectedSize}
                           </span>
                         )}

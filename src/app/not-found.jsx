@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 export default function NotFound() {
   return (
     <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 text-center">
-      <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-orange-50 text-accent border border-orange-200 mb-6">
+      <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-orange-50 text-accent mb-6">
         <AlertCircle className="h-10 w-10" />
       </div>
       <span className="text-sm font-black text-accent mb-2">خطای ۴۰۴</span>

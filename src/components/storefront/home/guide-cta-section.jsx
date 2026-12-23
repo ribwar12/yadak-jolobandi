@@ -17,7 +17,7 @@ export function GuideCtaSection() {
         <div className="relative overflow-hidden rounded-2xl bg-slate-950 text-white border border-slate-800 p-6 sm:p-8 lg:p-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-orange-500/15 border border-orange-500/40 text-orange-300 text-xs font-bold">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-orange-500/15 text-orange-300 text-xs font-bold">
                 <Wrench className="w-3.5 h-3.5" />
                 <span>{guideCta.badge}</span>
               </div>

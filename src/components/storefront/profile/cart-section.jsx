@@ -33,7 +33,7 @@ export function CartSection() {
           </p>
         </div>
 
-        <span className="rounded-full bg-orange-50 border border-orange-200 px-3 py-1 text-xs font-extrabold text-accent tabular-nums">
+        <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-extrabold text-accent tabular-nums">
           {formatNumber(totals.totalCount)} عدد کالا
         </span>
       </div>
@@ -84,7 +84,7 @@ export function CartSection() {
                       </Link>
                       <div className="flex flex-wrap items-center gap-2">
                         {item.selectedSize && (
-                          <span className="inline-flex items-center rounded border border-orange-200 bg-orange-50 px-2 py-0.5 text-[11px] font-extrabold text-accent">
+                          <span className="inline-flex items-center rounded bg-orange-50 px-2 py-0.5 text-[11px] font-extrabold text-accent">
                             سایز {formatNumber(Number(item.selectedSize)) || item.selectedSize}
                           </span>
                         )}

@@ -27,7 +27,7 @@ export function BlogListView() {
   return (
     <div className="container mx-auto px-4 py-6 sm:py-10 space-y-6">
       <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 border border-orange-200 px-3 py-1 text-xs font-bold text-accent">
+        <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-accent">
           <BookOpen className="h-3.5 w-3.5" />
           <span>دانشنامه تخصصی تعلیق، جلوبندی و عیب‌یابی خودرو</span>
         </div>

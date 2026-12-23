@@ -21,7 +21,7 @@ export function TrustSection() {
                 key={pillar.id}
                 className="flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3.5 p-3 sm:p-4 rounded-xl bg-slate-50 border border-slate-200/80"
               >
-                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-orange-50 text-accent border border-orange-100 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-orange-50 text-accent flex items-center justify-center shrink-0">
                   <IconComponent className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>

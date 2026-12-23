@@ -260,7 +260,7 @@ export function ProductDetailView({ slug }) {
                     <span>انتخاب سایز فنر اسپرت:</span>
                   </div>
                   {selectedSize ? (
-                    <span className="rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-xs font-extrabold text-accent">
+                    <span className="rounded-lg bg-orange-50 px-2.5 py-0.5 text-xs font-extrabold text-accent">
                       سایز {formatNumber(Number(selectedSize)) || selectedSize}
                     </span>
                   ) : (
@@ -382,7 +382,7 @@ export function ProductDetailView({ slug }) {
             )}
 
             {(inCartItem || (hasSizes && totalProductQtyInCart > 0)) && (
-              <div className="rounded-lg bg-orange-50 border border-orange-200 px-3 py-2 text-xs font-bold text-slate-800 flex items-center justify-between gap-2">
+              <div className="rounded-lg bg-orange-50 px-3 py-2 text-xs font-bold text-slate-800 flex items-center justify-between gap-2">
                 {inCartItem ? (
                   <span>
                     هم‌اکنون{" "}

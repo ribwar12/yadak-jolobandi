@@ -332,7 +332,7 @@ export function FilterSidebar({
                   className={cn(
                     "w-full text-right rounded-lg px-2.5 py-1.5 text-xs transition-colors border",
                     active
-                      ? "bg-orange-50 border-orange-200 text-accent font-bold"
+                      ? "bg-orange-50 border-transparent text-accent font-bold"
                       : "bg-white border-transparent text-slate-600 hover:bg-slate-50"
                   )}
                 >

@@ -25,10 +25,10 @@ export function SectionHeader({
         {badge && (
           <div
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border",
+              "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold",
               isDark
-                ? "bg-orange-500/15 text-orange-400 border-orange-500/30"
-                : "bg-orange-50 text-accent border-orange-200"
+                ? "bg-orange-500/15 text-orange-400"
+                : "bg-orange-50 text-accent"
             )}
           >
             {badge}

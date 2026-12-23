@@ -85,7 +85,7 @@ export function HeroSection() {
 
                   <div className="relative z-10 h-full flex items-center px-5 md:container md:mx-auto md:px-16">
                     <div className="max-w-lg space-y-2 md:space-y-4 text-right">
-                      <span className="inline-block rounded-md bg-orange-500/15 border border-orange-400/30 px-2 py-0.5 md:px-2.5 md:py-1 text-[10px] md:text-xs font-bold text-orange-300">
+                      <span className="inline-block rounded-md bg-orange-500/15 px-2 py-0.5 md:px-2.5 md:py-1 text-[10px] md:text-xs font-bold text-orange-300">
                         {slide.tag}
                       </span>
 

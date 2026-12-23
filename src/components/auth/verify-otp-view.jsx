@@ -164,7 +164,7 @@ export function VerifyOtpView() {
   return (
     <Card className="border-slate-200 bg-white shadow-md">
       <CardHeader className="space-y-2 pb-4 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 border border-orange-200 text-accent">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-accent">
           <KeyRound className="h-6 w-6" />
         </div>
         <CardTitle className="text-xl font-black text-slate-900">

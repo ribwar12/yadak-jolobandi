@@ -127,7 +127,7 @@ export function ProductDetailTabs({ product, compatibilityMatrix = [] }) {
                   تمام اقلام این پکیج به‌صورت هم‌تراز و بدون نیاز به خرید قطعه‌ای جداگانه آماده نصب هستند.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-lg bg-orange-50 border border-orange-200 px-2.5 py-1 text-xs font-bold text-accent self-start">
+              <span className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-bold text-accent self-start">
                 بسته‌بندی پلمپ کارخانه‌ای
               </span>
             </div>

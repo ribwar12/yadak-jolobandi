@@ -279,7 +279,7 @@ export function OrderReceiptView({ orderId }) {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <p className="font-bold text-slate-900">{item.title}</p>
                       {item.selectedSize && (
-                        <span className="rounded border border-orange-200 bg-orange-50 px-1.5 py-0.5 text-[10px] font-extrabold text-accent">
+                        <span className="rounded bg-orange-50 px-1.5 py-0.5 text-[10px] font-extrabold text-accent">
                           سایز {formatNumber(Number(item.selectedSize)) || item.selectedSize}
                         </span>
                       )}

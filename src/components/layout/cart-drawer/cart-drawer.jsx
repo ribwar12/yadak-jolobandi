@@ -61,7 +61,7 @@ export function CartDrawer() {
         <SheetHeader className="p-4 bg-white border-b border-slate-200">
           <div className="flex items-center justify-between pl-8">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50 text-accent border border-orange-200">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-50 text-accent">
                 <ShoppingBag className="h-5 w-5" />
               </div>
               <div>
@@ -202,7 +202,7 @@ export function CartDrawer() {
 
                         <div className="flex flex-wrap items-center gap-1.5">
                           {item.selectedSize && (
-                            <span className="inline-flex items-center rounded border border-orange-200 bg-orange-50 px-2 py-0.5 text-[10px] font-extrabold text-accent">
+                            <span className="inline-flex items-center rounded bg-orange-50 px-2 py-0.5 text-[10px] font-extrabold text-accent">
                               سایز {formatNumber(Number(item.selectedSize)) || item.selectedSize}
                             </span>
                           )}

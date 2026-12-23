@@ -285,7 +285,7 @@ export function LoginView() {
 
             {!isAdminHostSeparationEnabled() && (
               <>
-                <div className="flex items-center justify-between gap-2 rounded-lg bg-orange-50/70 border border-orange-200 px-2.5 py-2">
+                <div className="flex items-center justify-between gap-2 rounded-lg bg-orange-50/70 px-2.5 py-2">
                   <div className="leading-relaxed">
                     <span className="font-bold text-orange-900">مدیر ارشد (دسترسی کامل): </span>
                     <span className="font-mono text-slate-800">
@@ -309,7 +309,7 @@ export function LoginView() {
                   </Button>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 rounded-lg bg-sky-50/70 border border-sky-200 px-2.5 py-2">
+                <div className="flex items-center justify-between gap-2 rounded-lg bg-sky-50/70 px-2.5 py-2">
                   <div className="leading-relaxed">
                     <span className="font-bold text-sky-900">مسئول انبار (دسترسی محدود): </span>
                     <span className="font-mono text-slate-800">

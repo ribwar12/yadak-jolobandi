@@ -168,7 +168,7 @@ export function CatalogToolbar({
 
       {/* بنر خودروی من در صورت انتخاب ولی غیرفعال بودن فیلتر */}
       {hydrated && selectedCar && filters.car !== selectedCar.id && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-orange-200 bg-orange-50/70 px-3.5 py-2.5 text-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl bg-orange-50/70 px-3.5 py-2.5 text-xs">
           <div className="flex items-center gap-2 text-slate-800">
             <CarFront className="h-4 w-4 text-accent shrink-0" />
             <span>

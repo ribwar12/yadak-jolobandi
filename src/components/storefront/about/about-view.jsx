@@ -29,7 +29,7 @@ export function AboutView() {
     <div className="container mx-auto px-4 py-6 sm:py-10 space-y-8 sm:space-y-10">
       {/* معرفی فروشگاه */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-4">
-        <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 border border-orange-200 px-3 py-1 text-xs font-bold text-accent">
+        <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-accent">
           <Wrench className="h-3.5 w-3.5" />
           مرجع تخصصی تعلیق و جلوبندی خودرو در چراغ‌برق تهران
         </div>
@@ -61,7 +61,7 @@ export function AboutView() {
               key={pillar.id}
               className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-2.5"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-accent border border-orange-200">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-accent">
                 <Icon className="h-5 w-5" />
               </div>
               <h2 className="text-sm font-black text-slate-900">
