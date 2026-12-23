@@ -112,6 +112,9 @@ NEXT_PUBLIC_API_URL=https://api.yourdomain.ir/v1
 | `POST` | `/admin/auth/login` | `{ "phone", "otpVerificationToken", "username", "password" }` | `{ "token", "user" }` (الزام تایید قبلی OTP با `otpVerificationToken` معتبر و `role === "admin"` و `isActive === true` روی دامنه پنل) |
 | `POST` | `/auth/otp/request` | `{ "phone": "09123456789" }` | `{ "phone": "09123456789", "expiresIn": 120, "message": "..." }` |
 | `POST` | `/auth/otp/verify` | `{ "phone": "09123456789", "code": "12345" }` | `{ "token": "...", "user": { "id", "fullName", "phone", "role", "province", "city", "address", "postalCode" } }` |
+| `POST` | `/auth/password-reset/request` | `{ "phone": "09123456789" }` | `{ "phone", "expiresIn": 120, "message" }` (`404 USER_NOT_FOUND` در صورت نبود حساب) |
+| `POST` | `/auth/password-reset/verify` | `{ "phone": "09123456789", "code": "12345" }` | `{ "verified": true, "phone", "resetToken", "expiresIn": 300, "message" }` (`400 INVALID_OTP` در صورت خطا) |
+| `POST` | `/auth/password-reset/confirm` | `{ "phone", "resetToken", "newPassword", "confirmNewPassword" }` | `{ "message" }` (الزام `resetToken` معتبر و حداقل ۶ کاراکتر رمز جدید) |
 | `GET` | `/me` | — (نیازمند توکن) | شیء کامل `user` |
 | `PATCH` | `/me` | `{ "fullName", "province", "city", "address", "postalCode" }` | شیء بروزرسانی‌شده `user` |
 

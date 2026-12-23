@@ -229,3 +229,46 @@ export function useChangePassword() {
     },
   });
 }
+
+export function useRequestPasswordReset() {
+  return useMutation({
+    mutationFn: (payload) => authService.requestPasswordReset(payload),
+    onSuccess: (data) => {
+      if (data?.mockOtpCode) {
+        toast.info(`کد بازیابی آزمایشی: ${data.mockOtpCode}`, {
+          description: "در حالت آزمایشی می‌توانید از کد ۱۲۳۴۵ برای بازیابی رمز استفاده کنید.",
+          duration: 8000,
+        });
+      } else {
+        toast.success(data?.message || "کد بازیابی رمز عبور ارسال شد");
+      }
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در ارسال کد بازیابی");
+    },
+  });
+}
+
+export function useVerifyPasswordResetOtp() {
+  return useMutation({
+    mutationFn: (payload) => authService.verifyPasswordResetOtp(payload),
+    onSuccess: (data) => {
+      toast.success(data?.message || "کد تایید شد؛ رمز عبور جدید را وارد کنید");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "کد تایید واردشده معتبر نیست");
+    },
+  });
+}
+
+export function useConfirmPasswordReset() {
+  return useMutation({
+    mutationFn: (payload) => authService.confirmPasswordReset(payload),
+    onSuccess: (data) => {
+      toast.success(data?.message || "رمز عبور حساب کاربری با موفقیت تغییر یافت");
+    },
+    onError: (err) => {
+      toast.error(err?.message || "خطا در تغییر رمز عبور");
+    },
+  });
+}

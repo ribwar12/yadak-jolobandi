@@ -33,6 +33,7 @@ export default async function robots() {
         "/login",
         "/register",
         "/verify-otp",
+        "/forgot-password",
       ],
     },
     sitemap: `${siteUrl}/sitemap.xml`,

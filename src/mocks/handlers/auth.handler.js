@@ -401,6 +401,157 @@ export const authHandlers = {
     };
   },
 
+  requestPasswordReset(body = {}) {
+    const phone = toEnglishDigits(body.phone || "").trim();
+    if (!/^09\d{9}$/.test(phone)) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_PHONE",
+        message: "شماره موبایل واردشده معتبر نیست",
+      });
+    }
+
+    const users = getCollection("users") || [];
+    const user = users.find((u) => u.phone === phone);
+
+    if (!user) {
+      throw new ApiError({
+        status: 404,
+        code: "USER_NOT_FOUND",
+        message: "حساب کاربری با این شماره موبایل یافت نشد",
+      });
+    }
+
+    if (user.isActive === false) {
+      throw new ApiError({
+        status: 403,
+        code: "ACCOUNT_DISABLED",
+        message: "این حساب کاربری غیرفعال شده است",
+      });
+    }
+
+    return {
+      phone,
+      expiresIn: 120,
+      mockOtpCode: "12345",
+      message: "کد بازیابی رمز عبور به شماره موبایل شما ارسال شد",
+    };
+  },
+
+  verifyPasswordResetOtp(body = {}) {
+    const phone = toEnglishDigits(body.phone || "").trim();
+    const code = toEnglishDigits(body.code || "").trim();
+
+    if (!/^09\d{9}$/.test(phone)) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_PHONE",
+        message: "شماره موبایل واردشده معتبر نیست",
+      });
+    }
+
+    const users = getCollection("users") || [];
+    const user = users.find((u) => u.phone === phone);
+
+    if (!user) {
+      throw new ApiError({
+        status: 404,
+        code: "USER_NOT_FOUND",
+        message: "حساب کاربری با این شماره موبایل یافت نشد",
+      });
+    }
+
+    if (user.isActive === false) {
+      throw new ApiError({
+        status: 403,
+        code: "ACCOUNT_DISABLED",
+        message: "این حساب کاربری غیرفعال شده است",
+      });
+    }
+
+    if (code !== "12345") {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_OTP",
+        message: "کد تایید واردشده نادرست است (کد آزمایشی: ۱۲۳۴۵)",
+      });
+    }
+
+    return {
+      verified: true,
+      phone,
+      resetToken: `mock_reset_${user.id}_${phone}`,
+      expiresIn: 300,
+      message: "کد تایید شد؛ رمز عبور جدید را وارد کنید",
+    };
+  },
+
+  confirmPasswordReset(body = {}) {
+    const phone = toEnglishDigits(body.phone || "").trim();
+    const resetToken = (body.resetToken || "").toString().trim();
+    const newPassword = (body.newPassword || "").toString();
+    const confirmNewPassword = (body.confirmNewPassword || "").toString();
+
+    if (!/^09\d{9}$/.test(phone)) {
+      throw new ApiError({
+        status: 400,
+        code: "INVALID_PHONE",
+        message: "شماره موبایل واردشده معتبر نیست",
+      });
+    }
+
+    const users = getCollection("users") || [];
+    const idx = users.findIndex((u) => u.phone === phone);
+
+    if (idx === -1) {
+      throw new ApiError({
+        status: 404,
+        code: "USER_NOT_FOUND",
+        message: "حساب کاربری با این شماره موبایل یافت نشد",
+      });
+    }
+
+    const user = users[idx];
+    if (user.isActive === false) {
+      throw new ApiError({
+        status: 403,
+        code: "ACCOUNT_DISABLED",
+        message: "این حساب کاربری غیرفعال شده است",
+      });
+    }
+
+    if (!resetToken || resetToken !== `mock_reset_${user.id}_${phone}`) {
+      throw new ApiError({
+        status: 401,
+        code: "INVALID_RESET_TOKEN",
+        message: "توکن بازیابی رمز عبور نامعتبر یا منقضی شده است؛ لطفاً مجدداً کد بگیرید",
+      });
+    }
+
+    if (newPassword.length < 6) {
+      throw new ApiError({
+        status: 400,
+        code: "WEAK_PASSWORD",
+        message: "رمز عبور جدید باید حداقل ۶ کاراکتر باشد",
+      });
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      throw new ApiError({
+        status: 400,
+        code: "PASSWORD_MISMATCH",
+        message: "رمز عبور جدید و تکرار آن یکسان نیستند",
+      });
+    }
+
+    users[idx] = { ...user, password: newPassword };
+    setCollection("users", users);
+
+    return {
+      message: "رمز عبور حساب کاربری با موفقیت تغییر یافت",
+    };
+  },
+
   getMe(token) {
     return requireAuth(token);
   },

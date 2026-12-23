@@ -81,6 +81,15 @@ export const mockRouter = {
     if (upperMethod === "POST" && cleanPath === "/auth/otp/verify") {
       return authHandlers.verifyOtp(body);
     }
+    if (upperMethod === "POST" && cleanPath === "/auth/password-reset/request") {
+      return authHandlers.requestPasswordReset(body);
+    }
+    if (upperMethod === "POST" && cleanPath === "/auth/password-reset/verify") {
+      return authHandlers.verifyPasswordResetOtp(body);
+    }
+    if (upperMethod === "POST" && cleanPath === "/auth/password-reset/confirm") {
+      return authHandlers.confirmPasswordReset(body);
+    }
     if (upperMethod === "GET" && cleanPath === "/me") {
       return authHandlers.getMe(token);
     }

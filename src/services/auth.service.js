@@ -8,6 +8,12 @@ export const authService = {
   adminLogin: (payload) => apiClient.post("/admin/auth/login", payload),
   requestOtp: (payload) => apiClient.post("/auth/otp/request", payload),
   verifyOtp: (payload) => apiClient.post("/auth/otp/verify", payload),
+  requestPasswordReset: (payload) =>
+    apiClient.post("/auth/password-reset/request", payload),
+  verifyPasswordResetOtp: (payload) =>
+    apiClient.post("/auth/password-reset/verify", payload),
+  confirmPasswordReset: (payload) =>
+    apiClient.post("/auth/password-reset/confirm", payload),
   getProfile: () => apiClient.get("/me"),
   updateProfile: (payload) => apiClient.patch("/me", payload),
   getAddresses: () => apiClient.get("/me/addresses"),

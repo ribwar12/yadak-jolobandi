@@ -46,6 +46,16 @@ export function LoginView() {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
 
+  const forgotParams = new URLSearchParams();
+  if (safeRedirect !== "/") forgotParams.set("redirect", safeRedirect);
+  const cleanCurrentPhone = toEnglishDigits(phone).trim();
+  if (/^09\d{9}$/.test(cleanCurrentPhone)) {
+    forgotParams.set("phone", cleanCurrentPhone);
+  }
+  const forgotHref = forgotParams.toString()
+    ? `/forgot-password?${forgotParams.toString()}`
+    : "/forgot-password";
+
   useEffect(() => {
     if (hydrated && isAuthenticated) {
       router.replace(safeRedirect);
@@ -173,9 +183,17 @@ export function LoginView() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="login-password" className="text-xs font-bold">
-              رمز عبور
-            </Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="login-password" className="text-xs font-bold">
+                رمز عبور
+              </Label>
+              <Link
+                href={forgotHref}
+                className="text-[11px] font-bold text-accent hover:underline"
+              >
+                فراموشی رمز عبور؟
+              </Link>
+            </div>
             <div className="relative">
               <Input
                 id="login-password"
